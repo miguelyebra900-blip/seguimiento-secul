@@ -14428,14 +14428,27 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
             nombreSubcarpeta || `Expediente Numeral #${partida.no}`
         ];
     }
-
-    async function invocarDriveBalanza(payload) {
+async function invocarDriveBalanza(payload) {
         const endpoint = URL_DRIVE_BALANZA_SCRIPT || (typeof APPS_SCRIPT_DRIVE_URL !== "undefined" ? APPS_SCRIPT_DRIVE_URL.trim() : "");
-        const res = await fetch(endpoint, {
-            method: "POST",
-            body: JSON.stringify(payload)
-        });
-        return await res.json();
+        const cuerpo = JSON.stringify(payload);
+
+        try {
+            const res = await fetch(endpoint, {
+                method: "POST",
+                redirect: "follow",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: cuerpo
+            });
+            return await res.json();
+        } catch (err) {
+            await fetch(endpoint, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: cuerpo
+            });
+            return { status: "opaque_sent", message: "Enviado a Drive (respuesta opaca por CORS)" };
+        }
     }
 
     function asegurarEditorNumeralModal() {
@@ -14677,9 +14690,11 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
                 fileData: `data:${mime};base64,${base64}`
             });
 
-            if (dataDrive && dataDrive.status === "success" && dataDrive.fileUrl) {
+         if (dataDrive && dataDrive.status === "success" && dataDrive.fileUrl) {
                 urlDrive = dataDrive.fileUrl;
                 if (dataDrive.folderUrl) carpetaObj.folderUrl = dataDrive.folderUrl;
+                subidoADrive = true;
+            } else if (dataDrive && dataDrive.status === "opaque_sent") {
                 subidoADrive = true;
             } else if (dataDrive && dataDrive.message) {
                 console.warn("Respuesta de Drive:", dataDrive.message);
