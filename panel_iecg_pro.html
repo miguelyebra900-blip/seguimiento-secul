@@ -14863,7 +14863,6 @@ function puedeGestionarCarpetaBalanza() {
         await persistirPartidas(partidas);
         window.renderBloqueContableBalanza();
     };
-
 window.eliminarArchivoNumeralBalanza = async function (noPartida, carpetaId, archivoIdx) {
         const partidas = obtenerPartidas();
         const idx = partidas.findIndex(p => Number(p.no) === Number(noPartida));
@@ -14873,17 +14872,18 @@ window.eliminarArchivoNumeralBalanza = async function (noPartida, carpetaId, arc
         if (!carpetaObj || !Array.isArray(carpetaObj.archivos) || !carpetaObj.archivos[archivoIdx]) return;
 
         const archivoEliminado = carpetaObj.archivos[archivoIdx];
-        if (!confirm(`¿Eliminar el archivo "${archivoEliminado.nombre}" de este numeral?`)) return;
+        if (!confirm(`¿Eliminar el archivo "${archivoEliminado.nombre}" de este numeral y de Drive?`)) return;
 
-        if (archivoEliminado.url) {
-            try {
-                await invocarDriveBalanza({
-                    accion: "eliminarArchivo",
-                    fileUrl: archivoEliminado.url
-                });
-            } catch (e) {
-                console.warn("Aviso al enviar archivo a papelera en Drive:", e.message);
-            }
+        try {
+            await invocarDriveBalanza({
+                accion: "eliminarArchivo",
+                panel: "F",
+                fileUrl: archivoEliminado.url || "",
+                fileName: archivoEliminado.nombre,
+                rutaCarpetas: construirRutaNumeral(partidas[idx], carpetaObj.nombre)
+            });
+        } catch (e) {
+            console.warn("Aviso al enviar archivo a papelera en Drive:", e.message);
         }
 
         carpetaObj.archivos.splice(archivoIdx, 1);
