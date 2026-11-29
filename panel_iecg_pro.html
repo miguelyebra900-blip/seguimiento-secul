@@ -14397,7 +14397,7 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
         return normalizarPartidas(PARTIDAS_BASE_BALANZA);
     }
 
-    async function persistirPartidas(partidas) {
+  async function persistirPartidas(partidas) {
         const limpias = normalizarPartidas(partidas);
         localStorage.setItem(STORAGE_KEY_BALANZA, JSON.stringify(limpias));
 
@@ -14411,16 +14411,28 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
 
         if (typeof supabaseClient !== "undefined" && supabaseClient) {
             try {
-                await supabaseClient
+                const { data, error } = await supabaseClient
                     .from("acciones_transicion_v2")
                     .update({ integracion_balanza: limpias })
-                    .eq("clave_accion", CLAVE_ACCION_BALANZA);
+                    .eq("clave_accion", CLAVE_ACCION_BALANZA)
+                    .select("clave_accion");
+
+                if (error) {
+                    console.warn("Aviso al actualizar balanza en Supabase:", error.message);
+                } else if (!data || data.length === 0) {
+                    await supabaseClient
+                        .from("acciones_transicion_v2")
+                        .upsert([{
+                            clave_accion: CLAVE_ACCION_BALANZA,
+                            integracion_balanza: limpias
+                        }], { onConflict: "clave_accion" });
+                }
             } catch (e) {
                 console.warn("Aviso al sincronizar balanza en Supabase:", e.message);
             }
         }
     }
-
+    
     function construirRutaNumeral(partida, nombreSubcarpeta) {
         return [
             CLAVE_ACCION_BALANZA,
@@ -14625,6 +14637,144 @@ async function invocarDriveBalanza(payload) {
         window.renderBloqueContableBalanza();
     };
 
+function asegurarModalAgregarPartidaBalanza() {
+        if (document.getElementById("modal-agregar-partida-balanza")) return;
+        const html = `
+        <div id="modal-agregar-partida-balanza" class="fixed inset-0 z-[80] hidden modal-glass items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+                <div class="bg-slate-900 px-6 py-4 text-white flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-mono-code font-bold uppercase text-emerald-300 block">NUEVA PARTIDA · ${CLAVE_ACCION_BALANZA}</span>
+                        <h4 class="text-sm font-extrabold">Agregar Partida a la Balanza</h4>
+                    </div>
+                    <button type="button" onclick="window.cerrarModalAgregarPartidaBalanza()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <form id="formAgregarPartidaBalanza" onsubmit="window.guardarNuevaPartidaBalanza(event)" class="p-5 overflow-y-auto space-y-3 text-xs text-slate-700">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block font-bold text-slate-800 mb-1">Concepto / Nombre de la Partida:</label>
+                            <input type="text" id="addPartidaConcepto" class="w-full p-2.5 border border-slate-300 rounded-xl font-semibold text-xs" required>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-800 mb-1">Cuenta Contable:</label>
+                            <input type="text" id="addPartidaCuenta" class="w-full p-2.5 border border-slate-300 rounded-xl font-mono-code text-xs">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-800 mb-1">Subconcepto / Detalle:</label>
+                        <input type="text" id="addPartidaSubconcepto" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-800 mb-1">Saldo (MXN):</label>
+                            <input type="number" step="0.01" id="addPartidaSaldo" value="0.00" class="w-full p-2.5 border border-slate-300 rounded-xl font-mono-code font-bold text-xs" required>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-800 mb-1">Naturaleza:</label>
+                            <select id="addPartidaNaturaleza" class="w-full p-2.5 border border-slate-300 rounded-xl font-bold text-xs bg-white">
+                                <option value="Deudor">Deudor</option>
+                                <option value="Acreedor">Acreedor</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-800 mb-1">Ejercicios Fiscales:</label>
+                            <input type="text" id="addPartidaEjercicios" class="w-full p-2.5 border border-slate-300 rounded-xl font-mono-code text-xs">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-800 mb-1">Fondo / Fuente:</label>
+                            <input type="text" id="addPartidaFondo" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-800 mb-1">Tratamiento de Cierre:</label>
+                            <input type="text" id="addPartidaTratamiento" value="Traslado a Cuenta Liquidadora (Art. 19)" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-800 mb-1">Estatus:</label>
+                            <select id="addPartidaEstatus" class="w-full p-2.5 border border-slate-300 rounded-xl font-bold text-xs bg-white">
+                                <option value="Pendiente">Pendiente</option>
+                                <option value="En conciliación">En conciliación</option>
+                                <option value="Integrado con soporte">Integrado con soporte</option>
+                                <option value="Depurado / Concluido">Depurado / Concluido</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-800 mb-1">Soporte Documental:</label>
+                        <input type="text" id="addPartidaSoporte" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-800 mb-1">Observaciones / Lo que está pendiente:</label>
+                        <textarea id="addPartidaObservaciones" rows="2" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                        <button type="button" onclick="window.cerrarModalAgregarPartidaBalanza()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
+                            Guardar nueva partida
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>`;
+        document.body.insertAdjacentHTML("beforeend", html);
+    }
+
+    window.abrirModalAgregarPartidaBalanza = function () {
+        asegurarModalAgregarPartidaBalanza();
+        document.getElementById("formAgregarPartidaBalanza").reset();
+        document.getElementById("addPartidaSaldo").value = "0.00";
+        document.getElementById("addPartidaTratamiento").value = "Traslado a Cuenta Liquidadora (Art. 19)";
+        const m = document.getElementById("modal-agregar-partida-balanza");
+        m.classList.remove("hidden");
+        m.style.display = "flex";
+    };
+
+    window.cerrarModalAgregarPartidaBalanza = function () {
+        const m = document.getElementById("modal-agregar-partida-balanza");
+        if (m) {
+            m.classList.add("hidden");
+            m.style.display = "none";
+        }
+    };
+
+    window.guardarNuevaPartidaBalanza = async function (e) {
+        e.preventDefault();
+        const partidas = obtenerPartidas();
+        const maxNo = partidas.reduce((m, p) => Math.max(m, Number(p.no || 0)), 0);
+        const nuevoNo = maxNo + 1;
+        const conceptoLimpio = document.getElementById("addPartidaConcepto").value.trim();
+
+        partidas.push({
+            no: nuevoNo,
+            cuenta: document.getElementById("addPartidaCuenta").value.trim(),
+            concepto: conceptoLimpio,
+            subconcepto: document.getElementById("addPartidaSubconcepto").value.trim(),
+            saldo: parseFloat(document.getElementById("addPartidaSaldo").value || "0"),
+            naturaleza: document.getElementById("addPartidaNaturaleza").value,
+            ejercicios: document.getElementById("addPartidaEjercicios").value.trim(),
+            fondo: document.getElementById("addPartidaFondo").value.trim(),
+            tratamiento: document.getElementById("addPartidaTratamiento").value.trim(),
+            estatus: document.getElementById("addPartidaEstatus").value,
+            soporte: document.getElementById("addPartidaSoporte").value.trim(),
+            observaciones: document.getElementById("addPartidaObservaciones").value.trim(),
+            carpetas: [{
+                id: `carp-${nuevoNo}-1`,
+                nombre: `Soporte ${conceptoLimpio || `Numeral #${nuevoNo}`}`.slice(0, 60),
+                folderUrl: "",
+                archivos: []
+            }]
+        });
+
+        await persistirPartidas(partidas);
+        window.cerrarModalAgregarPartidaBalanza();
+        window.renderBloqueContableBalanza();
+    };
+    
 function puedeGestionarCarpetaBalanza() {
         const usr = (typeof currentUser !== "undefined" && currentUser)
             ? currentUser
@@ -15068,6 +15218,17 @@ window.eliminarArchivoNumeralBalanza = async function (noPartida, carpetaId, arc
                         <option value="Integrado con soporte" ${filtroEst === "Integrado con soporte" ? "selected" : ""}>Integrado con soporte</option>
                         <option value="Depurado / Concluido" ${filtroEst === "Depurado / Concluido" ? "selected" : ""}>Depurado / Concluido</option>
                     </select>
+                    <select onchange="window.filtrarBalanzaNumeral('EST', this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-700 text-xs">
+                        <option value="TODOS" ${filtroEst === "TODOS" ? "selected" : ""}>Estatus: Todos</option>
+                        <option value="En conciliación" ${filtroEst === "En conciliación" ? "selected" : ""}>En conciliación</option>
+                        <option value="Integrado con soporte" ${filtroEst === "Integrado con soporte" ? "selected" : ""}>Integrado con soporte</option>
+                        <option value="Depurado / Concluido" ${filtroEst === "Depurado / Concluido" ? "selected" : ""}>Depurado / Concluido</option>
+                    </select>
+                    <button type="button" onclick="window.abrirModalAgregarPartidaBalanza()"
+                            class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] flex items-center gap-1">
+                        <i class="fa-solid fa-plus"></i> Agregar partida
+                    </button>
+                </div>
                 </div>
             </div>
 
