@@ -15250,7 +15250,203 @@ window.eliminarArchivoNumeralBalanza = async function (noPartida, carpetaId, arc
             </div>
         </div>`;
     }
+let chartBalanzaBarras = null;
+    let chartBalanzaEstatus = null;
 
+    function asegurarModalGraficoBalanza() {
+        if (document.getElementById("modal-grafico-balanza")) return;
+        const html = `
+        <div id="modal-grafico-balanza" class="fixed inset-0 z-[85] hidden modal-glass items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+                <div class="bg-slate-900 px-6 py-4 text-white flex items-center justify-between gap-4">
+                    <div>
+                        <span class="text-[10px] font-mono-code font-bold uppercase text-sky-300 block">TABLERO EJECUTIVO · ${CLAVE_ACCION_BALANZA}</span>
+                        <h4 class="text-sm sm:text-base font-extrabold">Análisis Gráfico y Resumen de Balanza</h4>
+                    </div>
+                    <button type="button" onclick="window.cerrarModalGraficoBalanza()"
+                            class="w-8 h-8 rounded-xl bg-white/10 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="p-5 sm:p-6 overflow-y-auto space-y-5 text-xs text-slate-700 bg-slate-50/40">
+                    <div id="balanza-kpis-graficos" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+                            <div class="flex items-center justify-between mb-2">
+                                <h5 class="font-extrabold text-slate-900 text-xs">Saldo por Numeral / Partida (MXN)</h5>
+                                <span class="text-[10px] font-mono-code text-slate-500">Detalle</span>
+                            </div>
+                            <div class="relative h-56">
+                                <canvas id="canvasBalanzaNumerales"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+                            <div class="flex items-center justify-between mb-2">
+                                <h5 class="font-extrabold text-slate-900 text-xs">Distribución por Estatus de Conciliación</h5>
+                                <span class="text-[10px] font-mono-code text-slate-500">Partidas</span>
+                            </div>
+                            <div class="relative h-56">
+                                <canvas id="canvasBalanzaEstatus"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="balanza-desglose-progreso" class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5"></div>
+                </div>
+            </div>
+        </div>`;
+        document.body.insertAdjacentHTML("beforeend", html);
+    }
+
+    window.cerrarModalGraficoBalanza = function () {
+        const modal = document.getElementById("modal-grafico-balanza");
+        if (modal) {
+            modal.classList.add("hidden");
+            modal.style.display = "none";
+        }
+    };
+
+    window.abrirModalGraficoBalanza = function () {
+        asegurarModalGraficoBalanza();
+        const partidas = obtenerPartidas();
+
+        const totalSaldo = partidas.reduce((acc, p) => acc + Number(p.saldo || 0), 0);
+        const totalDeudor = partidas
+            .filter(p => p.naturaleza === "Deudor")
+            .reduce((acc, p) => acc + Number(p.saldo || 0), 0);
+        const totalAcreedor = partidas
+            .filter(p => p.naturaleza === "Acreedor")
+            .reduce((acc, p) => acc + Number(p.saldo || 0), 0);
+
+        let totalCarpetas = 0;
+        let totalArchivos = 0;
+        partidas.forEach(p => {
+            const caps = p.carpetas || [];
+            totalCarpetas += caps.length;
+            caps.forEach(c => {
+                totalArchivos += (c.archivos || []).length;
+            });
+        });
+
+        const fmtMXN = n => Number(n || 0).toLocaleString("es-MX", {
+            style: "currency",
+            currency: "MXN",
+            minimumFractionDigits: 2
+        });
+
+        const kpisEl = document.getElementById("balanza-kpis-graficos");
+        if (kpisEl) {
+            kpisEl.innerHTML = `
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
+                    <span class="text-[10px] font-bold uppercase text-slate-500 block">Saldo Total</span>
+                    <strong class="text-sm sm:text-base font-mono-code text-slate-900">${fmtMXN(totalSaldo)}</strong>
+                    <span class="text-[10px] text-slate-500 block mt-0.5">${partidas.length} partidas activas</span>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-sky-200">
+                    <span class="text-[10px] font-bold uppercase text-sky-700 block">Naturaleza Deudora</span>
+                    <strong class="text-sm sm:text-base font-mono-code text-sky-900">${fmtMXN(totalDeudor)}</strong>
+                    <span class="text-[10px] text-slate-500 block mt-0.5">${partidas.filter(p => p.naturaleza === "Deudor").length} numerales</span>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-purple-200">
+                    <span class="text-[10px] font-bold uppercase text-purple-700 block">Naturaleza Acreedora</span>
+                    <strong class="text-sm sm:text-base font-mono-code text-purple-900">${fmtMXN(totalAcreedor)}</strong>
+                    <span class="text-[10px] text-slate-500 block mt-0.5">${partidas.filter(p => p.naturaleza === "Acreedor").length} numerales</span>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-emerald-200">
+                    <span class="text-[10px] font-bold uppercase text-emerald-700 block">Expediente Digital</span>
+                    <strong class="text-sm sm:text-base font-mono-code text-emerald-900">${totalArchivos} archivos</strong>
+                    <span class="text-[10px] text-slate-500 block mt-0.5">en ${totalCarpetas} carpetas</span>
+                </div>
+            `;
+        }
+
+        const conteoEstatus = {};
+        partidas.forEach(p => {
+            const est = p.estatus || "Sin estatus";
+            conteoEstatus[est] = (conteoEstatus[est] || 0) + 1;
+        });
+
+        const etiquetasNumerales = partidas.map(p => `#${p.no} ${String(p.concepto || "").slice(0, 18)}`);
+        const valoresNumerales = partidas.map(p => Number(p.saldo || 0));
+        const etiquetasEstatus = Object.keys(conteoEstatus);
+        const valoresEstatus = Object.values(conteoEstatus);
+
+        if (typeof Chart !== "undefined") {
+            const ctx1 = document.getElementById("canvasBalanzaNumerales")?.getContext("2d");
+            const ctx2 = document.getElementById("canvasBalanzaEstatus")?.getContext("2d");
+
+            if (chartBalanzaBarras) chartBalanzaBarras.destroy();
+            if (chartBalanzaEstatus) chartBalanzaEstatus.destroy();
+
+            if (ctx1) {
+                chartBalanzaBarras = new Chart(ctx1, {
+                    type: "bar",
+                    data: {
+                        labels: etiquetasNumerales,
+                        datasets: [{
+                            label: "Saldo (MXN)",
+                            data: valoresNumerales,
+                            backgroundColor: "#1e3a8a",
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+
+            if (ctx2) {
+                chartBalanzaEstatus = new Chart(ctx2, {
+                    type: "doughnut",
+                    data: {
+                        labels: etiquetasEstatus,
+                        datasets: [{
+                            data: valoresEstatus,
+                            backgroundColor: ["#0284c7", "#059669", "#d97706", "#7c3aed", "#64748b"]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: "bottom" } }
+                    }
+                });
+            }
+        }
+
+        const desgloseEl = document.getElementById("balanza-desglose-progreso");
+        if (desgloseEl) {
+            const denom = totalSaldo > 0 ? totalSaldo : 1;
+            desgloseEl.innerHTML = `<h5 class="font-extrabold text-slate-900 text-xs mb-1">Participación de Saldos por Numeral</h5>` +
+                partidas.map(p => {
+                    const sal = Number(p.saldo || 0);
+                    const pct = Math.min(100, Math.max(0, (sal / denom) * 100)).toFixed(1);
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <span class="font-bold text-slate-800 truncate">#${p.no} · ${p.concepto || "Sin concepto"}</span>
+                                <span class="font-mono-code text-slate-600 shrink-0">${fmtMXN(sal)} (${pct}%)</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                                <div class="h-full bg-indigo-700 rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+        }
+
+        const modal = document.getElementById("modal-grafico-balanza");
+        modal.classList.remove("hidden");
+        modal.style.display = "flex";
+    };
+
+    
     function encontrarTarjetaPrincipalAccion(contBD) {
         const nodos = contBD.querySelectorAll("*");
         for (const el of nodos) {
