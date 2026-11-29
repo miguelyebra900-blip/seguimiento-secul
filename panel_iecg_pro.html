@@ -14593,7 +14593,7 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
         input.click();
     };
 
-    window.registrarArchivoLocalNumeral = async function (noPartida, inputEl) {
+   window.registrarArchivoLocalNumeral = async function (noPartida, inputEl) {
         if (!inputEl || !inputEl.files || !inputEl.files.length) return;
         const archivo = inputEl.files[0];
         const carpetaId = inputEl.dataset.carpetaDestino || "";
@@ -14603,18 +14603,51 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
         if (idx === -1) return;
 
         if (!Array.isArray(partidas[idx].carpetas) || partidas[idx].carpetas.length === 0) {
-            partidas[idx].carpetas = [{ id: `carp-${noPartida}-1`, nombre: `Expediente Numeral #${noPartida}`, archivos: [] }];
+            partidas[idx].carpetas = [{
+                id: `carp-${noPartida}-1`,
+                nombre: `Expediente Numeral #${noPartida}`,
+                archivos: []
+            }];
         }
 
         const carpetaObj = carpetaId
             ? partidas[idx].carpetas.find(c => c.id === carpetaId) || partidas[idx].carpetas[0]
             : partidas[idx].carpetas[0];
 
+        const numeralEtiqueta = `N${String(noPartida).padStart(2, "0")}`;
+        const nombreCanónico = `[${CLAVE_ACCION_BALANZA}-${numeralEtiqueta}][${carpetaObj.nombre}] ${archivo.name}`;
+
+        let urlDrive = "";
+        let subidoADrive = false;
+
+        try {
+            if (typeof window.subirArchivoADrive === "function") {
+                urlDrive = await window.subirArchivoADrive(archivo, "F", nombreCanónico);
+                subidoADrive = Boolean(urlDrive && urlDrive.startsWith("http"));
+            }
+        } catch (err) {
+            console.warn("No se pudo subir directamente a Drive en este intento:", err.message);
+        }
+
         carpetaObj.archivos.push({
-            nombre: archivo.name,
-            url: "",
-            pendienteDrive: true
+            nombre: nombreCanónico,
+            url: urlDrive,
+            pendienteDrive: !subidoADrive,
+            fecha: new Date().toISOString()
         });
+
+        if (subidoADrive && typeof supabaseClient !== "undefined" && supabaseClient) {
+            try {
+                await supabaseClient.from("evidencias_expedientes_v2").insert([{
+                    clave_accion: CLAVE_ACCION_BALANZA,
+                    nombre_archivo: nombreCanónico,
+                    drive_url: urlDrive,
+                    subcarpeta: `Numeral #${noPartida} - ${carpetaObj.nombre}`
+                }]);
+            } catch (errDb) {
+                console.warn("Aviso al registrar evidencia en evidencias_expedientes_v2:", errDb.message);
+            }
+        }
 
         inputEl.value = "";
         inputEl.dataset.carpetaDestino = "";
