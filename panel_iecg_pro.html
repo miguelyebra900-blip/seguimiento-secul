@@ -14432,23 +14432,14 @@ async function invocarDriveBalanza(payload) {
         const endpoint = URL_DRIVE_BALANZA_SCRIPT || (typeof APPS_SCRIPT_DRIVE_URL !== "undefined" ? APPS_SCRIPT_DRIVE_URL.trim() : "");
         const cuerpo = JSON.stringify(payload);
 
-        try {
-            const res = await fetch(endpoint, {
-                method: "POST",
-                redirect: "follow",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: cuerpo
-            });
-            return await res.json();
-        } catch (err) {
-            await fetch(endpoint, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: cuerpo
-            });
-            return { status: "opaque_sent", message: "Enviado a Drive (respuesta opaca por CORS)" };
-        }
+        await fetch(endpoint, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: cuerpo
+        });
+
+        return { status: "opaque_sent", message: "Enviado a Google Drive" };
     }
 
     function asegurarEditorNumeralModal() {
@@ -14730,6 +14721,33 @@ async function invocarDriveBalanza(payload) {
         window.renderBloqueContableBalanza();
     };
 
+window.eliminarArchivoNumeralBalanza = async function (noPartida, carpetaId, archivoIdx) {
+        const partidas = obtenerPartidas();
+        const idx = partidas.findIndex(p => Number(p.no) === Number(noPartida));
+        if (idx === -1) return;
+
+        const carpetaObj = (partidas[idx].carpetas || []).find(c => c.id === carpetaId);
+        if (!carpetaObj || !Array.isArray(carpetaObj.archivos) || !carpetaObj.archivos[archivoIdx]) return;
+
+        const archivoEliminado = carpetaObj.archivos[archivoIdx];
+        if (!confirm(`¿Eliminar el archivo "${archivoEliminado.nombre}" de este numeral?`)) return;
+
+        if (archivoEliminado.url) {
+            try {
+                await invocarDriveBalanza({
+                    accion: "eliminarArchivo",
+                    fileUrl: archivoEliminado.url
+                });
+            } catch (e) {
+                console.warn("Aviso al enviar archivo a papelera en Drive:", e.message);
+            }
+        }
+
+        carpetaObj.archivos.splice(archivoIdx, 1);
+        await persistirPartidas(partidas);
+        window.renderBloqueContableBalanza();
+    };
+    
     window.filtrarBalanzaNumeral = function (tipo, valor) {
         if (tipo === "NAT") filtroNat = valor;
         if (tipo === "EST") filtroEst = valor;
@@ -14753,11 +14771,22 @@ async function invocarDriveBalanza(payload) {
                 ? "bg-sky-50 text-sky-800 border-sky-200"
                 : "bg-purple-50 text-purple-800 border-purple-200";
 
-            const carpetasHTML = (p.carpetas || []).map(c => {
-                const archivosList = (c.archivos || []).map(a =>
+          const carpetasHTML = (p.carpetas || []).map(c => {
+                const urlCarpetaDrive = c.folderUrl || `https://drive.google.com/drive/folders/1g920TIAvEnLUMtLK7Dv-A7kxJbSCW0EL`;
+                const archivosList = (c.archivos || []).map((a, aIdx) =>
                     `<li class="text-[11px] text-slate-700 flex items-center justify-between gap-2 py-0.5">
                         <span class="truncate"><i class="fa-solid fa-file-lines text-indigo-500 mr-1"></i>${a.nombre}</span>
-                        ${a.url ? `<a href="${a.url}" target="_blank" class="text-emerald-700 font-bold hover:underline shrink-0">Drive</a>` : `<span class="text-[10px] text-amber-700 font-semibold shrink-0">Listo para Drive</span>`}
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${a.url
+                                ? `<a href="${a.url}" target="_blank" class="text-emerald-700 font-bold hover:underline">Drive</a>`
+                                : `<a href="${urlCarpetaDrive}" target="_blank" class="text-[10px] text-emerald-700 font-bold hover:underline" title="Abrir carpeta Panel F en Drive">Ver en Drive</a>`}
+                            <button type="button"
+                                    onclick="window.eliminarArchivoNumeralBalanza(${p.no}, '${c.id}', ${aIdx})"
+                                    class="w-4 h-4 rounded bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white font-bold text-[10px] inline-flex items-center justify-center transition"
+                                    title="Eliminar archivo">
+                                ✕
+                            </button>
+                        </div>
                     </li>`
                 ).join("");
 
@@ -14778,7 +14807,7 @@ async function invocarDriveBalanza(payload) {
                     </div>
                 `;
             }).join("");
-
+            
             return `
                 <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3 min-w-0 w-full">
                     <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
