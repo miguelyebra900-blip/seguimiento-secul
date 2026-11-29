@@ -2663,7 +2663,7 @@
     <!-- ========================================================================= -->
     <script>
         // CONFIGURACIÓN DE ENDPOINT Y DICCIONARIO DE CARPETAS GOOGLE DRIVE (A-J)
-        const APPS_SCRIPT_DRIVE_URL = "  https://script.google.com/macros/s/AKfycbwNOO8iEfHE5bs10QAbn4AQcaJfZTZeGqG1zqQS3U8k7-59x5-AZ1M9ZbOAPx0Ku69Y/exec";
+        const APPS_SCRIPT_DRIVE_URL = "  https://script.google.com/macros/s/AKfycbxoijZXrv-1QA0-jA8t75Y0gPY0wWZrNBmCEnRV_g5wKm1iHxFIl-0LzBPjPdz-tS3K/exec";
       
         const GOOGLE_DRIVE_PARENTS = {
 
@@ -14198,13 +14198,13 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
     };
 
     window.abrirCentroAvisosPro = window.abrirModalBitacoraAvisos;
-
 // =========================================================================
-// MÓDULO COMPLETO DE BALANZA — FIN_P-H-0008-A-0001 (LAYOUT + NUMERAL)
+// MÓDULO COMPLETO DE BALANZA — FIN_P-H-0008-A-0001 (DRIVE ANIDADO + NUMERAL)
 // =========================================================================
 (function () {
     const CLAVE_ACCION_BALANZA = "FIN_P-H-0008-A-0001";
     const STORAGE_KEY_BALANZA = "secul_balanza_FIN_P_H_0008_A_0001";
+    const URL_DRIVE_BALANZA_SCRIPT = "https://script.google.com/macros/s/AKfycbxoijZXrv-1QA0-jA8t75Y0gPY0wWZrNBmCEnRV_g5wKm1iHxFIl-0LzBPjPdz-tS3K/exec";
 
     const PARTIDAS_BASE_BALANZA = [
         {
@@ -14376,6 +14376,7 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
                 ? p.carpetas.map((c, ci) => ({
                     id: c.id || `carp-${p.no || i + 1}-${ci + 1}`,
                     nombre: String(c.nombre || `Carpeta ${ci + 1}`),
+                    folderUrl: String(c.folderUrl || ""),
                     archivos: Array.isArray(c.archivos) ? c.archivos : []
                 }))
                 : []
@@ -14418,6 +14419,23 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
                 console.warn("Aviso al sincronizar balanza en Supabase:", e.message);
             }
         }
+    }
+
+    function construirRutaNumeral(partida, nombreSubcarpeta) {
+        return [
+            CLAVE_ACCION_BALANZA,
+            partida.concepto || `Numeral ${partida.no}`,
+            nombreSubcarpeta || `Expediente Numeral #${partida.no}`
+        ];
+    }
+
+    async function invocarDriveBalanza(payload) {
+        const endpoint = URL_DRIVE_BALANZA_SCRIPT || (typeof APPS_SCRIPT_DRIVE_URL !== "undefined" ? APPS_SCRIPT_DRIVE_URL.trim() : "");
+        const res = await fetch(endpoint, {
+            method: "POST",
+            body: JSON.stringify(payload)
+        });
+        return await res.json();
     }
 
     function asegurarEditorNumeralModal() {
@@ -14575,10 +14593,27 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
         const idx = partidas.findIndex(p => Number(p.no) === Number(noPartida));
         if (idx === -1) return;
 
+        const nombreLimpio = nombre.trim();
+        let folderUrl = "";
+
+        try {
+            const dataDrive = await invocarDriveBalanza({
+                accion: "crearRutaCarpetas",
+                panel: "F",
+                rutaCarpetas: construirRutaNumeral(partidas[idx], nombreLimpio)
+            });
+            if (dataDrive && dataDrive.status === "success" && dataDrive.folderUrl) {
+                folderUrl = dataDrive.folderUrl;
+            }
+        } catch (err) {
+            console.warn("Aviso al crear ruta de carpeta en Drive:", err.message);
+        }
+
         if (!Array.isArray(partidas[idx].carpetas)) partidas[idx].carpetas = [];
         partidas[idx].carpetas.push({
             id: `carp-${noPartida}-${Date.now()}`,
-            nombre: nombre.trim(),
+            nombre: nombreLimpio,
+            folderUrl,
             archivos: []
         });
 
@@ -14593,7 +14628,7 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
         input.click();
     };
 
-   window.registrarArchivoLocalNumeral = async function (noPartida, inputEl) {
+    window.registrarArchivoLocalNumeral = async function (noPartida, inputEl) {
         if (!inputEl || !inputEl.files || !inputEl.files.length) return;
         const archivo = inputEl.files[0];
         const carpetaId = inputEl.dataset.carpetaDestino || "";
@@ -14606,6 +14641,7 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
             partidas[idx].carpetas = [{
                 id: `carp-${noPartida}-1`,
                 nombre: `Expediente Numeral #${noPartida}`,
+                folderUrl: "",
                 archivos: []
             }];
         }
@@ -14615,15 +14651,38 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
             : partidas[idx].carpetas[0];
 
         const numeralEtiqueta = `N${String(noPartida).padStart(2, "0")}`;
-        const nombreCanónico = `[${CLAVE_ACCION_BALANZA}-${numeralEtiqueta}][${carpetaObj.nombre}] ${archivo.name}`;
+        const consecutivoArchivo = `A${String((carpetaObj.archivos || []).length + 1).padStart(2, "0")}`;
+        const nombreCanónico = `[${CLAVE_ACCION_BALANZA}-${numeralEtiqueta}-${consecutivoArchivo}][${carpetaObj.nombre}] ${archivo.name}`;
+        const rutaCarpetas = construirRutaNumeral(partidas[idx], carpetaObj.nombre);
 
         let urlDrive = "";
         let subidoADrive = false;
 
         try {
-            if (typeof window.subirArchivoADrive === "function") {
-                urlDrive = await window.subirArchivoADrive(archivo, "F", nombreCanónico);
-                subidoADrive = Boolean(urlDrive && urlDrive.startsWith("http"));
+            const base64 = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(",")[1]);
+                reader.onerror = error => reject(error);
+                reader.readAsDataURL(archivo);
+            });
+
+            const mime = archivo.type || "application/octet-stream";
+            const dataDrive = await invocarDriveBalanza({
+                accion: "subirArchivo",
+                panel: "F",
+                rutaCarpetas,
+                subcarpeta: rutaCarpetas.join("/"),
+                fileName: nombreCanónico,
+                mimeType: mime,
+                fileData: `data:${mime};base64,${base64}`
+            });
+
+            if (dataDrive && dataDrive.status === "success" && dataDrive.fileUrl) {
+                urlDrive = dataDrive.fileUrl;
+                if (dataDrive.folderUrl) carpetaObj.folderUrl = dataDrive.folderUrl;
+                subidoADrive = true;
+            } else if (dataDrive && dataDrive.message) {
+                console.warn("Respuesta de Drive:", dataDrive.message);
             }
         } catch (err) {
             console.warn("No se pudo subir directamente a Drive en este intento:", err.message);
@@ -14632,6 +14691,7 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
         carpetaObj.archivos.push({
             nombre: nombreCanónico,
             url: urlDrive,
+            ruta: rutaCarpetas.join(" / "),
             pendienteDrive: !subidoADrive,
             fecha: new Date().toISOString()
         });
@@ -14642,7 +14702,7 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
                     clave_accion: CLAVE_ACCION_BALANZA,
                     nombre_archivo: nombreCanónico,
                     drive_url: urlDrive,
-                    subcarpeta: `Numeral #${noPartida} - ${carpetaObj.nombre}`
+                    subcarpeta: rutaCarpetas.join(" / ")
                 }]);
             } catch (errDb) {
                 console.warn("Aviso al registrar evidencia en evidencias_expedientes_v2:", errDb.message);
