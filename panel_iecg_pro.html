@@ -14198,6 +14198,486 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
     };
 
     window.abrirCentroAvisosPro = window.abrirModalBitacoraAvisos;
+
+// =========================================================================
+// MÓDULO DE INTEGRACIÓN CONTABLE DE BALANZA — FIN_P-H-0008-A-0001
+// =========================================================================
+const CLAVE_ACCION_BALANZA = "FIN_P-H-0008-A-0001";
+
+const PARTIDAS_BALANZA_INICIAL = [
+    {
+        no: 1,
+        cuenta: "1112040020",
+        concepto: "Finiquitos pendientes de cobros",
+        subconcepto: "Cheques de Finiquitos pendientes de entregar",
+        saldo: 25968.48,
+        naturaleza: "Deudor",
+        ejercicios: "2023-2024",
+        fondo: "En revisión por área de nómina",
+        tratamiento: "Traslado a Cuenta Liquidadora (Art. 19)",
+        estatus: "En conciliación",
+        soporte: "Cheques de los finiquitos y pólizas contables",
+        observaciones: "En revisión en el área de nómina; se trata de localizar a las personas para entrega del cheque.",
+        desglose: []
+    },
+    {
+        no: 2,
+        cuenta: "1123102001",
+        concepto: "Cuentas por cobrar (deuda exempleados) RH",
+        subconcepto: "Deudas pendientes de cobrar a exempleados",
+        saldo: 19025.07,
+        naturaleza: "Deudor",
+        ejercicios: "2016-2024",
+        fondo: "En revisión por área de nómina",
+        tratamiento: "Baja / Cancelación",
+        estatus: "Pendiente",
+        soporte: "En revisión en el área de nómina por deudas de exempleados",
+        observaciones: "Intento de localizar a los exempleados para realizar el cobro.",
+        desglose: []
+    },
+    {
+        no: 3,
+        cuenta: "1141001000",
+        concepto: "Inventarios (baja)",
+        subconcepto: "Mercancía en exhibición para su venta",
+        saldo: 57361.88,
+        naturaleza: "Deudor",
+        ejercicios: "2014-2026",
+        fondo: "Fondo 14: Propios ($57,361.88)",
+        tratamiento: "Baja / Cancelación",
+        estatus: "Pendiente",
+        soporte: "Oficio en preparación para la baja",
+        observaciones: "Mercancía dañada o sin movimiento de venta desde el año 2019.",
+        desglose: [
+            { fondo: "Fondo 14 de Propios", ejercicios: "2014-2026", importe: 57361.88 }
+        ]
+    },
+    {
+        no: 4,
+        cuenta: "1112070010",
+        concepto: "Depósitos en garantía (CFE)",
+        subconcepto: "Depósito en garantía pagado a CFE",
+        saldo: 16174.00,
+        naturaleza: "Deudor",
+        ejercicios: "2024",
+        fondo: "Fondo 15: Participaciones ($16,174.00)",
+        tratamiento: "Baja / Cancelación",
+        estatus: "Integrado con soporte",
+        soporte: "Recibo de CFE donde se refleja el cobro del depósito en garantía",
+        observaciones: "Se realizan acercamientos con CFE para recuperar la cuenta por cobrar.",
+        desglose: [
+            { fondo: "Fondo 15 de Participaciones", ejercicios: "2024", importe: 16174.00 }
+        ]
+    },
+    {
+        no: 5,
+        cuenta: "2114302001",
+        concepto: "Intereses convenios (Ingresos no reconocido)",
+        subconcepto: "Intereses reflejados en las cuentas bancarias",
+        saldo: 87453.55,
+        naturaleza: "Acreedor",
+        ejercicios: "2019-2025",
+        fondo: "Pendientes de asignar fondo",
+        tratamiento: "Baja / Cancelación",
+        estatus: "Integrado con soporte",
+        soporte: "Estados bancarios",
+        observaciones: "En revisión si los intereses se consideran propios o se reintegran.",
+        desglose: []
+    },
+    {
+        no: 6,
+        cuenta: "2119904001",
+        concepto: "Retardos y faltas pendientes RH",
+        subconcepto: "Pendientes de Aplicar — descuentos vía nómina",
+        saldo: 210690.57,
+        naturaleza: "Acreedor",
+        ejercicios: "2018-2025",
+        fondo: "Fondo 15: $188,428.59 | Fondo 17 FIARCA: $22,261.98",
+        tratamiento: "Traslado a Cuenta Liquidadora (Art. 19)",
+        estatus: "Pendiente",
+        soporte: "Auxiliar contable cuenta 2119904001",
+        observaciones: "Descuentos vía nómina por retardos, adeudos de ejercicios anteriores y ausentismo.",
+        desglose: [
+            { fondo: "Fondo 15 de Participaciones", ejercicios: "2018-2025", importe: 188428.59 },
+            { fondo: "Fondo 17 de FIARCA", ejercicios: "2018-2025", importe: 22261.98 }
+        ]
+    },
+    {
+        no: 7,
+        cuenta: "2119905006",
+        concepto: "Reintegro comunicación",
+        subconcepto: "Reintegro realizado por la empresa El Sol de México",
+        saldo: 321640.72,
+        naturaleza: "Acreedor",
+        ejercicios: "2023",
+        fondo: "Fondo 15: Participaciones ($321,640.72)",
+        tratamiento: "Baja / Cancelación",
+        estatus: "Integrado con soporte",
+        soporte: "Póliza de pago y estado de cuenta bancario del reintegro del proveedor",
+        observaciones: "Solicitado a Comunicación Social el motivo del reintegro para verificar destino del recurso.",
+        desglose: [
+            { fondo: "Fondo 15 de Participaciones", ejercicios: "2023", importe: 321640.72 }
+        ]
+    },
+    {
+        no: 8,
+        cuenta: "2119905006",
+        concepto: "Depósitos varios (pendientes de identificar)",
+        subconcepto: "Depósitos bancarios pendientes de identificar",
+        saldo: 95280.66,
+        naturaleza: "Acreedor",
+        ejercicios: "2024-2025 (2023-2024 en desglose)",
+        fondo: "Fondo 14: Propios ($95,280.66)",
+        tratamiento: "Baja / Cancelación",
+        estatus: "Integrado con soporte",
+        soporte: "Estados Bancarios",
+        observaciones: "En revisión con DGCG el reconocimiento de los depósitos pendientes de identificar.",
+        desglose: [
+            { fondo: "Fondo 14 de Propios", ejercicios: "2023-2024", importe: 95280.66 }
+        ]
+    },
+    {
+        no: 9,
+        cuenta: "2119905006",
+        concepto: "Cheques cancelados",
+        subconcepto: "Cheques de proveedores y finiquitos cancelados",
+        saldo: 48481.39,
+        naturaleza: "Acreedor",
+        ejercicios: "2016-2019",
+        fondo: "Varios Fondos",
+        tratamiento: "Baja / Cancelación",
+        estatus: "Integrado con soporte",
+        soporte: "Cancelación del cheque",
+        observaciones: "En revisión con DGCG el registro contable de depuración.",
+        desglose: [
+            { fondo: "Varios fondos", ejercicios: "2016-2019", importe: 48481.39 }
+        ]
+    }
+];
+
+let filtroBalanzaNat = "TODOS";
+let filtroBalanzaEst = "TODOS";
+
+function formatoMXN(monto) {
+    return Number(monto || 0).toLocaleString("es-MX", {
+        style: "currency",
+        currency: "MXN",
+        minimumFractionDigits: 2
+    });
+}
+
+function obtenerPartidasBalanzaActivas() {
+    const accionObj = (typeof accionesDataset !== "undefined" ? accionesDataset : []).find(
+        a => (a.clave_accion || a.id) === CLAVE_ACCION_BALANZA
+    );
+    if (accionObj && Array.isArray(accionObj.integracion_balanza) && accionObj.integracion_balanza.length > 0) {
+        return accionObj.integracion_balanza;
+    }
+    const guardadas = JSON.parse(localStorage.getItem("secul_balanza_FIN_P_H_0008_A_0001") || "null");
+    if (Array.isArray(guardadas) && guardadas.length > 0) {
+        return guardadas;
+    }
+    return JSON.parse(JSON.stringify(PARTIDAS_BALANZA_INICIAL));
+}
+
+async function guardarPartidasBalanza(partidas) {
+    localStorage.setItem("secul_balanza_FIN_P_H_0008_A_0001", JSON.stringify(partidas));
+
+    const accionObj = (typeof accionesDataset !== "undefined" ? accionesDataset : []).find(
+        a => (a.clave_accion || a.id) === CLAVE_ACCION_BALANZA
+    );
+    if (accionObj) {
+        accionObj.integracion_balanza = partidas;
+        if (typeof guardarDataset === "function") guardarDataset();
+    }
+
+    if (typeof supabaseClient !== "undefined" && supabaseClient) {
+        try {
+            await supabaseClient
+                .from("acciones_transicion_v2")
+                .update({ integracion_balanza: partidas })
+                .eq("clave_accion", CLAVE_ACCION_BALANZA);
+        } catch (err) {
+            console.warn("No se pudo sincronizar integracion_balanza en Supabase:", err.message);
+        }
+    }
+}
+
+window.cambiarFiltroBalanza = function(tipo, valor) {
+    if (tipo === "NAT") filtroBalanzaNat = valor;
+    if (tipo === "EST") filtroBalanzaEst = valor;
+    renderBloqueContableBalanza();
+};
+
+window.actualizarEstatusPartidaBalanza = async function(noPartida, nuevoEstatus) {
+    const partidas = obtenerPartidasBalanzaActivas();
+    const idx = partidas.findIndex(p => Number(p.no) === Number(noPartida));
+    if (idx === -1) return;
+    partidas[idx].estatus = nuevoEstatus;
+    await guardarPartidasBalanza(partidas);
+    renderBloqueContableBalanza();
+    if (typeof window.showSeculToast === "function") {
+        window.showSeculToast(`Partida #${noPartida} actualizada a "${nuevoEstatus}".`, "success", "Balanza Contable");
+    }
+};
+
+window.agregarNuevaPartidaBalanza = async function(e) {
+    e.preventDefault();
+    const cuenta = document.getElementById("balNewCuenta")?.value?.trim() || "";
+    const concepto = document.getElementById("balNewConcepto")?.value?.trim() || "";
+    const saldo = parseFloat(document.getElementById("balNewSaldo")?.value || "0");
+    const naturaleza = document.getElementById("balNewNaturaleza")?.value || "Deudor";
+    const ejercicios = document.getElementById("balNewEjercicios")?.value?.trim() || "2025";
+    const fondo = document.getElementById("balNewFondo")?.value?.trim() || "Pendiente asignar";
+    const tratamiento = document.getElementById("balNewTratamiento")?.value || "Traslado a Cuenta Liquidadora (Art. 19)";
+    const soporte = document.getElementById("balNewSoporte")?.value?.trim() || "";
+
+    if (!cuenta || !concepto || isNaN(saldo)) {
+        alert("Captura al menos la Cuenta Contable, Concepto y Saldo.");
+        return;
+    }
+
+    const partidas = obtenerPartidasBalanzaActivas();
+    const maxNo = partidas.reduce((m, p) => Math.max(m, Number(p.no) || 0), 0);
+    partidas.push({
+        no: maxNo + 1,
+        cuenta,
+        concepto,
+        subconcepto: concepto,
+        saldo,
+        naturaleza,
+        ejercicios,
+        fondo,
+        tratamiento,
+        estatus: "Pendiente",
+        soporte,
+        observaciones: "Partida agregada desde el tablero contable.",
+        desglose: []
+    });
+
+    await guardarPartidasBalanza(partidas);
+    document.getElementById("formNuevaPartidaBalanza")?.classList.add("hidden");
+    renderBloqueContableBalanza();
+};
+
+function construirHTMLBloqueBalanza() {
+    const todas = obtenerPartidasBalanzaActivas();
+    const totalGeneral = todas.reduce((acc, p) => acc + Number(p.saldo || 0), 0);
+    const totalDeudor = todas.filter(p => p.naturaleza === "Deudor").reduce((acc, p) => acc + Number(p.saldo || 0), 0);
+    const totalAcreedor = todas.filter(p => p.naturaleza === "Acreedor").reduce((acc, p) => acc + Number(p.saldo || 0), 0);
+    const conSoporte = todas.filter(p => p.estatus === "Integrado con soporte" || p.estatus === "Depurado / Concluido").length;
+
+    const filtradas = todas.filter(p => {
+        if (filtroBalanzaNat !== "TODOS" && p.naturaleza !== filtroBalanzaNat) return false;
+        if (filtroBalanzaEst !== "TODOS" && p.estatus !== filtroBalanzaEst) return false;
+        return true;
+    });
+
+    const filasHTML = filtradas.map(p => {
+        const badgeNat = p.naturaleza === "Deudor"
+            ? "bg-sky-50 text-sky-800 border-sky-200"
+            : "bg-purple-50 text-purple-800 border-purple-200";
+
+        let badgeEst = "bg-amber-50 text-amber-800 border-amber-200";
+        if (p.estatus === "Integrado con soporte") badgeEst = "bg-emerald-50 text-emerald-800 border-emerald-200";
+        if (p.estatus === "Depurado / Concluido") badgeEst = "bg-indigo-50 text-indigo-800 border-indigo-200";
+        if (p.estatus === "En conciliación") badgeEst = "bg-blue-50 text-blue-800 border-blue-200";
+
+        const desgloseHTML = (Array.isArray(p.desglose) && p.desglose.length > 0)
+            ? `<div class="mt-2 pt-2 border-t border-dashed border-slate-200 space-y-1">
+                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 block">
+                     <i class="fa-solid fa-layer-group mr-1"></i> Integración Analítica por Fondo:
+                 </span>
+                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                     ${p.desglose.map(d => `
+                         <div class="px-2.5 py-1.5 rounded-lg bg-indigo-50/70 border border-indigo-100 flex items-center justify-between text-[11px]">
+                             <span class="font-semibold text-slate-700">${d.fondo} <span class="text-slate-400">(${d.ejercicios})</span></span>
+                             <strong class="font-mono-code text-indigo-950">${formatoMXN(d.importe)}</strong>
+                         </div>
+                     `).join("")}
+                 </div>
+               </div>`
+            : "";
+
+        return `
+            <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-indigo-300 transition space-y-2 shadow-2xs">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div class="space-y-0.5">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded-md bg-slate-900 text-amber-300 font-mono-code font-bold text-[10px]">
+                                #${p.no} · CTA ${p.cuenta}
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeNat}">
+                                ${p.naturaleza}
+                            </span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono-code text-[10px] font-semibold">
+                                Ej. ${p.ejercicios}
+                            </span>
+                        </div>
+                        <h6 class="text-xs font-extrabold text-slate-900 pt-0.5">${p.concepto}</h6>
+                        <p class="text-[11px] text-slate-500">${p.subconcepto || ""}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="text-sm font-black font-mono-code text-slate-900 block">${formatoMXN(p.saldo)}</span>
+                        <select onchange="actualizarEstatusPartidaBalanza(${p.no}, this.value)"
+                                class="mt-1 px-2 py-1 rounded-lg border text-[10px] font-bold cursor-pointer ${badgeEst}">
+                            <option value="Pendiente" ${p.estatus === "Pendiente" ? "selected" : ""}>Pendiente</option>
+                            <option value="En conciliación" ${p.estatus === "En conciliación" ? "selected" : ""}>En conciliación</option>
+                            <option value="Integrado con soporte" ${p.estatus === "Integrado con soporte" ? "selected" : ""}>Integrado con soporte</option>
+                            <option value="Depurado / Concluido" ${p.estatus === "Depurado / Concluido" ? "selected" : ""}>Depurado / Concluido</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px] bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                    <div>
+                        <span class="text-[9.5px] font-bold uppercase text-slate-400 block">Fondo / Fuente:</span>
+                        <span class="font-semibold text-slate-800">${p.fondo}</span>
+                    </div>
+                    <div>
+                        <span class="text-[9.5px] font-bold uppercase text-slate-400 block">Tratamiento de Cierre:</span>
+                        <span class="font-semibold text-indigo-900">${p.tratamiento}</span>
+                    </div>
+                    <div>
+                        <span class="text-[9.5px] font-bold uppercase text-slate-400 block">Soporte Documental:</span>
+                        <span class="font-semibold text-slate-700">${p.soporte || "Pendiente de adjuntar"}</span>
+                    </div>
+                </div>
+
+                ${p.observaciones ? `<p class="text-[11px] text-slate-600 italic"><i class="fa-solid fa-circle-info text-slate-400 mr-1"></i>${p.observaciones}</p>` : ""}
+                ${desgloseHTML}
+            </div>
+        `;
+    }).join("");
+
+    return `
+        <div id="modulo-balanza-FIN_P-H-0008-A-0001" class="mt-4 p-4 rounded-2xl bg-gradient-to-br from-slate-50 via-indigo-50/30 to-slate-100/70 border border-indigo-200/80 space-y-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-indigo-200/70 pb-3">
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-indigo-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-scale-balanced"></i> Integración Contable de Saldos Pendientes (Balanza de Comprobación)
+                    </span>
+                    <h5 class="text-xs font-extrabold text-slate-900 mt-0.5">
+                        Desglose Analítico por Cuenta Oficial, Naturaleza y Fondo (${todas.length} Partidas)
+                    </h5>
+                </div>
+                <button type="button" onclick="document.getElementById('formNuevaPartidaBalanza')?.classList.toggle('hidden')"
+                        class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] flex items-center gap-1.5 self-start sm:self-auto shadow-2xs">
+                    <i class="fa-solid fa-plus"></i> Agregar Partida Contable
+                </button>
+            </div>
+
+            <!-- KPIs Contables -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                <div class="p-3 rounded-xl bg-slate-900 text-white">
+                    <span class="text-[9.5px] uppercase font-bold text-slate-400 block">Total Saldos Pendientes</span>
+                    <strong class="text-sm font-black font-mono-code text-amber-300">${formatoMXN(totalGeneral)}</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-sky-200">
+                    <span class="text-[9.5px] uppercase font-bold text-sky-700 block">Naturaleza Deudora (Activo)</span>
+                    <strong class="text-sm font-black font-mono-code text-slate-900">${formatoMXN(totalDeudor)}</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-purple-200">
+                    <span class="text-[9.5px] uppercase font-bold text-purple-700 block">Naturaleza Acreedora (Pasivo)</span>
+                    <strong class="text-sm font-black font-mono-code text-slate-900">${formatoMXN(totalAcreedor)}</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-emerald-200">
+                    <span class="text-[9.5px] uppercase font-bold text-emerald-700 block">Partidas con Soporte</span>
+                    <strong class="text-sm font-black font-mono-code text-emerald-800">${conSoporte} de ${todas.length}</strong>
+                </div>
+            </div>
+
+            <!-- Formulario rápido para alta de nueva partida -->
+            <form id="formNuevaPartidaBalanza" onsubmit="agregarNuevaPartidaBalanza(event)" class="hidden p-3.5 rounded-2xl bg-white border border-indigo-200 space-y-2.5 text-xs">
+                <div class="font-extrabold text-indigo-950 text-[11px]">Registrar Nueva Partida de Balanza</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input type="text" id="balNewCuenta" placeholder="Cuenta contable (ej. 2119904001)" class="p-2 border rounded-xl text-xs font-mono-code" required>
+                    <input type="text" id="balNewConcepto" placeholder="Concepto de balanza" class="p-2 border rounded-xl text-xs" required>
+                    <input type="number" step="0.01" id="balNewSaldo" placeholder="Saldo MXN (ej. 15000.00)" class="p-2 border rounded-xl text-xs font-mono-code" required>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                    <select id="balNewNaturaleza" class="p-2 border rounded-xl text-xs font-semibold">
+                        <option value="Deudor">Deudor</option>
+                        <option value="Acreedor">Acreedor</option>
+                    </select>
+                    <input type="text" id="balNewEjercicios" placeholder="Ejercicios (ej. 2023-2025)" class="p-2 border rounded-xl text-xs">
+                    <input type="text" id="balNewFondo" placeholder="Fondo (ej. Fondo 15 Participaciones)" class="p-2 border rounded-xl text-xs">
+                    <select id="balNewTratamiento" class="p-2 border rounded-xl text-xs font-semibold">
+                        <option value="Traslado a Cuenta Liquidadora (Art. 19)">Traslado a Cuenta Liquidadora (Art. 19)</option>
+                        <option value="Baja / Cancelación">Baja / Cancelación</option>
+                        <option value="Reintegro a SF">Reintegro a SF</option>
+                        <option value="Reintegro a TESOFE">Reintegro a TESOFE</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <input type="text" id="balNewSoporte" placeholder="Soporte documental (póliza, oficio, estado bancario)..." class="flex-1 p-2 border rounded-xl text-xs">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Guardar Partida</button>
+                </div>
+            </form>
+
+            <!-- Barra de Filtros Contables -->
+            <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                <span class="font-bold text-slate-600">Filtrar:</span>
+                <select onchange="cambiarFiltroBalanza('NAT', this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800">
+                    <option value="TODOS" ${filtroBalanzaNat === "TODOS" ? "selected" : ""}>Naturaleza: Todas</option>
+                    <option value="Deudor" ${filtroBalanzaNat === "Deudor" ? "selected" : ""}>Solo Deudor ($118,529.43)</option>
+                    <option value="Acreedor" ${filtroBalanzaNat === "Acreedor" ? "selected" : ""}>Solo Acreedor ($763,546.89)</option>
+                </select>
+                <select onchange="cambiarFiltroBalanza('EST', this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800">
+                    <option value="TODOS" ${filtroBalanzaEst === "TODOS" ? "selected" : ""}>Estatus: Todos</option>
+                    <option value="Pendiente" ${filtroBalanzaEst === "Pendiente" ? "selected" : ""}>Pendiente</option>
+                    <option value="En conciliación" ${filtroBalanzaEst === "En conciliación" ? "selected" : ""}>En conciliación</option>
+                    <option value="Integrado con soporte" ${filtroBalanzaEst === "Integrado con soporte" ? "selected" : ""}>Integrado con soporte</option>
+                    <option value="Depurado / Concluido" ${filtroBalanzaEst === "Depurado / Concluido" ? "selected" : ""}>Depurado / Concluido</option>
+                </select>
+            </div>
+
+            <!-- Listado de Partidas -->
+            <div class="space-y-2.5">
+                ${filasHTML}
+            </div>
+        </div>
+    `;
+}
+
+function renderBloqueContableBalanza() {
+    const contenedor = document.getElementById("contenedorHitosBaseDatosGeneral");
+    if (!contenedor) return;
+
+    // Localizar la tarjeta o nodo que contiene la clave FIN_P-H-0008-A-0001
+    const elementos = contenedor.querySelectorAll("*");
+    let tarjetaAccion = null;
+
+    for (const el of elementos) {
+        if (el.children.length === 0 && el.textContent && el.textContent.trim() === CLAVE_ACCION_BALANZA) {
+            tarjetaAccion = el.closest(".rounded-2xl, .rounded-3xl, .border") || el.parentElement?.parentElement;
+            break;
+        }
+    }
+
+    if (!tarjetaAccion) return;
+
+    const existente = tarjetaAccion.querySelector("#modulo-balanza-FIN_P-H-0008-A-0001");
+    if (existente) {
+        existente.outerHTML = construirHTMLBloqueBalanza();
+    } else {
+        tarjetaAccion.insertAdjacentHTML("beforeend", construirHTMLBloqueBalanza());
+    }
+}
+
+// Observar automáticamente cuando se renderiza o filtra la Base de Datos General
+document.addEventListener("DOMContentLoaded", () => {
+    const contBD = document.getElementById("contenedorHitosBaseDatosGeneral");
+    if (contBD) {
+        const observer = new MutationObserver(() => {
+            if (!contBD.querySelector("#modulo-balanza-FIN_P-H-0008-A-0001")) {
+                renderBloqueContableBalanza();
+            }
+        });
+        observer.observe(contBD, { childList: true, subtree: true });
+    }
+});
+    
 })();
 </script>
 </script>
