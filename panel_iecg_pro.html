@@ -15195,6 +15195,8 @@ window.eliminarArchivoNumeralBalanza = async function (noPartida, carpetaId, arc
         }).join("");
 
         return `
+     
+     return `
         <div id="modulo-balanza-FIN_P-H-0008-A-0001" class="w-full col-span-full mt-4 p-4 rounded-2xl bg-slate-50 border border-indigo-200 space-y-3.5 min-w-0">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
                 <div>
@@ -15202,10 +15204,14 @@ window.eliminarArchivoNumeralBalanza = async function (noPartida, carpetaId, arc
                         INTEGRACIÓN CONTABLE DE BALANZA · ACCIÓN ${CLAVE_ACCION_BALANZA}
                     </span>
                     <h5 class="text-xs sm:text-sm font-extrabold text-slate-900">
-                        Saldos Pendientes por Numeral (9 Conceptos)
+                        Saldos Pendientes por Numeral (${todas.length} Conceptos)
                     </h5>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                    <button type="button" onclick="window.abrirModalGraficoBalanza()"
+                            class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] flex items-center gap-1.5 shadow-2xs transition">
+                        <i class="fa-solid fa-chart-column text-sky-300"></i> Análisis Gráfico
+                    </button>
                     <select onchange="window.filtrarBalanzaNumeral('NAT', this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800">
                         <option value="TODOS" ${filtroNat === "TODOS" ? "selected" : ""}>Naturaleza: Todas</option>
                         <option value="Deudor" ${filtroNat === "Deudor" ? "selected" : ""}>Deudor (${fmtMXN(totalDeudor)})</option>
@@ -15218,17 +15224,10 @@ window.eliminarArchivoNumeralBalanza = async function (noPartida, carpetaId, arc
                         <option value="Integrado con soporte" ${filtroEst === "Integrado con soporte" ? "selected" : ""}>Integrado con soporte</option>
                         <option value="Depurado / Concluido" ${filtroEst === "Depurado / Concluido" ? "selected" : ""}>Depurado / Concluido</option>
                     </select>
-                    <select onchange="window.filtrarBalanzaNumeral('EST', this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-700 text-xs">
-                        <option value="TODOS" ${filtroEst === "TODOS" ? "selected" : ""}>Estatus: Todos</option>
-                        <option value="En conciliación" ${filtroEst === "En conciliación" ? "selected" : ""}>En conciliación</option>
-                        <option value="Integrado con soporte" ${filtroEst === "Integrado con soporte" ? "selected" : ""}>Integrado con soporte</option>
-                        <option value="Depurado / Concluido" ${filtroEst === "Depurado / Concluido" ? "selected" : ""}>Depurado / Concluido</option>
-                    </select>
                     <button type="button" onclick="window.abrirModalAgregarPartidaBalanza()"
                             class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] flex items-center gap-1">
                         <i class="fa-solid fa-plus"></i> Agregar partida
                     </button>
-                </div>
                 </div>
             </div>
 
