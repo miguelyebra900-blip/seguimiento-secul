@@ -2663,7 +2663,7 @@
     <!-- ========================================================================= -->
     <script>
         // CONFIGURACIÓN DE ENDPOINT Y DICCIONARIO DE CARPETAS GOOGLE DRIVE (A-J)
-        const APPS_SCRIPT_DRIVE_URL = "  https://script.google.com/macros/s/AKfycbw4OfX_A6HZE5Xyl6Igh8yZJfnMUchHcYNt2LD0w_Vu9NIlNbX0vytXilzramP_0UgA/exec";
+        const APPS_SCRIPT_DRIVE_URL = "  https://script.google.com/macros/s/AKfycbyYNeviN-ZVggx2m1gDdFrEax8GLGtnyrkgTvkKFUOrxR75nrsqXTbdpr0pDUBnhi92/exec";
       
         const GOOGLE_DRIVE_PARENTS = {
 
@@ -14204,7 +14204,7 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
 (function () {
     const CLAVE_ACCION_BALANZA = "FIN_P-H-0008-A-0001";
     const STORAGE_KEY_BALANZA = "secul_balanza_FIN_P_H_0008_A_0001";
-    const URL_DRIVE_BALANZA_SCRIPT = "https://script.google.com/macros/s/AKfycbw4OfX_A6HZE5Xyl6Igh8yZJfnMUchHcYNt2LD0w_Vu9NIlNbX0vytXilzramP_0UgA/exec";
+    const URL_DRIVE_BALANZA_SCRIPT = "https://script.google.com/macros/s/AKfycbyYNeviN-ZVggx2m1gDdFrEax8GLGtnyrkgTvkKFUOrxR75nrsqXTbdpr0pDUBnhi92/exec";
 
     const PARTIDAS_BASE_BALANZA = [
         {
@@ -14625,6 +14625,149 @@ async function invocarDriveBalanza(payload) {
         window.renderBloqueContableBalanza();
     };
 
+function puedeGestionarCarpetaBalanza() {
+        const usr = (typeof currentUser !== "undefined" && currentUser)
+            ? currentUser
+            : JSON.parse(localStorage.getItem("secul_user") || "null");
+
+        if (!usr) return true; // Si no hay restricción de sesión activa en modo prueba
+
+        const rol = String(usr.rol || "").toLowerCase();
+        const esAdmin = Boolean(usr.esAdmin) || rol === "admin" || rol === "master_admin" || usr.usuario === "dir_general";
+        if (esAdmin) return true;
+
+        const paneles = Array.isArray(usr.paneles_autorizados) ? usr.paneles_autorizados.map(p => String(p).toUpperCase()) : [];
+        if (paneles.includes("F")) return true;
+
+        const areaAdscripcion = String(usr.area_adscripcion || "").toUpperCase();
+        if (areaAdscripcion.includes("PANEL F") || areaAdscripcion.includes("FIN_P") || areaAdscripcion.includes("FINANCIER")) {
+            return true;
+        }
+
+        try {
+            const rawVinculos = localStorage.getItem("secul_vinculaciones_v2") || localStorage.getItem("secul_solicitudes_vinculacion") || "[]";
+            const vinculos = JSON.parse(rawVinculos);
+            if (Array.isArray(vinculos)) {
+                const vinculada = vinculos.some(v => {
+                    const clave = String(v.clave_accion || v.accion_id || v.hito_id || "");
+                    const est = String(v.estatus || v.estado || "").toUpperCase();
+                    const coincideClave = clave.includes(CLAVE_ACCION_BALANZA) || clave.includes("FIN_P-H-0008");
+                    const activa = !est || est.includes("APROB") || est.includes("VINCUL") || est.includes("ACTiv") || est.includes("VALID");
+                    return coincideClave && activa;
+                });
+                if (vinculada) return true;
+            }
+        } catch (_) {}
+
+        return false;
+    }
+
+    window.renombrarCarpetaNumeralBalanza = async function (noPartida, carpetaId) {
+        if (!puedeGestionarCarpetaBalanza()) {
+            alert("No tienes permiso (requiere ser dueño del Panel F, administrador o tener vinculada esta acción).");
+            return;
+        }
+
+        const partidas = obtenerPartidas();
+        const idx = partidas.findIndex(p => Number(p.no) === Number(noPartida));
+        if (idx === -1) return;
+
+        const carpetaObj = (partidas[idx].carpetas || []).find(c => c.id === carpetaId);
+        if (!carpetaObj) return;
+
+        const nombreAnterior = carpetaObj.nombre;
+        const nuevoNombre = prompt(`Nuevo nombre para la carpeta "${nombreAnterior}" (Numeral #${noPartida}):`, nombreAnterior);
+        if (!nuevoNombre || !nuevoNombre.trim() || nuevoNombre.trim() === nombreAnterior) return;
+
+        const nombreLimpio = nuevoNombre.trim();
+        const rutaPrevia = [CLAVE_ACCION_BALANZA, partidas[idx].concepto || `Numeral ${partidas[idx].no}`];
+
+        try {
+            const respDrive = await invocarDriveBalanza({
+                accion: "renombrarCarpeta",
+                panel: "F",
+                rutaPrevia,
+                nombreAnterior,
+                nombreNuevo: nombreLimpio
+            });
+            if (respDrive && respDrive.folderUrl) {
+                carpetaObj.folderUrl = respDrive.folderUrl;
+            }
+        } catch (err) {
+            console.warn("Aviso al renombrar carpeta en Drive:", err.message);
+        }
+
+        carpetaObj.nombre = nombreLimpio;
+        const rutaCompletaNueva = [...rutaPrevia, nombreLimpio].join(" / ");
+        carpetaObj.archivos = (carpetaObj.archivos || []).map(a => ({
+            ...a,
+            ruta: rutaCompletaNueva
+        }));
+
+        await persistirPartidas(partidas);
+
+        if (typeof supabaseClient !== "undefined" && supabaseClient) {
+            try {
+                await supabaseClient
+                    .from("evidencias_expedientes_v2")
+                    .update({ subcarpeta: rutaCompletaNueva })
+                    .eq("clave_accion", CLAVE_ACCION_BALANZA)
+                    .ilike("subcarpeta", `%${nombreAnterior}`);
+            } catch (errDb) {
+                console.warn("Aviso al actualizar subcarpeta en Supabase:", errDb.message);
+            }
+        }
+
+        window.renderBloqueContableBalanza();
+    };
+
+    window.eliminarCarpetaNumeralBalanza = async function (noPartida, carpetaId) {
+        if (!puedeGestionarCarpetaBalanza()) {
+            alert("No tienes permiso (requiere ser dueño del Panel F, administrador o tener vinculada esta acción).");
+            return;
+        }
+
+        const partidas = obtenerPartidas();
+        const idx = partidas.findIndex(p => Number(p.no) === Number(noPartida));
+        if (idx === -1) return;
+
+        const cIdx = (partidas[idx].carpetas || []).findIndex(c => c.id === carpetaId);
+        if (cIdx === -1) return;
+
+        const carpetaObj = partidas[idx].carpetas[cIdx];
+        if (!confirm(`¿Eliminar la carpeta "${carpetaObj.nombre}" y sus ${carpetaObj.archivos.length} archivo(s) del Numeral #${noPartida}?`)) return;
+
+        const rutaPrevia = [CLAVE_ACCION_BALANZA, partidas[idx].concepto || `Numeral ${partidas[idx].no}`];
+
+        try {
+            await invocarDriveBalanza({
+                accion: "eliminarCarpeta",
+                panel: "F",
+                rutaPrevia,
+                nombreCarpeta: carpetaObj.nombre
+            });
+        } catch (err) {
+            console.warn("Aviso al eliminar carpeta en Drive:", err.message);
+        }
+
+        partidas[idx].carpetas.splice(cIdx, 1);
+        await persistirPartidas(partidas);
+
+        if (typeof supabaseClient !== "undefined" && supabaseClient) {
+            try {
+                await supabaseClient
+                    .from("evidencias_expedientes_v2")
+                    .delete()
+                    .eq("clave_accion", CLAVE_ACCION_BALANZA)
+                    .ilike("subcarpeta", `%${carpetaObj.nombre}`);
+            } catch (errDb) {
+                console.warn("Aviso al limpiar evidencias de la carpeta en Supabase:", errDb.message);
+            }
+        }
+
+        window.renderBloqueContableBalanza();
+    };
+    
     window.dispararSubirNumeralBalanza = function (noPartida, carpetaId = "") {
         const input = document.getElementById(`file-numeral-${noPartida}`);
         if (!input) return;
@@ -14790,16 +14933,36 @@ window.eliminarArchivoNumeralBalanza = async function (noPartida, carpetaId, arc
                     </li>`
                 ).join("");
 
+               const permitidoCarpeta = puedeGestionarCarpetaBalanza();
+                const botonesCarpetaHTML = permitidoCarpeta
+                    ? `<div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="window.dispararSubirNumeralBalanza(${p.no}, '${c.id}')"
+                                    class="px-2 py-0.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px]">
+                                + Archivo aquí
+                            </button>
+                            <button type="button" onclick="window.renombrarCarpetaNumeralBalanza(${p.no}, '${c.id}')"
+                                    class="px-1.5 py-0.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-[10px]"
+                                    title="Renombrar carpeta">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button type="button" onclick="window.eliminarCarpetaNumeralBalanza(${p.no}, '${c.id}')"
+                                    class="px-1.5 py-0.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[10px]"
+                                    title="Eliminar carpeta">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                       </div>`
+                    : `<button type="button" onclick="window.dispararSubirNumeralBalanza(${p.no}, '${c.id}')"
+                               class="px-2 py-0.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px] shrink-0">
+                           + Archivo aquí
+                       </button>`;
+
                 return `
                     <div class="p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-1.5 min-w-0">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] font-extrabold text-indigo-950 truncate">
                                 <i class="fa-solid fa-folder text-amber-500 mr-1"></i>${c.nombre}
                             </span>
-                            <button type="button" onclick="window.dispararSubirNumeralBalanza(${p.no}, '${c.id}')"
-                                    class="px-2 py-0.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px] shrink-0">
-                                + Archivo aquí
-                            </button>
+                            ${botonesCarpetaHTML}
                         </div>
                         ${archivosList
                             ? `<ul class="pl-3 border-l-2 border-indigo-200 space-y-0.5">${archivosList}</ul>`
