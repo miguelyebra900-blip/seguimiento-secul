@@ -15384,14 +15384,30 @@ function diagnosticarPartidaCierre(p) {
     }
 
     const STORAGE_KEY_BRUJULA_BALANZA = `secul_brujula_balanza_v2_${CLAVE_ACCION_BALANZA}`;
+const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
+    const NOTAS_CONAC_OPCIONES = [
+        "Nota Gestión Administrativa (Políticas y Depuración)",
+        "Nota Desglose Activo / Pasivo (LGCG arts. 46–49)",
+        "Nota Memoria / Cuentas de Orden (Asuntos en Trámite)",
+        "Reglas de Validación CONAC (Balanza vs. Estados)"
+    ];
 
     function normalizarItemBrujula(item) {
         if (typeof item === "string") {
-            return { tecnico: item, operativo: "" };
+            return {
+                tecnico: item,
+                operativo: "",
+                estado: "Pendiente",
+                oficio: "",
+                notaConac: NOTAS_CONAC_OPCIONES[0]
+            };
         }
         return {
             tecnico: String((item && item.tecnico) || ""),
-            operativo: String((item && item.operativo) || "")
+            operativo: String((item && item.operativo) || ""),
+            estado: ESTADOS_PUNTO_BRUJULA.includes(item && item.estado) ? item.estado : "Pendiente",
+            oficio: String((item && item.oficio) || ""),
+            notaConac: String((item && item.notaConac) || NOTAS_CONAC_OPCIONES[0])
         };
     }
 
@@ -15401,43 +15417,70 @@ function diagnosticarPartidaCierre(p) {
             estamos: [
                 {
                     tecnico: `Saldos vigentes por ${fmt(totalSaldo)} (${fmt(totalDeudor)} deudores y ${fmt(totalAcreedor)} acreedores) bajo postulados de devengo contable y revelación suficiente (LGCG arts. 16, 22 y 34).`,
-                    operativo: `Hoy tenemos ${fmt(totalSaldo)} vivos en la balanza que deben aclararse o transferirse antes de extinguir el Instituto.`
+                    operativo: `Hoy tenemos ${fmt(totalSaldo)} vivos en la balanza que deben aclararse o transferirse antes de extinguir el Instituto.`,
+                    estado: "En trámite",
+                    oficio: "Corte contable vigente",
+                    notaConac: "Nota Desglose Activo / Pasivo (LGCG arts. 46–49)"
                 },
                 {
                     tecnico: `Expediente con ${totalArchivos} archivo(s) en ${totalCarpetas} carpeta(s); cada registro contable requiere documentación original justificativa y comprobatoria (LGCG arts. 42 y 43).`,
-                    operativo: `Cada peso que se mueva o cancele necesita su documento de respaldo subido en Drive para evitar observaciones de auditoría.`
+                    operativo: `Cada peso que se mueva o cancele necesita su documento de respaldo subido en Drive para evitar observaciones de auditoría.`,
+                    estado: "En trámite",
+                    oficio: "Integración en Drive Panel F",
+                    notaConac: "Nota Gestión Administrativa (Políticas y Depuración)"
                 },
                 {
                     tecnico: `Revisión de coherencia entre balanza, estado de situación financiera, estado de actividades y notas a los estados financieros (LGCG arts. 46–49 y reglas CONAC).`,
-                    operativo: `Las cifras de la balanza deben cuadrar exactamente con los estados financieros de cierre y sus notas explicativas.`
+                    operativo: `Las cifras de la balanza deben cuadrar exactamente con los estados financieros de cierre y sus notas explicativas.`,
+                    estado: "Pendiente",
+                    oficio: "",
+                    notaConac: "Reglas de Validación CONAC (Balanza vs. Estados)"
                 }
             ],
             vamos: [
                 {
                     tecnico: `Depurar activo, pasivo y patrimonio, saldar cuentas de resultados y dejar los libros contables liquidados conforme al Art. 16 de los Lineamientos IEC y LGCG art. 16.`,
-                    operativo: `La meta es limpiar todas las cuentas hasta dejar la contabilidad del IEC en ceros operativos.`
+                    operativo: `La meta es limpiar todas las cuentas hasta dejar la contabilidad del IEC en ceros operativos.`,
+                    estado: "En trámite",
+                    oficio: "",
+                    notaConac: "Nota Gestión Administrativa (Políticas y Depuración)"
                 },
                 {
                     tecnico: `Concentrar y transferir lo conducente mediante la Cuenta Liquidadora (Art. 19) y su contrapartida de patrimonio recibido en SF / DGCG (Art. 20), aislando trámites de terceros bajo Art. 6.`,
-                    operativo: `Lo que no se alcance a liquidar por depender de externos se pasa formalmente a Finanzas y Secretaría de Cultura sin frenar la extinción.`
+                    operativo: `Lo que no se alcance a liquidar por depender de externos se pasa formalmente a Finanzas y Secretaría de Cultura sin frenar la extinción.`,
+                    estado: "Pendiente",
+                    oficio: "",
+                    notaConac: "Nota Memoria / Cuentas de Orden (Asuntos en Trámite)"
                 },
                 {
                     tecnico: `Presentar el Informe Final del Liquidador ante el Comité de Extinción (Art. 5 y Lineamientos de Comités arts. 3 y 9) con notas de gestión, desglose y cuentas de orden.`,
-                    operativo: `Con la balanza depurada y respaldada, el Liquidador entrega su informe final y concluye formalmente su encargo.`
+                    operativo: `Con la balanza depurada y respaldada, el Liquidador entrega su informe final y concluye formalmente su encargo.`,
+                    estado: "Pendiente",
+                    oficio: "",
+                    notaConac: "Reglas de Validación CONAC (Balanza vs. Estados)"
                 }
             ],
             hacer: [
                 {
                     tecnico: `Enviar oficio a la DGCG de la SF para conciliar saldos, informar transferencias de recursos y rendimientos y solicitar la cancelación de cuentas bancarias residuales (Lineamientos IEC art. 10 párrs. 1°, 2° y 4° y art. 20; LGCG art. 35).`,
-                    operativo: `Oficiar de inmediato a Contabilidad Gubernamental de Finanzas para cuadrar saldos, devolver remanentes y cerrar cuentas bancarias.`
+                    operativo: `Oficiar de inmediato a Contabilidad Gubernamental de Finanzas para cuadrar saldos, devolver remanentes y cerrar cuentas bancarias.`,
+                    estado: "Pendiente",
+                    oficio: "Por radicar ante SF / DGCG",
+                    notaConac: "Nota Gestión Administrativa (Políticas y Depuración)"
                 },
                 {
                     tecnico: `Ejecutar pólizas de conciliación, cobro/reintegro, baja/depuración o cesión por numeral y vincular su evidencia en Drive con nomenclatura canónica (Lineamientos IEC arts. 16, 17, 18 y 23; LGCG art. 42).`,
-                    operativo: `Atender numeral por numeral (cobrar, pagar, dar de baja o ceder) y subir cada póliza y acuse a su carpeta en Drive.`
+                    operativo: `Atender numeral por numeral (cobrar, pagar, dar de baja o ceder) y subir cada póliza y acuse a su carpeta en Drive.`,
+                    estado: "En trámite",
+                    oficio: "",
+                    notaConac: "Nota Desglose Activo / Pasivo (LGCG arts. 46–49)"
                 },
                 {
                     tecnico: `Documentar y justificar en Notas de Gestión Administrativa, Notas de Desglose y Cuentas de Orden cualquier partida en trámite o salvedad por tercero (LGCG arts. 46–49; Lineamientos IEC arts. 6 y 7).`,
-                    operativo: `Dejar por escrito en las Notas Financieras qué asuntos siguen en trámite con terceros para blindar jurídicamente al equipo.`
+                    operativo: `Dejar por escrito en las Notas Financieras qué asuntos siguen en trámite con terceros para blindar jurídicamente al equipo.`,
+                    estado: "Pendiente",
+                    oficio: "",
+                    notaConac: "Nota Memoria / Cuentas de Orden (Asuntos en Trámite)"
                 }
             ]
         };
@@ -15451,7 +15494,6 @@ function diagnosticarPartidaCierre(p) {
                 vamos: Array.isArray(parsed.vamos) ? parsed.vamos.map(normalizarItemBrujula) : defaults.vamos,
                 hacer: Array.isArray(parsed.hacer) ? parsed.hacer.map(normalizarItemBrujula) : defaults.hacer
             };
-            // Actualizar dinámicamente los montos en el punto 1 y 2 de "estamos" si conservan la plantilla base
             if (resultado.estamos[0] && resultado.estamos[0].tecnico.startsWith("Saldos vigentes por ")) {
                 resultado.estamos[0].tecnico = defaults.estamos[0].tecnico;
                 resultado.estamos[0].operativo = defaults.estamos[0].operativo;
@@ -15484,7 +15526,7 @@ function diagnosticarPartidaCierre(p) {
         return { totalSaldo, totalDeudor, totalAcreedor, totalArchivos, totalCarpetas };
     }
 
-window.editarPuntoBrujulaBalanza = function (seccion, idx) {
+    window.editarPuntoBrujulaBalanza = function (seccion, idx) {
         const t = obtenerTotalesActualesBalanza();
         const actual = obtenerPuntosBrujulaBalanza(t.totalSaldo, t.totalDeudor, t.totalAcreedor, t.totalArchivos, t.totalCarpetas);
         const lista = actual[seccion] || [];
@@ -15495,10 +15537,7 @@ window.editarPuntoBrujulaBalanza = function (seccion, idx) {
         const limpioTecnico = nuevoTecnico.trim();
         if (!limpioTecnico) return;
 
-        lista[idx] = {
-            tecnico: limpioTecnico,
-            operativo: itemActual.operativo || ""
-        };
+        lista[idx] = { ...itemActual, tecnico: limpioTecnico };
         actual[seccion] = lista;
         guardarPuntosBrujulaBalanza(actual);
         window.abrirModalGraficoBalanza();
@@ -15513,27 +15552,72 @@ window.editarPuntoBrujulaBalanza = function (seccion, idx) {
         const nuevoOperativo = prompt("Editar descripción operativa para gerencia (letras verdes):", itemActual.operativo || "");
         if (nuevoOperativo === null) return;
 
-        lista[idx] = {
-            tecnico: itemActual.tecnico,
-            operativo: nuevoOperativo.trim()
-        };
+        lista[idx] = { ...itemActual, operativo: nuevoOperativo.trim() };
         actual[seccion] = lista;
         guardarPuntosBrujulaBalanza(actual);
         window.abrirModalGraficoBalanza();
     };
 
+    window.ciclarEstadoPuntoBrujula = function (seccion, idx) {
+        const t = obtenerTotalesActualesBalanza();
+        const actual = obtenerPuntosBrujulaBalanza(t.totalSaldo, t.totalDeudor, t.totalAcreedor, t.totalArchivos, t.totalCarpetas);
+        const lista = actual[seccion] || [];
+        const itemActual = normalizarItemBrujula(lista[idx]);
+        const pos = ESTADOS_PUNTO_BRUJULA.indexOf(itemActual.estado);
+        const siguiente = ESTADOS_PUNTO_BRUJULA[(pos + 1) % ESTADOS_PUNTO_BRUJULA.length];
+
+        lista[idx] = { ...itemActual, estado: siguiente };
+        actual[seccion] = lista;
+        guardarPuntosBrujulaBalanza(actual);
+        window.abrirModalGraficoBalanza();
+    };
+
+    window.editarOficioPuntoBrujula = function (seccion, idx) {
+        const t = obtenerTotalesActualesBalanza();
+        const actual = obtenerPuntosBrujulaBalanza(t.totalSaldo, t.totalDeudor, t.totalAcreedor, t.totalArchivos, t.totalCarpetas);
+        const lista = actual[seccion] || [];
+        const itemActual = normalizarItemBrujula(lista[idx]);
+
+        const nuevoOficio = prompt("Referencia de oficio enviado a SF / DGCG y fecha compromiso (ej. OF-LIQ-045/2026 · Compromiso: 15/12/2026):", itemActual.oficio || "");
+        if (nuevoOficio === null) return;
+
+        lista[idx] = { ...itemActual, oficio: nuevoOficio.trim() };
+        actual[seccion] = lista;
+        guardarPuntosBrujulaBalanza(actual);
+        window.abrirModalGraficoBalanza();
+    };
+
+    window.cambiarNotaConacPuntoBrujula = function (seccion, idx, valorNota) {
+        const t = obtenerTotalesActualesBalanza();
+        const actual = obtenerPuntosBrujulaBalanza(t.totalSaldo, t.totalDeudor, t.totalAcreedor, t.totalArchivos, t.totalCarpetas);
+        const lista = actual[seccion] || [];
+        const itemActual = normalizarItemBrujula(lista[idx]);
+
+        lista[idx] = { ...itemActual, notaConac: valorNota };
+        actual[seccion] = lista;
+        guardarPuntosBrujulaBalanza(actual);
+    };
+
     window.agregarPuntoBrujulaBalanza = function (seccion) {
-        const nuevoTecnico = prompt("1/2 · Escribe el nuevo punto clave o acción estratégica:");
+        const nuevoTecnico = prompt("1/3 · Escribe el nuevo punto clave o acción estratégica:");
         if (!nuevoTecnico || !nuevoTecnico.trim()) return;
 
-        const nuevoOperativo = prompt("2/2 · Escribe la descripción operativa sencilla para gerencia (en verde fuerte):");
+        const nuevoOperativo = prompt("2/3 · Escribe la descripción operativa sencilla para gerencia (en verde fuerte):");
         if (nuevoOperativo === null) return;
+
+        const nuevoOficio = prompt("3/3 · Referencia de oficio SF/DGCG o fecha compromiso (opcional):") || "";
 
         const t = obtenerTotalesActualesBalanza();
         const actual = obtenerPuntosBrujulaBalanza(t.totalSaldo, t.totalDeudor, t.totalAcreedor, t.totalArchivos, t.totalCarpetas);
         actual[seccion] = [
             ...(actual[seccion] || []),
-            { tecnico: nuevoTecnico.trim(), operativo: nuevoOperativo.trim() }
+            {
+                tecnico: nuevoTecnico.trim(),
+                operativo: nuevoOperativo.trim(),
+                estado: "Pendiente",
+                oficio: nuevoOficio.trim(),
+                notaConac: NOTAS_CONAC_OPCIONES[0]
+            }
         ];
         guardarPuntosBrujulaBalanza(actual);
         window.abrirModalGraficoBalanza();
@@ -15551,6 +15635,162 @@ window.editarPuntoBrujulaBalanza = function (seccion, idx) {
         actual[seccion] = lista;
         guardarPuntosBrujulaBalanza(actual);
         window.abrirModalGraficoBalanza();
+    };
+
+    function asegurarSubmodalDesgloseGraficoBalanza() {
+        if (document.getElementById("submodal-desglose-grafico-balanza")) return;
+        const html = `
+        <div id="submodal-desglose-grafico-balanza" class="fixed inset-0 z-[95] hidden modal-glass items-center justify-center p-3 sm:p-6">
+            <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[88vh]">
+                <div class="bg-slate-900 px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
+                    <div>
+                        <span id="submodal-balanza-badge" class="text-[10px] font-mono-code font-bold uppercase text-amber-300 block">DESGLOSE DE GRÁFICA</span>
+                        <h4 id="submodal-balanza-titulo" class="text-sm sm:text-base font-extrabold">Composición del Dato Seleccionado</h4>
+                    </div>
+                    <button type="button" onclick="window.cerrarSubmodalDesgloseGraficoBalanza()"
+                            class="w-8 h-8 rounded-xl bg-white/10 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div id="submodal-balanza-cuerpo" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs text-slate-700 bg-slate-50/60 flex-1 min-h-0"></div>
+                <div class="px-6 py-3 bg-white border-t border-slate-200 flex justify-end shrink-0">
+                    <button type="button" onclick="window.cerrarSubmodalDesgloseGraficoBalanza()"
+                            class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs">
+                        Cerrar Detalle
+                    </button>
+                </div>
+            </div>
+        </div>`;
+        document.body.insertAdjacentHTML("beforeend", html);
+    }
+
+    window.cerrarSubmodalDesgloseGraficoBalanza = function () {
+        const m = document.getElementById("submodal-desglose-grafico-balanza");
+        if (m) {
+            m.classList.add("hidden");
+            m.style.display = "none";
+        }
+    };
+
+    window.abrirDesgloseBarraNumeral = function (noPartida) {
+        asegurarSubmodalDesgloseGraficoBalanza();
+        const partidas = obtenerPartidas();
+        const p = partidas.find(item => Number(item.no) === Number(noPartida));
+        if (!p) return;
+
+        const fmtMXN = n => Number(n || 0).toLocaleString("es-MX", { style: "currency", currency: "MXN", minimumFractionDigits: 2 });
+        const diag = diagnosticarPartidaCierre(p);
+        const carpetas = p.carpetas || [];
+        const totalArch = carpetas.reduce((s, c) => s + (c.archivos || []).length, 0);
+
+        document.getElementById("submodal-balanza-badge").innerText = `NUMERAL #${p.no} · CTA ${p.cuenta || "S/C"} · ${p.naturaleza}`;
+        document.getElementById("submodal-balanza-titulo").innerText = `${p.no}. ${p.concepto || "Sin concepto"}`;
+
+        const listaCarpetasHTML = carpetas.length > 0
+            ? carpetas.map(c => {
+                const archs = c.archivos || [];
+                return `
+                    <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
+                        <div class="flex items-center justify-between">
+                            <strong class="text-slate-900 text-[11px]"><i class="fa-solid fa-folder text-amber-500 mr-1"></i>${c.nombre}</strong>
+                            <span class="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${archs.length} archivo(s)</span>
+                        </div>
+                        ${archs.length > 0
+                            ? `<ul class="pl-4 list-disc text-[11px] text-slate-600 space-y-0.5">${archs.map(a => `<li>${a.nombre}</li>`).join("")}</ul>`
+                            : `<p class="text-[10.5px] text-rose-700 font-semibold">Falta subir documentación comprobatoria en esta carpeta.</p>`}
+                    </div>
+                `;
+            }).join("")
+            : `<p class="text-[11px] text-rose-700 font-bold">No hay carpetas ni archivos registrados aún en este numeral.</p>`;
+
+        document.getElementById("submodal-balanza-cuerpo").innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
+                    <span class="text-[10px] font-bold uppercase text-slate-500 block">Saldo del Numeral</span>
+                    <strong class="text-base font-mono-code text-slate-900">${fmtMXN(p.saldo)}</strong>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-amber-200">
+                    <span class="text-[10px] font-bold uppercase text-amber-800 block">Estatus Actual</span>
+                    <strong class="text-sm font-extrabold text-amber-950">${p.estatus || "Pendiente"}</strong>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-emerald-200">
+                    <span class="text-[10px] font-bold uppercase text-emerald-700 block">Evidencia en Drive</span>
+                    <strong class="text-sm font-mono-code text-emerald-900">${totalArch} archivo(s) en ${carpetas.length} carpeta(s)</strong>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2">
+                <h5 class="font-extrabold text-slate-900 text-xs">¿De qué se compone este saldo?</h5>
+                <p class="text-[11px] text-slate-700"><strong>Subconcepto / Detalle:</strong> ${p.subconcepto || "Sin detalle adicional registrado."}</p>
+                <p class="text-[11px] text-slate-700"><strong>Ejercicios / Fondo:</strong> ${p.ejercicios || "--"} · ${p.fondo || "--"}</p>
+                <p class="text-[11px] text-slate-700"><strong>Tratamiento de Cierre:</strong> ${p.tratamiento || "--"}</p>
+                <p class="text-[11px] text-slate-700"><strong>Soporte Documental Requerido:</strong> ${p.soporte || "--"}</p>
+                ${p.observaciones ? `<p class="text-[11px] text-slate-700"><strong>Observaciones:</strong> ${p.observaciones}</p>` : ""}
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl border border-indigo-200 space-y-2">
+                <h5 class="font-extrabold text-indigo-950 text-xs">¿Qué falta para dejar este numeral en $0.00?</h5>
+                <p class="text-[11px] text-slate-700 leading-relaxed">${diag.accionConcreta}</p>
+                <p class="text-[11px] font-bold text-emerald-800 leading-relaxed pl-3 border-l-2 border-emerald-600">${diag.accionGerencial}</p>
+                <span class="text-[10px] font-mono-code text-indigo-700 block">${diag.fundamento}</span>
+            </div>
+
+            <div class="space-y-2">
+                <h5 class="font-extrabold text-slate-900 text-xs">Carpetas y Soporte Cargado en este Numeral</h5>
+                ${listaCarpetasHTML}
+            </div>
+        `;
+
+        const m = document.getElementById("submodal-desglose-grafico-balanza");
+        m.classList.remove("hidden");
+        m.style.display = "flex";
+    };
+
+    window.abrirDesgloseEstatusAnillo = function (estatusSeleccionado) {
+        asegurarSubmodalDesgloseGraficoBalanza();
+        const partidas = obtenerPartidas();
+        const filtradas = partidas.filter(p => (p.estatus || "Sin estatus") === estatusSeleccionado);
+        const fmtMXN = n => Number(n || 0).toLocaleString("es-MX", { style: "currency", currency: "MXN", minimumFractionDigits: 2 });
+        const sumaGrupo = filtradas.reduce((s, p) => s + Number(p.saldo || 0), 0);
+
+        document.getElementById("submodal-balanza-badge").innerText = `ESTATUS DE CONCILIACIÓN · ${filtradas.length} PARTIDA(S)`;
+        document.getElementById("submodal-balanza-titulo").innerText = `Desglose del Estatus: "${estatusSeleccionado}"`;
+
+        document.getElementById("submodal-balanza-cuerpo").innerHTML = `
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="text-[10px] font-bold uppercase text-slate-500 block">Saldo Acumulado en este Estatus</span>
+                    <strong class="text-lg font-mono-code text-slate-900">${fmtMXN(sumaGrupo)}</strong>
+                </div>
+                <span class="text-[11px] font-bold text-emerald-800">
+                    Comprende ${filtradas.length} de ${partidas.length} numerales de la balanza.
+                </span>
+            </div>
+
+            <div class="space-y-2.5">
+                ${filtradas.map(p => {
+                    const diag = diagnosticarPartidaCierre(p);
+                    const totalArch = (p.carpetas || []).reduce((s, c) => s + (c.archivos || []).length, 0);
+                    return `
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <strong class="text-slate-900 text-xs">#${p.no}. ${p.concepto || "Sin concepto"} (${p.naturaleza})</strong>
+                                <span class="font-mono-code font-bold text-slate-900 text-xs">${fmtMXN(p.saldo)}</span>
+                            </div>
+                            <div class="text-[10.5px] text-slate-500">
+                                Cuenta: <span class="font-mono-code">${p.cuenta || "S/C"}</span> · Soporte en Drive: <strong>${totalArch} archivo(s)</strong>
+                            </div>
+                            <p class="text-[11px] text-slate-700">${diag.accionConcreta}</p>
+                            <p class="text-[11px] font-bold text-emerald-800 pl-2.5 border-l-2 border-emerald-600">${diag.accionGerencial}</p>
+                        </div>
+                    `;
+                }).join("")}
+            </div>
+        `;
+
+        const m = document.getElementById("submodal-desglose-grafico-balanza");
+        m.classList.remove("hidden");
+        m.style.display = "flex";
     };
 
     window.abrirModalGraficoBalanza = function () {
@@ -15630,14 +15870,29 @@ window.editarPuntoBrujulaBalanza = function (seccion, idx) {
         }
 
         const puntos = obtenerPuntosBrujulaBalanza(totalSaldo, totalDeudor, totalAcreedor, totalArchivos, totalCarpetas);
+        const badgeEstadoPunto = est => {
+            if (est === "Aplicado") return "bg-emerald-100 text-emerald-800 border-emerald-300";
+            if (est === "En trámite") return "bg-amber-100 text-amber-900 border-amber-300";
+            return "bg-slate-200 text-slate-800 border-slate-300";
+        };
+
         const renderListaEditable = (seccion, items) => items.map((rawItem, idx) => {
             const item = normalizarItemBrujula(rawItem);
             return `
                 <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
-                    <div class="flex items-start justify-between gap-2">
-                        <span class="text-[11px] text-slate-700 leading-snug min-w-0">
-                            <strong class="text-slate-900">${idx + 1}.</strong> ${item.tecnico}
-                        </span>
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1 border-b border-slate-200/70">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="window.ciclarEstadoPuntoBrujula('${seccion}', ${idx})"
+                                    class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold ${badgeEstadoPunto(item.estado)}"
+                                    title="Clic para cambiar estado: Pendiente / En trámite / Aplicado">
+                                ● ${item.estado}
+                            </button>
+                            <button type="button" onclick="window.editarOficioPuntoBrujula('${seccion}', ${idx})"
+                                    class="px-2 py-0.5 rounded-md bg-white hover:bg-sky-50 text-sky-900 border border-sky-200 text-[10px] font-mono-code font-bold"
+                                    title="Registrar número de oficio SF/DGCG o fecha compromiso">
+                                <i class="fa-solid fa-file-signature text-sky-600 mr-1"></i>${item.oficio ? item.oficio : "+ Oficio / Fecha"}
+                            </button>
+                        </div>
                         <div class="flex items-center gap-1 shrink-0">
                             <button type="button" onclick="window.editarPuntoBrujulaBalanza('${seccion}', ${idx})"
                                     class="px-1.5 py-0.5 rounded bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold"
@@ -15651,6 +15906,11 @@ window.editarPuntoBrujulaBalanza = function (seccion, idx) {
                             </button>
                         </div>
                     </div>
+
+                    <div class="text-[11px] text-slate-700 leading-snug">
+                        <strong class="text-slate-900">${idx + 1}.</strong> ${item.tecnico}
+                    </div>
+
                     <div class="flex items-start justify-between gap-2 pl-2.5 border-l-2 border-emerald-600">
                         <span class="text-[11px] font-bold text-emerald-800 leading-snug min-w-0">
                             ${item.operativo || "Sin descripción operativa aún."}
@@ -15660,6 +15920,14 @@ window.editarPuntoBrujulaBalanza = function (seccion, idx) {
                                 title="Editar descripción operativa en verde">
                             <i class="fa-solid fa-pen"></i>
                         </button>
+                    </div>
+
+                    <div class="pt-1">
+                        <select onchange="window.cambiarNotaConacPuntoBrujula('${seccion}', ${idx}, this.value)"
+                                class="w-full px-2 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-indigo-900"
+                                title="Vincular con Nota a los Estados Financieros CONAC / LGCG">
+                            ${NOTAS_CONAC_OPCIONES.map(op => `<option value="${op}" ${item.notaConac === op ? "selected" : ""}>CONAC: ${op}</option>`).join("")}
+                        </select>
                     </div>
                 </li>
             `;
@@ -15677,7 +15945,7 @@ window.editarPuntoBrujulaBalanza = function (seccion, idx) {
                                 + Agregar
                             </button>
                         </div>
-                        <ul class="space-y-1.5">${renderListaEditable("estamos", puntos.estamos)}</ul>
+                        <ul class="space-y-2">${renderListaEditable("estamos", puntos.estamos)}</ul>
                     </div>
                     <span class="text-[10px] text-slate-400">LGCG arts. 16, 22, 34, 42–49 · Postulados CONAC</span>
                 </div>
@@ -15691,7 +15959,7 @@ window.editarPuntoBrujulaBalanza = function (seccion, idx) {
                                 + Agregar
                             </button>
                         </div>
-                        <ul class="space-y-1.5">${renderListaEditable("vamos", puntos.vamos)}</ul>
+                        <ul class="space-y-2">${renderListaEditable("vamos", puntos.vamos)}</ul>
                     </div>
                     <span class="text-[10px] text-indigo-700">Lineamientos IEC arts. 5, 6, 16, 19 y 20 · Comités arts. 3 y 9</span>
                 </div>
@@ -15705,7 +15973,7 @@ window.editarPuntoBrujulaBalanza = function (seccion, idx) {
                                 + Agregar
                             </button>
                         </div>
-                        <ul class="space-y-1.5">${renderListaEditable("hacer", puntos.hacer)}</ul>
+                        <ul class="space-y-2">${renderListaEditable("hacer", puntos.hacer)}</ul>
                     </div>
                     <span class="text-[10px] text-emerald-700">Oficios SF / DGCG · Soportes Drive · Notas CONAC</span>
                 </div>
@@ -15781,6 +16049,14 @@ window.editarPuntoBrujulaBalanza = function (seccion, idx) {
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        onClick: (_, elements) => {
+                            if (elements && elements.length > 0) {
+                                const idxBarra = elements[0].index;
+                                if (partidas[idxBarra]) {
+                                    window.abrirDesgloseBarraNumeral(partidas[idxBarra].no);
+                                }
+                            }
+                        },
                         plugins: {
                             legend: { display: false },
                             datalabels: hasDataLabels ? {
@@ -15813,6 +16089,15 @@ window.editarPuntoBrujulaBalanza = function (seccion, idx) {
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        onClick: (_, elements) => {
+                            if (elements && elements.length > 0) {
+                                const idxDona = elements[0].index;
+                                const estClick = etiquetasEstatus[idxDona];
+                                if (estClick) {
+                                    window.abrirDesgloseEstatusAnillo(estClick);
+                                }
+                            }
+                        },
                         plugins: {
                             legend: { position: "bottom" },
                             datalabels: hasDataLabels ? {
@@ -15852,6 +16137,7 @@ window.editarPuntoBrujulaBalanza = function (seccion, idx) {
         modal.classList.remove("hidden");
         modal.style.display = "flex";
     };
+
     
     function encontrarTarjetaPrincipalAccion(contBD) {
         const nodos = contBD.querySelectorAll("*");
