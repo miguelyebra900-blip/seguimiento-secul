@@ -15256,45 +15256,69 @@ let chartBalanzaBarras = null;
     function asegurarModalGraficoBalanza() {
         if (document.getElementById("modal-grafico-balanza")) return;
         const html = `
-        <div id="modal-grafico-balanza" class="fixed inset-0 z-[85] hidden modal-glass items-center justify-center p-4">
-            <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
-                <div class="bg-slate-900 px-6 py-4 text-white flex items-center justify-between gap-4">
+        <div id="modal-grafico-balanza" class="fixed inset-0 z-[85] hidden modal-glass items-center justify-center p-2 sm:p-5">
+            <div class="bg-white rounded-3xl max-w-7xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col h-[93vh] max-h-[93vh]">
+                <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 px-6 py-4 text-white flex items-center justify-between gap-4 shrink-0">
                     <div>
-                        <span class="text-[10px] font-mono-code font-bold uppercase text-sky-300 block">TABLERO EJECUTIVO · ${CLAVE_ACCION_BALANZA}</span>
-                        <h4 class="text-sm sm:text-base font-extrabold">Análisis Gráfico y Resumen de Balanza</h4>
+                        <span class="text-[10px] font-mono-code font-bold uppercase tracking-wider text-sky-300 block">
+                            TABLERO CONTABLE-JURÍDICO · ${CLAVE_ACCION_BALANZA} · LGCG / LINEAMIENTOS IEC (ARTS. 5, 6, 16, 19 Y 20)
+                        </span>
+                        <h4 class="text-base sm:text-lg font-extrabold tracking-tight">
+                            Análisis Gráfico, Diagnóstico de Cierre y Ruta a Ceros de la Balanza
+                        </h4>
                     </div>
                     <button type="button" onclick="window.cerrarModalGraficoBalanza()"
-                            class="w-8 h-8 rounded-xl bg-white/10 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center transition">
-                        <i class="fa-solid fa-xmark"></i>
+                            class="w-9 h-9 rounded-xl bg-white/10 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center transition shrink-0">
+                        <i class="fa-solid fa-xmark text-base"></i>
                     </button>
                 </div>
 
-                <div class="p-5 sm:p-6 overflow-y-auto space-y-5 text-xs text-slate-700 bg-slate-50/40">
-                    <div id="balanza-kpis-graficos" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                <div class="p-5 sm:p-6 overflow-y-auto space-y-6 text-xs text-slate-700 bg-slate-50/50 flex-1 min-h-0">
+                    <div id="balanza-kpis-graficos" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3.5"></div>
 
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-                            <div class="flex items-center justify-between mb-2">
-                                <h5 class="font-extrabold text-slate-900 text-xs">Saldo por Numeral / Partida (MXN)</h5>
-                                <span class="text-[10px] font-mono-code text-slate-500">Detalle</span>
+                    <div id="balanza-brújula-cierre" class="grid grid-cols-1 xl:grid-cols-3 gap-4"></div>
+
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+                        <div class="xl:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col">
+                            <div class="flex items-center justify-between mb-3">
+                                <div>
+                                    <h5 class="font-extrabold text-slate-900 text-sm">Saldo por Numeral / Partida (MXN)</h5>
+                                    <p class="text-[11px] text-slate-500">Comparativa de importes por concepto registrado en la balanza</p>
+                                </div>
+                                <span class="text-[10px] font-mono-code font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">${CLAVE_ACCION_BALANZA}</span>
                             </div>
-                            <div class="relative h-56">
+                            <div class="relative h-72 w-full">
                                 <canvas id="canvasBalanzaNumerales"></canvas>
                             </div>
                         </div>
 
-                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-                            <div class="flex items-center justify-between mb-2">
-                                <h5 class="font-extrabold text-slate-900 text-xs">Distribución por Estatus de Conciliación</h5>
-                                <span class="text-[10px] font-mono-code text-slate-500">Partidas</span>
+                        <div class="xl:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col">
+                            <div class="flex items-center justify-between mb-3">
+                                <div>
+                                    <h5 class="font-extrabold text-slate-900 text-sm">Distribución por Estatus de Conciliación</h5>
+                                    <p class="text-[11px] text-slate-500">Estado operativo de las partidas del numeral</p>
+                                </div>
+                                <span class="text-[10px] font-mono-code font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">Estatus</span>
                             </div>
-                            <div class="relative h-56">
+                            <div class="relative h-72 w-full">
                                 <canvas id="canvasBalanzaEstatus"></canvas>
                             </div>
                         </div>
                     </div>
 
-                    <div id="balanza-desglose-progreso" class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5"></div>
+                    <div id="balanza-ruta-numerales" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3"></div>
+
+                    <div id="balanza-desglose-progreso" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3"></div>
+                </div>
+
+                <div class="px-6 py-3.5 bg-white border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500 shrink-0">
+                    <span>
+                        Sustento: LGCG arts. 16, 23–28, 34–49 · Postulados CONAC · Lineamientos IEC arts. 5, 6, 10, 16, 18, 19, 20 y 23.
+                    </span>
+                    <button type="button" onclick="window.cerrarModalGraficoBalanza()"
+                            class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+                        Cerrar Análisis
+                    </button>
                 </div>
             </div>
         </div>`;
@@ -15309,6 +15333,51 @@ let chartBalanzaBarras = null;
         }
     };
 
+    function diagnosticarPartidaCierre(p) {
+        const texto = `${p.concepto || ""} ${p.subconcepto || ""} ${p.tratamiento || ""} ${p.soporte || ""}`.toLowerCase();
+        const saldo = Number(p.saldo || 0);
+        const esConcluido = saldo === 0 || String(p.estatus || "").toLowerCase().includes("concluido") || String(p.estatus || "").toLowerCase().includes("depurado");
+
+        if (esConcluido) {
+            return {
+                etiqueta: "Depurado / En Ceros",
+                badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
+                accionConcreta: "Verificar póliza de cierre y conservar soporte en expediente para informe final (Art. 5 y LGCG art. 42).",
+                fundamento: "Lineamientos IEC Art. 5 y Art. 16 · LGCG Art. 42"
+            };
+        }
+        if (texto.includes("finiquito") || texto.includes("cheque") || texto.includes("nómina") || texto.includes("nomina")) {
+            return {
+                etiqueta: "Conciliación / Pago o Traslado",
+                badgeClass: "bg-amber-50 text-amber-900 border-amber-200",
+                accionConcreta: "Localizar beneficiarios o conciliar cheques pendientes; si procede cesión o traslado a Cuenta Liquidadora, documentar oficio y póliza (Art. 17 y Art. 19).",
+                fundamento: "Lineamientos IEC Arts. 17 y 19 · LGCG Art. 45"
+            };
+        }
+        if (texto.includes("cuenta por cobrar") || texto.includes("deudor") || texto.includes("reintegro") || texto.includes("interés") || texto.includes("interes")) {
+            return {
+                etiqueta: "Cobro, Reintegro o Estimación",
+                badgeClass: "bg-sky-50 text-sky-900 border-sky-200",
+                accionConcreta: "Gestionar recuperación/reintegro ante SF o deudor, o en su caso registrar estimación/reclasificación justificada con aval técnico y revelar en Notas de Desglose.",
+                fundamento: "Lineamientos IEC Arts. 10, 16 y 23 · LGCG Arts. 39 y 49"
+            };
+        }
+        if (texto.includes("inventario") || texto.includes("baja") || texto.includes("mueble") || texto.includes("inmueble") || texto.includes("garantía") || texto.includes("garantia")) {
+            return {
+                etiqueta: "Depuración Patrimonial / Trámite",
+                badgeClass: "bg-purple-50 text-purple-900 border-purple-200",
+                accionConcreta: "Conciliar inventario físico vs. contable, tramitar baja/reclasificación o trasladar asunto en trámite al Ente Receptor bajo Art. 18 y salvedad de terceros Art. 6.",
+                fundamento: "Lineamientos IEC Arts. 6, 18 y 19 · LGCG Arts. 23–28"
+            };
+        }
+        return {
+            etiqueta: "Depuración y Cierre de Cuenta",
+            badgeClass: "bg-indigo-50 text-indigo-900 border-indigo-200",
+            accionConcreta: "Ajustar saldo contable mediante póliza de depuración, vincular soporte documental en Drive y trasladar remanente/trámite a Cuenta Liquidadora.",
+            fundamento: "Lineamientos IEC Arts. 16 y 19 · LGCG Arts. 16 y 35"
+        };
+    }
+
     window.abrirModalGraficoBalanza = function () {
         asegurarModalGraficoBalanza();
         const partidas = obtenerPartidas();
@@ -15320,15 +15389,23 @@ let chartBalanzaBarras = null;
         const totalAcreedor = partidas
             .filter(p => p.naturaleza === "Acreedor")
             .reduce((acc, p) => acc + Number(p.saldo || 0), 0);
+        const diferenciaNeta = totalDeudor - totalAcreedor;
 
         let totalCarpetas = 0;
         let totalArchivos = 0;
+        let partidasConSoporte = 0;
+        let partidasPendientesSaldo = 0;
+
         partidas.forEach(p => {
+            if (Number(p.saldo || 0) !== 0) partidasPendientesSaldo++;
             const caps = p.carpetas || [];
             totalCarpetas += caps.length;
+            let archNumeral = 0;
             caps.forEach(c => {
-                totalArchivos += (c.archivos || []).length;
+                archNumeral += (c.archivos || []).length;
             });
+            totalArchivos += archNumeral;
+            if (archNumeral > 0) partidasConSoporte++;
         });
 
         const fmtMXN = n => Number(n || 0).toLocaleString("es-MX", {
@@ -15340,25 +15417,101 @@ let chartBalanzaBarras = null;
         const kpisEl = document.getElementById("balanza-kpis-graficos");
         if (kpisEl) {
             kpisEl.innerHTML = `
-                <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
-                    <span class="text-[10px] font-bold uppercase text-slate-500 block">Saldo Total</span>
-                    <strong class="text-sm sm:text-base font-mono-code text-slate-900">${fmtMXN(totalSaldo)}</strong>
-                    <span class="text-[10px] text-slate-500 block mt-0.5">${partidas.length} partidas activas</span>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                    <span class="text-[10px] font-bold uppercase text-slate-500 block">Suma de Saldos</span>
+                    <strong class="text-base font-mono-code text-slate-900">${fmtMXN(totalSaldo)}</strong>
+                    <span class="text-[10px] text-slate-500 block mt-0.5">${partidas.length} numerales · ${partidasPendientesSaldo} con saldo distinto de $0</span>
                 </div>
-                <div class="bg-white p-3.5 rounded-2xl border border-sky-200">
+                <div class="bg-white p-4 rounded-2xl border border-sky-200">
                     <span class="text-[10px] font-bold uppercase text-sky-700 block">Naturaleza Deudora</span>
-                    <strong class="text-sm sm:text-base font-mono-code text-sky-900">${fmtMXN(totalDeudor)}</strong>
-                    <span class="text-[10px] text-slate-500 block mt-0.5">${partidas.filter(p => p.naturaleza === "Deudor").length} numerales</span>
+                    <strong class="text-base font-mono-code text-sky-900">${fmtMXN(totalDeudor)}</strong>
+                    <span class="text-[10px] text-slate-500 block mt-0.5">${partidas.filter(p => p.naturaleza === "Deudor").length} numerales deudores</span>
                 </div>
-                <div class="bg-white p-3.5 rounded-2xl border border-purple-200">
+                <div class="bg-white p-4 rounded-2xl border border-purple-200">
                     <span class="text-[10px] font-bold uppercase text-purple-700 block">Naturaleza Acreedora</span>
-                    <strong class="text-sm sm:text-base font-mono-code text-purple-900">${fmtMXN(totalAcreedor)}</strong>
-                    <span class="text-[10px] text-slate-500 block mt-0.5">${partidas.filter(p => p.naturaleza === "Acreedor").length} numerales</span>
+                    <strong class="text-base font-mono-code text-purple-900">${fmtMXN(totalAcreedor)}</strong>
+                    <span class="text-[10px] text-slate-500 block mt-0.5">${partidas.filter(p => p.naturaleza === "Acreedor").length} numerales acreedores</span>
                 </div>
-                <div class="bg-white p-3.5 rounded-2xl border border-emerald-200">
-                    <span class="text-[10px] font-bold uppercase text-emerald-700 block">Expediente Digital</span>
-                    <strong class="text-sm sm:text-base font-mono-code text-emerald-900">${totalArchivos} archivos</strong>
-                    <span class="text-[10px] text-slate-500 block mt-0.5">en ${totalCarpetas} carpetas</span>
+                <div class="bg-white p-4 rounded-2xl border border-amber-200">
+                    <span class="text-[10px] font-bold uppercase text-amber-800 block">Brecha Deudor vs. Acreedor</span>
+                    <strong class="text-base font-mono-code text-amber-950">${fmtMXN(Math.abs(diferenciaNeta))}</strong>
+                    <span class="text-[10px] text-slate-500 block mt-0.5">${diferenciaNeta >= 0 ? "Mayor saldo deudor" : "Mayor saldo acreedor"}</span>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-emerald-200">
+                    <span class="text-[10px] font-bold uppercase text-emerald-700 block">Soporte Documental</span>
+                    <strong class="text-base font-mono-code text-emerald-900">${totalArchivos} archivos</strong>
+                    <span class="text-[10px] text-slate-500 block mt-0.5">${partidasConSoporte}/${partidas.length} numerales con archivo · ${totalCarpetas} carpetas</span>
+                </div>
+            `;
+        }
+
+        const brujulaEl = document.getElementById("balanza-brújula-cierre");
+        if (brujulaEl) {
+            brujulaEl.innerHTML = `
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-0.5 rounded-md bg-slate-900 text-amber-300 font-mono-code font-bold text-[10px]">1. DÓNDE ESTAMOS PARADOS</span>
+                        <span class="text-[10px] font-bold text-slate-500">Postulados CONAC · LGCG Art. 16</span>
+                    </div>
+                    <p class="text-[11px] text-slate-700 leading-relaxed">
+                        Existen <strong>${partidasPendientesSaldo} partidas con saldo pendiente</strong> que suman <strong>${fmtMXN(totalSaldo)}</strong> (${fmtMXN(totalDeudor)} deudores y ${fmtMXN(totalAcreedor)} acreedores), con <strong>${totalArchivos} archivos</strong> cargados en ${totalCarpetas} carpetas. Bajo el postulado de <em>revelación suficiente</em> y <em>devengo contable</em>, cada saldo requiere soporte documental íntegro y coherencia con los estados financieros y sus notas.
+                    </p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-indigo-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-0.5 rounded-md bg-indigo-700 text-white font-mono-code font-bold text-[10px]">2. A DÓNDE VAMOS</span>
+                        <span class="text-[10px] font-bold text-indigo-700">Arts. 5, 16, 19 y 20 Lineamientos</span>
+                    </div>
+                    <p class="text-[11px] text-slate-700 leading-relaxed">
+                        Llegar a la <strong>depuración contable y cierre de liquidación</strong>: ajustar activo, pasivo y patrimonio (Art. 16), concentrar y transferir vía <strong>Cuenta Liquidadora (Art. 19)</strong> y su contrapartida en SF (Art. 20), asentar salvedades de terceros bajo <strong>Art. 6</strong> y emitir el <strong>Informe Final (Art. 5)</strong> con reglas de validación CONAC conciliadas.
+                    </p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-emerald-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-0.5 rounded-md bg-emerald-700 text-white font-mono-code font-bold text-[10px]">3. QUÉ HAY QUE HACER PARA LLEGAR</span>
+                        <span class="text-[10px] font-bold text-emerald-700">Ruta Operativa</span>
+                    </div>
+                    <ul class="list-disc list-inside text-[11px] text-slate-700 space-y-1 leading-snug">
+                        <li>Subir y nombrar canónicamente en Drive la evidencia faltante de cada numeral (LGCG art. 42).</li>
+                        <li>Ejecutar pólizas de conciliación, cobro/reintegro, baja/depuración o cesión según corresponda.</li>
+                        <li>Documentar en Notas de Gestión, Desglose y Cuentas de Orden cualquier partida en trámite o salvedad Art. 6.</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        const rutaEl = document.getElementById("balanza-ruta-numerales");
+        if (rutaEl) {
+            rutaEl.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-100 pb-2">
+                    <div>
+                        <h5 class="font-extrabold text-slate-900 text-sm">Plan de Cierre a Ceros por Numeral</h5>
+                        <p class="text-[11px] text-slate-500">Qué indica cada partida y qué movimiento/soporte se requiere para liquidar o transferir</p>
+                    </div>
+                    <span class="text-[10px] font-mono-code text-slate-500">${partidas.length} numerales evaluados</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    ${partidas.map(p => {
+                        const diag = diagnosticarPartidaCierre(p);
+                        const cantArch = (p.carpetas || []).reduce((s, c) => s + (c.archivos || []).length, 0);
+                        return `
+                            <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-extrabold text-slate-900 text-[11px] truncate">#${p.no}. ${p.concepto || "Sin concepto"}</span>
+                                    <span class="font-mono-code font-bold text-slate-900 text-[11px] shrink-0">${fmtMXN(p.saldo)}</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                                    <span class="px-2 py-0.5 rounded-full border font-bold ${diag.badgeClass}">${diag.etiqueta}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 font-semibold">${p.naturaleza}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 font-semibold">${cantArch} archivo(s)</span>
+                                </div>
+                                <p class="text-[11px] text-slate-700 leading-snug">${diag.accionConcreta}</p>
+                                <span class="text-[10px] font-mono-code text-indigo-700 block">${diag.fundamento}</span>
+                            </div>
+                        `;
+                    }).join("")}
                 </div>
             `;
         }
@@ -15369,7 +15522,7 @@ let chartBalanzaBarras = null;
             conteoEstatus[est] = (conteoEstatus[est] || 0) + 1;
         });
 
-        const etiquetasNumerales = partidas.map(p => `#${p.no} ${String(p.concepto || "").slice(0, 18)}`);
+        const etiquetasNumerales = partidas.map(p => `#${p.no} ${String(p.concepto || "").slice(0, 20)}`);
         const valoresNumerales = partidas.map(p => Number(p.saldo || 0));
         const etiquetasEstatus = Object.keys(conteoEstatus);
         const valoresEstatus = Object.values(conteoEstatus);
@@ -15396,7 +15549,11 @@ let chartBalanzaBarras = null;
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { display: false } }
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { maxRotation: 35, minRotation: 20, font: { size: 10 } } },
+                            y: { ticks: { font: { size: 10 } } }
+                        }
                     }
                 });
             }
@@ -15423,7 +15580,7 @@ let chartBalanzaBarras = null;
         const desgloseEl = document.getElementById("balanza-desglose-progreso");
         if (desgloseEl) {
             const denom = totalSaldo > 0 ? totalSaldo : 1;
-            desgloseEl.innerHTML = `<h5 class="font-extrabold text-slate-900 text-xs mb-1">Participación de Saldos por Numeral</h5>` +
+            desgloseEl.innerHTML = `<h5 class="font-extrabold text-slate-900 text-sm mb-1">Participación Porcentual de Saldos por Numeral</h5>` +
                 partidas.map(p => {
                     const sal = Number(p.saldo || 0);
                     const pct = Math.min(100, Math.max(0, (sal / denom) * 100)).toFixed(1);
@@ -15433,7 +15590,7 @@ let chartBalanzaBarras = null;
                                 <span class="font-bold text-slate-800 truncate">#${p.no} · ${p.concepto || "Sin concepto"}</span>
                                 <span class="font-mono-code text-slate-600 shrink-0">${fmtMXN(sal)} (${pct}%)</span>
                             </div>
-                            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                            <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
                                 <div class="h-full bg-indigo-700 rounded-full" style="width: ${pct}%"></div>
                             </div>
                         </div>
@@ -15445,8 +15602,6 @@ let chartBalanzaBarras = null;
         modal.classList.remove("hidden");
         modal.style.display = "flex";
     };
-
-    
     function encontrarTarjetaPrincipalAccion(contBD) {
         const nodos = contBD.querySelectorAll("*");
         for (const el of nodos) {
