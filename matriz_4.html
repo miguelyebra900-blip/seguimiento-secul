@@ -1354,58 +1354,63 @@
       renderModalActions(currentOpenBlock);
     }
 
-    async function saveActionToSupabase(item) {
-      localStorage.setItem('matriz_4_cached_data', JSON.stringify(actionsData));
-      if (!supabaseClient) return;
+   async function saveActionToSupabase(item) {
+  localStorage.setItem('matriz_4_cached_data', JSON.stringify(actionsData));
+  if (!supabaseClient) return;
 
-      const clave = String(item.clave_accion || item.id).trim();
-      const hitoClave = String(item.clave_hito || clave.split('-A-')[0] || '').trim();
-      const docsArray = Array.isArray(item.docs) ? item.docs : [];
-      const ultimoDocConUrl = [...docsArray].reverse().find(d => d && d.url);
+  const clave = String(item.clave_accion || item.id || '').trim();
+  if (!clave) {
+    console.warn("No se puede guardar una acción sin clave_accion.");
+    return;
+  }
 
-      const payloadAccion = {
-        clave_accion: clave,
-        clave_hito: hitoClave,
-        consecutivo_num: Number(item.consecutivo_num || item.num || 1),
-        panel: item.panel || 'A',
-        area: item.area || item._raw?.area || '',
-        hito: item.hito || item._raw?.hito || item.name,
-        accion_especifica: item.name,
-        instancia_responsable: item.audited_by || item._raw?.instancia_responsable || 'Admin',
-        estatus: mapearEstatusAQuorumV2(item.status, item.pct),
-        avance_porcentaje: Number(item.pct || 0),
-        avance: Number(item.pct || 0),
-        fundamento_juridico: item.legal || '',
-        sugerencia_expediente_tecnico: item.task || '',
-        tercero_externo: item.law_term || '',
-        nota_auditoria: item.justification || '',
-        drive_url: ultimoDocConUrl ? ultimoDocConUrl.url : (item._raw?.drive_url || ''),
-        archivos_drive: docsArray.map(d => ({
-          nombre: d.name || 'Evidencia Drive',
-          url: d.url || '',
-          subcarpeta: d.subcarpeta || ''
-        })),
-        bloque_estrategico: `Bloque ${item.block_id}`
-      };
+  const hitoClave = String(item.clave_hito || clave.split('-A-')[0] || '').trim();
+  const docsArray = Array.isArray(item.docs) ? item.docs : [];
+  const ultimoDocConUrl = [...docsArray].reverse().find(d => d && d.url);
+  const raw = item._raw || {};
 
-      try {
-        const { error } = await supabaseClient
-          .from('acciones_transicion_v2')
-          .upsert([payloadAccion], { onConflict: 'clave_accion' });
+  const payloadAccion = {
+    clave_accion: clave,
+    clave_hito: hitoClave,
+    consecutivo_num: Number(item.consecutivo_num ?? item.num ?? raw.consecutivo_num ?? 1),
+    panel: item.panel || raw.panel || 'A',
+    area: item.area || raw.area || '',
+    hito: item.hito || raw.hito || item.name,
+    accion_especifica: item.name,
+    instancia_responsable: item.audited_by || raw.instancia_responsable || 'Admin',
+    estatus: mapearEstatusAQuorumV2(item.status, item.pct),
+    avance_porcentaje: Number(item.pct || 0),
+    avance: Number(item.pct || 0),
+    fundamento_juridico: item.legal || '',
+    sugerencia_expediente_tecnico: item.task || '',
+    tercero_externo: item.law_term || '',
+    nota_auditoria: item.justification || '',
+    drive_url: ultimoDocConUrl ? ultimoDocConUrl.url : (raw.drive_url || ''),
+    archivos_drive: docsArray.map(d => ({
+      nombre: d.name || 'Evidencia Drive',
+      url: d.url || '',
+      subcarpeta: d.subcarpeta || ''
+    }))
+  };
 
-        if (error) throw error;
+  try {
+    const { error } = await supabaseClient
+      .from('acciones_transicion_v2')
+      .upsert([payloadAccion], { onConflict: 'clave_accion' });
 
-        await supabaseClient.from('auditoria_trazabilidad_v2').insert([{
-          fecha_hora: new Date().toISOString(),
-          usuario: 'matriz_4_v2',
-          accion: `[MATRIZ_4_V2] Actualización de ${clave}`,
-          detalles: { pct: item.pct, status: item.status, block_id: item.block_id }
-        }]);
-      } catch (e) {
-        console.error("Error al actualizar acciones_transicion_v2:", e);
-      }
-    }
+    if (error) throw error;
 
+    await supabaseClient.from('auditoria_trazabilidad_v2').insert([{
+      fecha_hora: new Date().toISOString(),
+      usuario: 'matriz_4_v2',
+      accion: `[MATRIZ_4_V2] Actualización de ${clave}`,
+      detalles: { pct: item.pct, status: item.status, block_id: item.block_id }
+    }]);
+  } catch (e) {
+    console.error("Error al actualizar acciones_transicion_v2:", e?.message || e, e);
+  }
+}
+    
     async function addNewCustomAction() {
       const name = prompt("Nombre de la nueva Acción:");
       if (!name) return;
@@ -1495,12 +1500,3 @@
   </script>
 </body>
 </html>
-```
-
-Si al probarlo ves algún error en la consola del navegador o no aparecen todas las filas esperadas de Supabase, puedes adjuntar una captura de la consola o de la tabla para revisarlo puntualmente[cite: 1].
-
-<ElicitationsGroup message="Si necesitas ajustar algún comportamiento después de probarlo:">
-  <Elicitation label="Revisar permisos RLS" query="Al sincronizar matriz_4 no aparecen las filas de acciones_transicion_v2. ¿Qué reviso en Supabase?"/>
-  <Elicitation label="Cambiar reparto de bloques" query="Quiero cambiar qué acciones o paneles entran en cada uno de los 4 bloques de matriz_4."/>
-  <Elicitation label="Subir PDF a Drive" query="Integra la subida directa de archivos a Google Drive desde matriz_4 usando el Apps Script."/>
-</ElicitationsGroup>
