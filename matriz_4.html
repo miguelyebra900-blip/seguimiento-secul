@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Matriz de 4 Pilares Mandatorios • Cómputo Nominal (35 Acciones) • Supabase</title>
-  <!-- Tailwind CSS CDN -->
+  <title>Matriz de 4 Pilares Mandatorios • Sincronizada con Panel IEC Pro (v2)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Supabase JS Client v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
@@ -65,10 +63,11 @@
         <span class="w-2 h-2 mr-1.5 bg-emerald-400 rounded-full animate-pulse"></span>
         <span id="db-status-text">Conectando a Supabase...</span>
       </span>
-      <span class="text-slate-400 hidden sm:inline">Tabla destino: <code class="text-cyan-400 font-mono">public.matriz_4_datos</code></span>
+      <span class="text-slate-400 hidden sm:inline">
+        Tablas v2: <code class="text-cyan-400 font-mono">public.acciones_transicion_v2</code> + <code class="text-emerald-400 font-mono">evidencias_expedientes_v2</code>
+      </span>
     </div>
 
-    <!-- Controles Rápidos de Conexión -->
     <div class="flex items-center space-x-2">
       <button onclick="toggleConfigModal()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700 flex items-center gap-1.5 transition">
         <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
@@ -83,18 +82,18 @@
 
   <!-- CONTENEDOR PRINCIPAL: DASHBOARD DE LOS 4 PILARES -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 flex flex-col space-y-6">
-    
+
     <!-- ENCABEZADO GERENCIAL -->
     <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
       <div class="space-y-1 z-10">
         <span class="inline-block text-[11px] font-bold tracking-wider text-indigo-400 uppercase bg-indigo-950/80 px-2.5 py-0.5 rounded border border-indigo-800">
-          FICHA DE DECISIÓN DIRECTIVA • DECRETO 345
+          FICHA DE DECISIÓN DIRECTIVA • DECRETO 345 • ENLACE PANEL IEC PRO V2
         </span>
-        <h1 class="text-xl md:text-2xl font-black text-white tracking-tight">
-          Matriz de 4 Pilares Mandatorios • Cómputo Nominal de las 35 Acciones
+        <h1 class="text-xl md:text-2xl font-black text-white tracking-tight" id="main-matrix-title">
+          Matriz de 4 Pilares Mandatorios • Cómputo Real de Acciones
         </h1>
         <p class="text-xs md:text-sm text-slate-400">
-          Haz clic sobre cualquier bloque para auditar su marco legal, editar campos en tiempo real y contrastar el avance real en Supabase.
+          Sincronizado con <code class="text-cyan-400">acciones_transicion_v2</code> y <code class="text-emerald-400">evidencias_expedientes_v2</code>. Haz clic en un bloque para auditar, editar o agregar expedientes.
         </p>
       </div>
 
@@ -103,7 +102,7 @@
         <div class="text-right">
           <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Avance Global Real</div>
           <div class="text-2xl font-black text-emerald-400" id="global-pct">0.0%</div>
-          <div class="text-[11px] text-slate-400" id="global-solventadas">(0 de 35 Solventadas)</div>
+          <div class="text-[11px] text-slate-400" id="global-solventadas">(0 de 0 Solventadas)</div>
         </div>
         <div class="w-14 h-14 relative flex items-center justify-center">
           <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
@@ -116,69 +115,69 @@
 
     <!-- REJILLA DE LOS 4 BLOQUES -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      
-      <!-- BLOQUE 1: Personal, Patrimonio & Archivo -->
+
+      <!-- BLOQUE 1 -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-lg hover:border-blue-500/50 transition">
         <div class="bg-blue-600 px-4 py-3 text-white text-center shadow-md cursor-pointer hover:bg-blue-500 transition" onclick="openBlockModal(1)">
           <div class="text-[11px] font-black uppercase tracking-wider">BLOQUE 1</div>
           <div class="text-sm font-bold leading-tight">PERSONAL, PATRIMONIO & ARCHIVO</div>
-          <div class="text-[10px] text-blue-100 mt-0.5">Art. 5° Transitorio • Lineamientos Arts. 5, 7, 15, 17, 18, 30</div>
+          <div class="text-[10px] text-blue-100 mt-0.5">Paneles A, C, E, H • Arts. 5, 6, 7, 15, 17, 18, 30–37</div>
         </div>
         <div class="p-3 bg-slate-950/50 border-b border-slate-800 flex items-center justify-between text-xs">
           <div>
             <span class="text-xl font-black text-blue-400" id="b1-pct">0%</span>
-            <span class="text-slate-400 ml-1" id="b1-concluidas">0 de 18 Concluidas</span>
+            <span class="text-slate-400 ml-1" id="b1-concluidas">0 de 0 Concluidas</span>
           </div>
           <button onclick="openBlockModal(1)" class="text-blue-400 hover:text-blue-300 font-semibold underline text-[11px]">Ver Ley y Plazos →</button>
         </div>
         <div class="p-2 space-y-1.5 flex-1 overflow-y-auto max-h-96 custom-scroll" id="b1-list"></div>
       </div>
 
-      <!-- BLOQUE 2: Cierre Fiscal, Cuentas & Auditoría -->
+      <!-- BLOQUE 2 -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-lg hover:border-amber-500/50 transition">
         <div class="bg-amber-600 px-4 py-3 text-white text-center shadow-md cursor-pointer hover:bg-amber-500 transition" onclick="openBlockModal(2)">
           <div class="text-[11px] font-black uppercase tracking-wider">BLOQUE 2</div>
           <div class="text-sm font-bold leading-tight">CIERRE FISCAL, CUENTAS & AUDITORÍA</div>
-          <div class="text-[10px] text-amber-100 mt-0.5">Art. 24 Fracc. I • Lineamientos Arts. 5, 10, 22, 23, 27</div>
+          <div class="text-[10px] text-amber-100 mt-0.5">Paneles F, I • Arts. 5, 6, 9, 10, 12, 13, 14, 16, 17, 19–29</div>
         </div>
         <div class="p-3 bg-slate-950/50 border-b border-slate-800 flex items-center justify-between text-xs">
           <div>
             <span class="text-xl font-black text-amber-400" id="b2-pct">0%</span>
-            <span class="text-slate-400 ml-1" id="b2-concluidas">0 de 10 Concluidas</span>
+            <span class="text-slate-400 ml-1" id="b2-concluidas">0 de 0 Concluidas</span>
           </div>
           <button onclick="openBlockModal(2)" class="text-amber-400 hover:text-amber-300 font-semibold underline text-[11px]">Ver Ley y Plazos →</button>
         </div>
         <div class="p-2 space-y-1.5 flex-1 overflow-y-auto max-h-96 custom-scroll" id="b2-list"></div>
       </div>
 
-      <!-- BLOQUE 3: Fideicomisos Banorte -->
+      <!-- BLOQUE 3 -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-lg hover:border-purple-500/50 transition">
         <div class="bg-purple-600 px-4 py-3 text-white text-center shadow-md cursor-pointer hover:bg-purple-500 transition" onclick="openBlockModal(3)">
           <div class="text-[11px] font-black uppercase tracking-wider">BLOQUE 3</div>
-          <div class="text-sm font-bold leading-tight">FIDEICOMISOS BANORTE</div>
-          <div class="text-[10px] text-purple-100 mt-0.5">Arts. 67 al 76 • Lineamientos Art. 10 • Dec. Gub. 19</div>
+          <div class="text-sm font-bold leading-tight">FIDEICOMISOS BANORTE (FIARCA)</div>
+          <div class="text-[10px] text-purple-100 mt-0.5">Panel D • Dec. 345 Art. 6° Trans. • Art. 72 LOPE • Art. 17</div>
         </div>
         <div class="p-3 bg-slate-950/50 border-b border-slate-800 flex items-center justify-between text-xs">
           <div>
             <span class="text-xl font-black text-purple-400" id="b3-pct">0%</span>
-            <span class="text-slate-400 ml-1" id="b3-concluidas">0 de 3 Concluidas</span>
+            <span class="text-slate-400 ml-1" id="b3-concluidas">0 de 0 Concluidas</span>
           </div>
           <button onclick="openBlockModal(3)" class="text-purple-400 hover:text-purple-300 font-semibold underline text-[11px]">Ver Ley y Plazos →</button>
         </div>
         <div class="p-2 space-y-1.5 flex-1 overflow-y-auto max-h-96 custom-scroll" id="b3-list"></div>
       </div>
 
-      <!-- BLOQUE 4: Gobernanza & Sistemas TI -->
+      <!-- BLOQUE 4 -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-lg hover:border-emerald-500/50 transition">
         <div class="bg-emerald-600 px-4 py-3 text-white text-center shadow-md cursor-pointer hover:bg-emerald-500 transition" onclick="openBlockModal(4)">
           <div class="text-[11px] font-black uppercase tracking-wider">BLOQUE 4</div>
           <div class="text-sm font-bold leading-tight">GOBERNANZA & SISTEMAS TI</div>
-          <div class="text-[10px] text-emerald-100 mt-0.5">Lineamientos Comités Arts. 3, 9, 34 • Arts. 11, 29</div>
+          <div class="text-[10px] text-emerald-100 mt-0.5">Paneles B, G • Lineamientos Comités • Arts. 3, 5, 6, 11, 19, 29, 34</div>
         </div>
         <div class="p-3 bg-slate-950/50 border-b border-slate-800 flex items-center justify-between text-xs">
           <div>
             <span class="text-xl font-black text-emerald-400" id="b4-pct">0%</span>
-            <span class="text-slate-400 ml-1" id="b4-concluidas">0 de 4 Concluidas</span>
+            <span class="text-slate-400 ml-1" id="b4-concluidas">0 de 0 Concluidas</span>
           </div>
           <button onclick="openBlockModal(4)" class="text-emerald-400 hover:text-emerald-300 font-semibold underline text-[11px]">Ver Ley y Plazos →</button>
         </div>
@@ -191,8 +190,7 @@
   <!-- MODAL DE AUDITORÍA Y EDICIÓN TOTAL DE ACCIONES -->
   <div id="block-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-5xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
-      
-      <!-- Modal Header -->
+
       <div class="px-6 py-4 border-b border-slate-800 bg-slate-950 flex items-center justify-between">
         <div>
           <span id="modal-block-badge" class="px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-blue-900/60 text-blue-400 border border-blue-700">
@@ -210,31 +208,27 @@
         </div>
       </div>
 
-      <!-- Banner de Instrucción Directiva -->
       <div class="px-6 py-2.5 bg-blue-950/40 border-b border-slate-800 text-xs flex items-center justify-between text-blue-300">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
-          <span><strong>Módulo de Contraste Activo:</strong> Todos los campos son editables y se sincronizan en tiempo real con Supabase.</span>
+          <span><strong>Sincronización Activa:</strong> Los cambios se guardan en <code class="text-cyan-300">acciones_transicion_v2</code> y <code class="text-emerald-300">evidencias_expedientes_v2</code>.</span>
         </div>
-        <span class="text-[11px] text-slate-400">Base: <code class="text-emerald-400">matriz_4_datos</code></span>
+        <span class="text-[11px] text-slate-400">Tabla: <code class="text-emerald-400">acciones_transicion_v2</code></span>
       </div>
 
-      <!-- Marco Legal del Bloque -->
       <div class="px-6 py-3 bg-slate-800/30 border-b border-slate-800 text-xs text-slate-300 space-y-1">
-        <p><strong>¿Qué dice el Marco Legal?</strong> <span id="modal-legal-desc">Ordena la sustitución de funciones del IECG a favor de la Secretaría de Cultura sin menoscabo de derechos laborales, custodia de activo fijo y archivo histórico.</span></p>
-        <p class="text-amber-400 font-medium">⏳ <strong>Plazo Rector de Ley:</strong> 10 días naturales para comités de estructura y liquidación; 15 meses de liquidación (Art. 6 Lineamientos) con salvedad por trámites de terceros.</p>
+        <p><strong>¿Qué dice el Marco Legal?</strong> <span id="modal-legal-desc"></span></p>
+        <p class="text-amber-400 font-medium">⏳ <strong>Plazo Rector y Salvedad Art. 6:</strong> 15 meses de liquidación con salvedad para obligaciones que dependan de terceros o autoridades de otros órdenes de gobierno.</p>
       </div>
 
-      <!-- Lista Scrollable de Acciones Editables -->
       <div class="p-6 overflow-y-auto space-y-6 flex-1 custom-scroll" id="modal-actions-container"></div>
 
-      <!-- Modal Footer -->
       <div class="px-6 py-3 border-t border-slate-800 bg-slate-950 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex items-center space-x-2 text-slate-400">
           <button onclick="addNewCustomAction()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-indigo-400 rounded border border-slate-700 font-medium flex items-center gap-1 transition">
             + Agregar Acción a este Bloque
           </button>
-          <span class="text-slate-500 hidden sm:inline">• Cambios guardados automáticamente</span>
+          <span class="text-slate-500 hidden sm:inline">• Cambios guardados en Supabase</span>
         </div>
         <div class="flex items-center space-x-2">
           <button onclick="closeBlockModal()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold shadow-lg shadow-indigo-600/30 transition">
@@ -251,13 +245,13 @@
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
           <span class="w-3 h-3 bg-emerald-500 rounded-full"></span>
-          Conexión a Supabase (matriz_4_datos)
+          Conexión a Supabase (acciones_transicion_v2)
         </h3>
         <button onclick="toggleConfigModal()" class="text-slate-400 hover:text-white">✕</button>
       </div>
-      
+
       <p class="text-xs text-slate-400">
-        Configura tu URL y la clave pública (anon key) de Supabase. Al guardar, se sincronizarán o sembrarán las 35 acciones en la tabla <code class="text-indigo-400">matriz_4_datos</code>.
+        Configura tu URL y la clave pública (anon key) de Supabase. Al guardar, se leerán las acciones y evidencias reales de <code class="text-indigo-400">acciones_transicion_v2</code>.
       </p>
 
       <div class="space-y-3 text-xs">
@@ -273,7 +267,7 @@
 
       <div class="pt-2 flex flex-wrap justify-between gap-2">
         <button onclick="seedInitialDataToSupabase()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded font-medium text-xs">
-          Sembrar las 35 Acciones Oficiales
+          Sembrar Catálogo Base (37 Acciones)
         </button>
         <div class="flex gap-2">
           <button onclick="toggleConfigModal()" class="px-3 py-1.5 bg-slate-800 text-slate-300 rounded text-xs">Cancelar</button>
@@ -283,52 +277,511 @@
     </div>
   </div>
 
-  <!-- JAVASCRIPT: SUPABASE & EDICIÓN TOTAL -->
   <script>
-    // 1. DATA OFICIAL BASE DE LAS 35 ACCIONES (Decreto 345 & Lineamientos)
-    const SEED_DATA = [
-      // BLOQUE 1 (18)
-      { id: "RH_E-H-001-A-001", block_id: 1, num: 1, name: "Expedientes Laborales (303 Plazas)", legal: "Dec. 345 (Art. 5 Transitorio); Lineamientos (Arts. 5, 7)", task: "Transferencia nominal y física de las 303 carpetas a DGRH Finanzas con acuse del OIC.", law_term: "10 días naturales (Art. 5 Transitorio Dec. 345)", status: "Concluido (100%)", pct: 100, docs: [{ name: "Acuse_DGRH_303_Expedientes.pdf", url: "" }, { name: "Acta_Circunstanciada_OIC.pdf", url: "" }], justification: "Entrega total certificada con sello de recepción formal.", audited_by: "Admin" },
-      { id: "RH_E-H-002-A-001", block_id: 1, num: 2, name: "Plaza del Liquidador (Nivel 8 + 131 Bienes)", legal: "Dec. 345 (Art. 5 Transitorio); Lineamientos (Art. 5)", task: "Mantener activa la plaza sec. 30068799 y resguardo de 131 bienes hasta el informe final.", law_term: "Durante la vigencia de la liquidación contable", status: "Concluido (100%)", pct: 100, docs: [{ name: "Oficio_Asignacion_Plaza_Liquidador.pdf", url: "" }], justification: "Plaza activa y validada ante Finanzas.", audited_by: "Admin" },
-      { id: "RH_E-H-003-A-001", block_id: 1, num: 3, name: "Finiquitos y Convenios ante Tribunal", legal: "Dec. 345 (Art. 5 Transitorio); Lineamientos (Arts. 5, 7, 17)", task: "Ratificación de convenios de terminación laboral ante el Tribunal de Conciliación.", law_term: "15 meses de liquidación (Art. 6 Lineamientos)", status: "En Proceso", pct: 70, docs: [{ name: "Convenios_Ratificados_TCA.pdf", url: "" }], justification: "En proceso de pago de remanentes laborales.", audited_by: "Admin" },
-      { id: "JUR_C-H-001-A-001", block_id: 1, num: 4, name: "Acta de Sesión de Prórroga", legal: "Dec. 345 (Art. 5 Transitorio); Lineamientos Comités (Arts. 7, 9)", task: "Circular y formalizar el acta con Finanzas y Honestidad para solventar R-05 ante ASEG.", law_term: "Plazo rector de 15 meses de ley", status: "Validación", pct: 75, docs: [{ name: "Acta_Comite_10_Dic_Firmada.pdf", url: "" }], justification: "En trámite de firmas autógrafas finales.", audited_by: "Admin" },
-      { id: "JUR_C-H-002-A-001", block_id: 1, num: 5, name: "Sustitución Procesal", legal: "Dec. 345 (Art. 5 Transitorio); Lineamientos (Art. 7)", task: "Actualizar representación jurídica en juzgados laborales y civiles.", law_term: "Plazo rector de ley", status: "En Proceso", pct: 40, docs: [], justification: "Atención de juicios laborales en juzgados.", audited_by: "Admin" },
-      { id: "JUR_C-H-003-A-001", block_id: 1, num: 6, name: "Compilación Marco Legal", legal: "Dec. 345 (Art. 5 Transitorio); Lineamientos (Art. 7)", task: "Entrega oficial del compendio jurídico del proceso de extinción de IECG a SECUL.", law_term: "Plazo de entrega extraordinaria", status: "Concluido (100%)", pct: 100, docs: [{ name: "Compendio_Juridico_IECG.pdf", url: "" }], justification: "Compendio completo entregado con acuse.", audited_by: "Admin" },
-      { id: "PTR_I-H-001-A-001", block_id: 1, num: 7, name: "Sitios Arqueológicos", legal: "Dec. 345 (Art. 5 Transitorio); Lineamientos (Art. 18)", task: "Trámites notariales y registrales para incorporación al Padrón Inmobiliario estatal.", law_term: "Sujeto a tiempos registrales de RPP", status: "En Proceso", pct: 50, docs: [], justification: "Integración de planos y títulos con Consejería.", audited_by: "Admin" },
-      { id: "PTR_I-H-002-A-001", block_id: 1, num: 8, name: "Acuerdos de Destino", legal: "Dec. 345 (Art. 5 Transitorio); Lineamientos (Art. 18)", task: "Formalización de Acuerdos de Destino con la Consejería del Ejecutivo (R-04).", law_term: "Plazo de liquidación (Art. 6)", status: "En Proceso", pct: 50, docs: [], justification: "Proyectos enviados a Consejería Jurídica.", audited_by: "Admin" },
-      { id: "PTR_I-H-003-A-001", block_id: 1, num: 9, name: "Expedientes Catastrales", legal: "Dec. 345 (Art. 5 Transitorio); Lineamientos (Art. 18)", task: "Entrega formal de expedientes a la Dirección General de Control Patrimonial.", law_term: "Plazo establecido en Lineamientos", status: "Concluido (100%)", pct: 100, docs: [{ name: "Entrega_Expedientes_Patrimonial.pdf", url: "" }], justification: "Expedientes catastrales transferidos al 100%.", audited_by: "Admin" },
-      { id: "PTR_M-H-001-A-001", block_id: 1, num: 10, name: "Búsqueda de 2,570 Faltantes", legal: "Dec. 345 (Art. 5 Transitorio); Lineamientos (Arts. 15, 18)", task: "Brigadas de campo, rescate de facturas en AGEG y actas de baja por desuso (R-01).", law_term: "Plazo de liquidación con salvedad", status: "En Proceso", pct: 40, docs: [], justification: "Brigadas de localización física en almacenes.", audited_by: "Admin" },
-      { id: "PTR_M-H-002-A-001", block_id: 1, num: 11, name: "Capitalización Fase 1", legal: "Dec. 345 (Art. 5 Transitorio); Lineamientos (Arts. 15, 18)", task: "Pólizas contables y actualización de resguardos individuales por custodio.", law_term: "Previo al cierre del ejercicio", status: "Concluido (100%)", pct: 100, docs: [{ name: "Polizas_Capitalizacion_Activos.pdf", url: "" }], justification: "Pólizas contables aplicadas en sistema.", audited_by: "Admin" },
-      { id: "PTR_M-H-003-A-001", block_id: 1, num: 12, name: "Flotilla Vehicular (100%)", legal: "Dec. 345 (Art. 5 Transitorio); Lineamientos (Arts. 15, 18)", task: "Baja formal de placas en Finanzas y alta patrimonial en SCUL.", law_term: "Inmediato tras extinción", status: "Concluido (100%)", pct: 100, docs: [{ name: "Bajas_Vehiculares_SF.pdf", url: "" }], justification: "100% de la flotilla vehicular transferida.", audited_by: "Admin" },
-      { id: "ACH_D-H-001-A-001", block_id: 1, num: 13, name: "Archivos de Trámite y Concentración", legal: "Lineamientos Arts. 30-33; Ley de Archivos Gto", task: "Integración de inventarios por series archivísticas conforme a la Ley de Archivos.", law_term: "Plazo rector de ley", status: "Concluido (100%)", pct: 100, docs: [{ name: "Inventario_CADIDO_Trámite.pdf", url: "" }], justification: "Inventario y clasificación CADIDO concluido.", audited_by: "Admin" },
-      { id: "ACH_D-H-002-A-001", block_id: 1, num: 14, name: "Transferencia al AGEG", legal: "Lineamientos Arts. 30-33; Ley de Archivos Gto", task: "Suscripción de Acta Circunstanciada y acuse de recepción oficial del AGEG.", law_term: "15 meses de liquidación (Art. 6)", status: "En Proceso", pct: 60, docs: [], justification: "Entrega programada por etapas con el AGEG.", audited_by: "Admin" },
-      { id: "ASI_P-H-001-A-001", block_id: 1, num: 15, name: "Acuerdos del Comité de Extinción", legal: "Lineamientos Comités Arts. 3, 9, 10; Lineamientos IEC Art. 5", task: "Convocar y dar seguimiento al cronograma oficial de liquidación.", law_term: "Vigencia del Comité", status: "Concluido (100%)", pct: 100, docs: [{ name: "Minutas_Acuerdos_Comite.pdf", url: "" }], justification: "Acuerdos debidamente desahogados.", audited_by: "Admin" },
-      { id: "ASI_P-H-002-A-001", block_id: 1, num: 16, name: "Integración del Informe Final", legal: "Lineamientos Comités Arts. 3, 9, 10; Lineamientos IEC Art. 5", task: "Redacción y validación del documento definitivo de extinción.", law_term: "Al término de los 15 meses", status: "En Proceso", pct: 50, docs: [], justification: "Estructura del informe en borrador técnico.", audited_by: "Admin" },
-      { id: "ASI_P-H-003-A-001", block_id: 1, num: 17, name: "Coordinación Institucional SCUL", legal: "Lineamientos Comités Arts. 3, 9, 10; Lineamientos IEC Art. 5", task: "Asegurar continuidad operativa de programas y recintos transferidos.", law_term: "Permanente durante transición", status: "Concluido (100%)", pct: 100, docs: [{ name: "Minuta_Entrega_Operativa_SCUL.pdf", url: "" }], justification: "Operatividad garantizada en Secretaría de Cultura.", audited_by: "Admin" },
-      { id: "ASI_P-H-005-A-001", block_id: 1, num: 18, name: "Informes Mensuales al Comité", legal: "Lineamientos Comités Art. 9 frac. III; Lineamientos IEC Arts. 5, 34", task: "Elaboración y presentación mensual del informe de gestión del liquidador ante el Comité.", law_term: "Mensual ordinario", status: "En Proceso", pct: 75, docs: [{ name: "Informes_Mensuales_Comite.pdf", url: "" }], justification: "14 informes presentados y archivados.", audited_by: "Admin" },
+    const DEFAULT_SUPABASE_URL = "https://ubfjuydblmntbkbzutvl.supabase.co";
+    const DEFAULT_SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InViZmp1eWRibG1udGJrYnp1dHZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNTMyNDEsImV4cCI6MjEwMjgyOTI0MX0.uIuq0FuhnBhWgZpuMaaCQD__lls28MwjpRijA5K6bCY";
 
-      // BLOQUE 2 (10)
-      { id: "FIN_P-H-001-A-001", block_id: 2, num: 19, name: "Reintegros Oficiales SF", legal: "Dec. 345 (Art. 24 frac. I); Lineamientos (Arts. 5, 10, 23, 27)", task: "Integrar recibos de caja emitidos por SF a la cuenta pública de liquidación.", law_term: "Plazo rector de ley", status: "Concluido (100%)", pct: 100, docs: [{ name: "Recibos_Caja_SF_Reintegros.pdf", url: "" }], justification: "Reintegros validados por Secretaría de Finanzas.", audited_by: "Admin" },
-      { id: "FIN_P-H-002-A-001", block_id: 2, num: 20, name: "Cierre de Cuentas Residuales", legal: "Dec. 345 (Art. 24 frac. I); Lineamientos (Arts. 5, 10, 23, 27)", task: "Obtención de constancias de saldo cero y cierre bancario definitivo.", law_term: "Previo a la baja de RFC", status: "En Proceso", pct: 65, docs: [], justification: "Cancelación de firmas y saldos residuales.", audited_by: "Admin" },
-      { id: "FIN_P-H-003-A-001", block_id: 2, num: 21, name: "Baja de RFC ante el SAT", legal: "Dec. 345 (Art. 24 frac. I); Lineamientos (Arts. 5, 10, 23, 27)", task: "Presentación del trámite de cancelación de RFC por extinción (R-02).", law_term: "Sujeto a citas y validación del SAT", status: "En Proceso", pct: 65, docs: [], justification: "Trámite de cita y balance de liquidación ante SAT.", audited_by: "Admin" },
-      { id: "FIN_P-H-004-A-001", block_id: 2, num: 22, name: "Finiquito Obra Teatro Juárez", legal: "Dec. 345 (Art. 24 frac. I); Lineamientos (Arts. 5, 10, 23, 27)", task: "Recepción de acta de entrega-recepción y pólizas de vicios ocultos.", law_term: "Conforme a Ley de Obra Pública", status: "Concluido (100%)", pct: 100, docs: [{ name: "Acta_Finiquito_Obra_TeatroJuarez.pdf", url: "" }], justification: "Acta y pólizas recibidas sin vicios.", audited_by: "Admin" },
-      { id: "FIN_P-H-005-A-001", block_id: 2, num: 23, name: "Conciliación Recursos Federales (TESOFIFE)", legal: "Lineamientos Liquidación IEC (Art. 10)", task: "Integración de cédula contable y transferencia a TESOFIFE con validación de SF.", law_term: "Convenios federales vigentes", status: "En Proceso", pct: 50, docs: [], justification: "Cédula en revisión con la Secretaría de Finanzas.", audited_by: "Admin" },
-      { id: "FIN_P-H-006-A-001", block_id: 2, num: 24, name: "Cancelación de CFDI No Ministrados", legal: "Lineamientos Liquidación IEC (Art. 22)", task: "Solicitud formal de cancelación de CFDI con fecha límite al cierre.", law_term: "Cierre de ejercicio fiscal", status: "En Proceso", pct: 45, docs: [], justification: "Depuración de facturas con proveedores.", audited_by: "Admin" },
-      { id: "FIN_P-H-007-A-001", block_id: 2, num: 25, name: "Actualización PbR-SED e Informe Trimestral", legal: "Lineamientos Liquidación IEC (Arts. 12, 13)", task: "Reporte de estatus de avance al tercer trimestre y entrega de portafolios a SF.", law_term: "Trimestral obligatorio", status: "En Proceso", pct: 60, docs: [], justification: "Subido al portal PbR-SED estatal.", audited_by: "Admin" },
-      { id: "AUD_F-H-001-A-001", block_id: 2, num: 26, name: "Requerimientos ASEG Cuenta Pública", legal: "Dec. 345 (Art. 24 frac. I); Lineamientos (Art. 5)", task: "Integrar cédulas probatorias y remitir respuestas a ASEG.", law_term: "Plazos fijados por notificación ASEG", status: "En Proceso", pct: 60, docs: [], justification: "Atención a pliegos de observaciones de cuenta pública.", audited_by: "Admin" },
-      { id: "AUD_F-H-002-A-001", block_id: 2, num: 27, name: "Pliego ASEG 2025 (Obs. 010)", legal: "Dec. 345 (Art. 24 frac. I); Lineamientos (Art. 5)", task: "Atención a la Observación Núm. 010 (Atribuciones para suscribir contratos).", law_term: "30 días hábiles de ley", status: "Concluido (100%)", pct: 100, docs: [{ name: "Solventacion_Obs_010_ASEG.pdf", url: "" }], justification: "Solventada en su totalidad ante ASEG.", audited_by: "Admin" },
-      { id: "AUD_F-H-003-A-001", block_id: 2, num: 28, name: "Informe de Resultados CP 2025 (ASEG)", legal: "Dec. 345 (Art. 24 frac. I); Lineamientos (Art. 5)", task: "Atención y seguimiento a pliegos definitivos de la ASEG.", law_term: "Plazo de auditoría superior", status: "En Proceso", pct: 50, docs: [], justification: "Integración de legajos probatorios.", audited_by: "Admin" },
+    const GOOGLE_DRIVE_PARENTS = {
+      "GENERAL": "1mUFs_lZvM8sndqbh5wV7OaZM5UV40LHP",
+      "A": "141ND05zMzxXTGFG6DNbkDhxBiLOpm7QA",
+      "B": "1kb6Et43Q3DaJBCTBvTZzeVCSqa7N6nas",
+      "C": "175HlCsI3a7UpGLZT2eyoKEfPYN8Edb8l",
+      "D": "1IqG8rOUqqKCgDCnwVdRsGy2O9ZrsoOzD",
+      "E": "1mXRkPTOEom5gQH1_r2sNUmI6y1-lYFs8",
+      "F": "1g920TIAvEnLUMtLK7Dv-A7kxJbSCW0EL",
+      "G": "1mgAyvyAcYRcv-tv-uW9T39FZloigGS3S",
+      "H": "1VkJ97bZJTc1hmPZjtFT1P0LfixM9LQ3h",
+      "I": "1hQlXnDTvZVF3GazHPDXXvRWCEmfECcW9"
+    };
 
-      // BLOQUE 3 (3)
-      { id: "FID_F-H-001-A-001", block_id: 3, num: 29, name: "Convenio Modificatorio Banorte", legal: "Decreto 345 (Arts. 67 al 76); Lineamientos (Art. 10)", task: "Validar proyecto de adenda con Fiduciaria Banorte y Consejería Jurídica.", law_term: "Trámite bancario fiduciario", status: "Validación", pct: 70, docs: [{ name: "Convenio_Modificatorio_Banorte.pdf", url: "" }], justification: "Proyecto revisado por área jurídica fiduciaria.", audited_by: "Admin" },
-      { id: "FID_F-H-002-A-001", block_id: 3, num: 30, name: "Cese de Pasivos Fiduciarios", legal: "Decreto 345 (Arts. 67 al 76); Lineamientos (Art. 10)", task: "Traspaso de derechos y obligaciones fiduciarias a la Secretaría de Cultura (R-03).", law_term: "Plazo de liquidación", status: "Concluido (100%)", pct: 100, docs: [{ name: "Acta_Cese_Pasivos_Fideicomiso.pdf", url: "" }], justification: "Cese formal suscrito y ratificado.", audited_by: "Admin" },
-      { id: "FID_F-H-003-A-001", block_id: 3, num: 31, name: "Conciliación de Rendimientos", legal: "Decreto 345 (Arts. 67 al 76); Lineamientos (Art. 10)", task: "Reintegro de remanentes fiduciarios a la Secretaría de Finanzas.", law_term: "Cierre fiduciario definitivo", status: "En Proceso", pct: 40, docs: [], justification: "Determinación de rendimientos generados.", audited_by: "Admin" },
+    const PREFIJO_A_PANEL_V2 = {
+      'RH_E': 'A', 'ASI_P': 'B', 'JUR_C': 'B', 'PTR_I': 'C',
+      'FID_F': 'D', 'PTR_M': 'E', 'FIN_P': 'F', 'TIT_S': 'G',
+      'TIC_S': 'G', 'ACH_D': 'H', 'AUD_F': 'I'
+    };
 
-      // BLOQUE 4 (4)
-      { id: "ASI_P-H-004-A-001", block_id: 4, num: 32, name: "Instalación Formal del Comité", legal: "Acuerdo de Comités de Extinción (Art. 2 Transitorio)", task: "Suscripción del Acta de Instalación con Finanzas, Honestidad y Consejería Jurídica.", law_term: "10 días naturales a partir del Decreto", status: "Concluido (100%)", pct: 100, docs: [{ name: "Acta_Instalacion_Comite_Firmada.pdf", url: "" }], justification: "Acta protocolizada e instalada formalmente.", audited_by: "Admin" },
-      { id: "TIT_S-H-001-A-001", block_id: 4, num: 33, name: "Baja Usuarios Servicios Digitales y SRFT", legal: "Lineamientos Liquidación IEC (Arts. 11, 29)", task: "Emisión de oficios de baja y cancelación de privilegios en sistemas estatales y federales.", law_term: "Inmediato tras cese de operaciones", status: "Concluido (100%)", pct: 100, docs: [{ name: "Baja_Usuarios_Sistemas_DGTIT.pdf", url: "" }], justification: "Usuarios y accesos revocados al 100%.", audited_by: "Admin" },
-      { id: "TIT_S-H-001-A-002", block_id: 4, num: 34, name: "Cancelación Licencias y Usuarios SAP", legal: "Lineamientos Liquidación IEC (Art. 11)", task: "Cancelación de contratos de software y reasignación tecnológica con DGTIT.", law_term: "Cierre del ejercicio", status: "Concluido (100%)", pct: 100, docs: [{ name: "Cancelacion_Licencias_SAP.pdf", url: "" }], justification: "Licenciamiento SAP transferido y cerrado.", audited_by: "Admin" },
-      { id: "TIT_S-H-002-A-001", block_id: 4, num: 35, name: "Servidores y Respaldo BD", legal: "Lineamientos Liquidación IEC (Art. 11)", task: "Entrega de respaldos íntegros y credenciales maestras de administración.", law_term: "Entrega recepción tecnológica", status: "Concluido (100%)", pct: 100, docs: [{ name: "Acta_Entrega_Respaldos_BD.pdf", url: "" }], justification: "Discos duros y respaldos BD en DGTIT.", audited_by: "Admin" }
+    const ACCIONES_INICIALES = [
+      {
+        no: 1, id: "FIN_P-H-0006-A-0001", clave_accion: "FIN_P-H-0006-A-0001", clave_hito: "FIN_P-H-0006", consecutivo_num: 1,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "ACTUALIZACIÓN DE LA ESTRUCTURA PbR-SED Y RENDICIÓN DE INFORME",
+        name: "Reporte de estatus de avance al tercer trimestre y entrega de portafolios a la Secretaría de Finanzas.",
+        accion_especifica: "Reporte de estatus de avance al tercer trimestre y entrega de portafolios a la Secretaría de Finanzas.",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal-CRF-SECUL",
+        status: "Validación", pct: 75,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 13 (párrafos primero y segundo).",
+        task: "Integrar acuse de entrega ante SF y acta de transferencia de seguimiento a la Secretaría de Cultura.",
+        law_term: "N/A — Gestión interna de cierre programático",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 2, id: "FIN_P-H-0007-A-0001", clave_accion: "FIN_P-H-0007-A-0001", clave_hito: "FIN_P-H-0007", consecutivo_num: 1,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "ACTUALIZACIÓN DE LA ESTRUCTURA PbR-SED Y RENDICIÓN DE INFORME",
+        name: "Actualización de la Estructura PbR-SED e Informe Trimestral de cierre programático.",
+        accion_especifica: "Actualización de la Estructura PbR-SED e Informe Trimestral de cierre programático.",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal-CRF-SECUL",
+        status: "Validación", pct: 75,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 12 (párrafos primero y segundo).",
+        task: "Validar cierre trimestral en sistema presupuestario y entregar soporte a la Secretaría de Cultura.",
+        law_term: "N/A — Gestión interna PbR-SED",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 3, id: "FID_F-H-0001-A-0001", clave_accion: "FID_F-H-0001-A-0001", clave_hito: "FID_F-H-0001", consecutivo_num: 1,
+        panel: "D", block_id: 3, area: "Fideicomisos & Fondos Especiales (FIARCA)",
+        hito: "SUSTITUCIÓN Y MODIFICACIÓN DE FIDEICOMISOS PÚBLICOS (FIARCA)",
+        name: "Validar proyecto de adenda con Fiduciaria Banorte y Consejería Jurídica (Formalización del 2do Convenio Modificatorio FIARCA) (Decreto Gub. 19) (R-03).",
+        accion_especifica: "Validar proyecto de adenda con Fiduciaria Banorte y Consejería Jurídica (Formalización del 2do Convenio Modificatorio FIARCA) (Decreto Gub. 19) (R-03).",
+        responsable: "Panel D – Fideicomisos & Fondos Especiales- XXX-SECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 70,
+        legal: "Decreto Legislativo No. 345, Art. Sexto Transitorio y Art. 72 (párrafo segundo) de la LOPE; Lineamientos IEC, Arts. 6 y 7; Decreto Gubernativo 19.",
+        task: "Si persiste retraso de firma bancaria, documentar oficio de gestión como asunto en trámite Art. 7 y trasladar seguimiento al Ente Receptor bajo salvedad Art. 6.",
+        law_term: "Fiduciaria Banorte y Consejería Jurídica del Ejecutivo",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 4, id: "FID_F-H-0002-A-0001", clave_accion: "FID_F-H-0002-A-0001", clave_hito: "FID_F-H-0002", consecutivo_num: 1,
+        panel: "D", block_id: 3, area: "Fideicomisos & Fondos Especiales (FIARCA)",
+        hito: "SUSTITUCIÓN Y MODIFICACIÓN DE FIDEICOMISOS PÚBLICOS (FIARCA)",
+        name: "Traspaso de derechos y obligaciones fiduciarias a la Secretaría de Cultura y desincorporación de erogaciones operativas cargadas indebidamente al IEC.",
+        accion_especifica: "Traspaso de derechos y obligaciones fiduciarias a la Secretaría de Cultura y desincorporación de erogaciones operativas cargadas indebidamente al IEC.",
+        responsable: "Panel D – Fideicomisos & Fondos Especiales- XXX-SECUL",
+        status: "Validación", pct: 75,
+        legal: "Decreto Legislativo No. 345, Art. Quinto Transitorio y Art. Sexto Transitorio; Lineamientos IEC, Arts. 7, 8 y 17.",
+        task: "Formalizar acta de entrega de derechos/obligaciones fiduciarias y corte de pasivos al momento de entrada en vigor del Decreto 345.",
+        law_term: "N/A — Transferencia directa al Ente Receptor",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 5, id: "JUR_C-H-0002-A-0001", clave_accion: "JUR_C-H-0002-A-0001", clave_hito: "JUR_C-H-0002", consecutivo_num: 1,
+        panel: "C", block_id: 1, area: "Patrimonio Inmobiliario & Predios",
+        hito: "SUSTITUCIÓN PROCESAL Y ASUNCIÓN DE JUICIOS EN TRÁMITE",
+        name: "Sustitución procesal y asunción legal de la Secretaría de Cultura en litigios activos del IEC.",
+        accion_especifica: "Sustitución procesal y asunción legal de la Secretaría de Cultura en litigios activos del IEC.",
+        responsable: "Panel C - Patrimonio Inmobiliario & Predios-CCPSECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 50,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 6 y Art. 7; Decreto 345, Art. Quinto Transitorio.",
+        task: "Entregar relación detallada de juicios (Art. 15 fracc. VI) y acuses de promoción de sustitución procesal en el Acta de Entrega-Recepción Extraordinaria.",
+        law_term: "Órganos Jurisdiccionales y Secretaría de Cultura",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 6, id: "PTR_I-H-0001-A-0001", clave_accion: "PTR_I-H-0001-A-0001", clave_hito: "PTR_I-H-0001", consecutivo_num: 1,
+        panel: "E", block_id: 1, area: "Control Patrimonial & Bienes Muebles",
+        hito: "REGULARIZACIÓN Y ACTUALIZACIÓN DEL PADRÓN DE BIENES INMUEBLES",
+        name: "Regularización e incorporación agraria de 3 predios arqueológicos (Cóporo, Peralta y Plazuelas).",
+        accion_especifica: "Regularización e incorporación agraria de 3 predios arqueológicos (Cóporo, Peralta y Plazuelas).",
+        responsable: "Panel E - Control Patrimonial & Bienes Muebles-CCPSECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 10,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 6, Art. 7 y Art. 18.",
+        task: "Documentar expediente técnico-jurídico por predio y transferirlo como asunto en trámite al Ente Receptor bajo Art. 18 párr. 2° y Art. 6.",
+        law_term: "RAN, INAH, Procuraduría Agraria / Ejidos",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 7, id: "PTR_M-H-0002-A-0003", clave_accion: "PTR_M-H-0002-A-0003", clave_hito: "PTR_M-H-0002", consecutivo_num: 3,
+        panel: "E", block_id: 1, area: "Control Patrimonial & Bienes Muebles",
+        hito: "DEPURACIÓN, CAPITALIZACIÓN Y REGULARIZACIÓN DE BIENES MUEBLES",
+        name: "Capitalización y registro contable-patrimonial de bienes muebles pendientes de alta en inventario.",
+        accion_especifica: "Capitalización y registro contable-patrimonial de bienes muebles pendientes de alta en inventario.",
+        responsable: "Panel E - Control Patrimonial & Bienes Muebles-CCPSECUL",
+        status: "Validación", pct: 75,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 7, Art. 16 y Art. 18.",
+        task: "Cruzar cédula de capitalización con libros contables depurados (Art. 16) antes del cierre de Cuenta Liquidadora (Art. 19).",
+        law_term: "N/A — Conciliación interna contable-patrimonial",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 8, id: "PTR_M-H-0001-A-0001", clave_accion: "PTR_M-H-0001-A-0001", clave_hito: "PTR_M-H-0001", consecutivo_num: 1,
+        panel: "E", block_id: 1, area: "Control Patrimonial & Bienes Muebles",
+        hito: "DEPURACIÓN, CAPITALIZACIÓN Y REGULARIZACIÓN DE BIENES MUEBLES",
+        name: "Búsqueda, aclaración documental y regularización de 2,570 bienes muebles no localizados / faltantes (PAICE, Orquestas, Huatzindeo Salvatierra) (R-01).",
+        accion_especifica: "Búsqueda, aclaración documental y regularización de 2,570 bienes muebles no localizados / faltantes (PAICE, Orquestas, Huatzindeo Salvatierra) (R-01).",
+        responsable: "Panel E - Control Patrimonial & Bienes Muebles-CCPSECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 40,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 6, Art. 7 y Art. 18 (párrafo tercero).",
+        task: "Registrar activos en aclaración dentro de la Cuenta Liquidadora (Art. 19), informar al Comité y transferir formalmente el asunto en trámite a SCUL.",
+        law_term: "Dirección de Control Patrimonial (SF) y Archivo Histórico",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 9, id: "RH_E-H-0001-A-0001", clave_accion: "RH_E-H-0001-A-0001", clave_hito: "RH_E-H-0001", consecutivo_num: 1,
+        panel: "A", block_id: 1, area: "Recursos Humanos & Estructura",
+        hito: "TRANSFERENCIA DE PERSONAL Y OBLIGACIONES LABORALES (PLAZAS Y FINIQUITOS)",
+        name: "Entrega-Recepción DGRH concluida (303 plazas transferidas del IECG) y traspaso de expedientes laborales para garantizar antigüedad y derechos adquiridos.",
+        accion_especifica: "Entrega-Recepción DGRH concluida (303 plazas transferidas del IECG) y traspaso de expedientes laborales para garantizar antigüedad y derechos adquiridos.",
+        responsable: "Panel A - Recursos Humanos & Estructura -CRH-SECUL",
+        status: "Validación", pct: 95,
+        legal: "Decreto Legislativo No. 345, Art. Quinto Transitorio; Lineamientos IEC, Art. 5.",
+        task: "Concluir foliado y entrega del 100% de los 303 expedientes laborales con acuse de recepción de la Secretaría de Cultura.",
+        law_term: "N/A — Trámite interno concluido ante DGRH",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 10, id: "RH_E-H-0002-A-0001", clave_accion: "RH_E-H-0002-A-0001", clave_hito: "RH_E-H-0002", consecutivo_num: 1,
+        panel: "A", block_id: 1, area: "Recursos Humanos & Estructura",
+        hito: "TRANSFERENCIA DE PERSONAL Y OBLIGACIONES LABORALES (PLAZAS Y FINIQUITOS)",
+        name: "Resguardo y cierre de Plaza Nivel 8 (Jefe/a C, sec. 30068799) y 131 bienes muebles temporales asignados a la operación de liquidación.",
+        accion_especifica: "Resguardo y cierre de Plaza Nivel 8 (Jefe/a C, sec. 30068799) y 131 bienes muebles temporales asignados a la operación de liquidación.",
+        responsable: "Panel A - Recursos Humanos & Estructura -CRH-SECUL",
+        status: "Validación", pct: 75,
+        legal: "Decreto Legislativo No. 345, Art. Quinto Transitorio; Lineamientos IEC, Art. 5 y Art. 7.",
+        task: "Al presentar el Informe Final, devolver los 131 bienes mediante acta complementaria y liberar/transferir la plaza Nivel 8 conforme a DGRH.",
+        law_term: "N/A — Control interno del equipo liquidador",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 11, id: "RH_E-H-0003-A-0001", clave_accion: "RH_E-H-0003-A-0001", clave_hito: "RH_E-H-0003", consecutivo_num: 1,
+        panel: "A", block_id: 1, area: "Recursos Humanos & Estructura",
+        hito: "TRANSFERENCIA DE PERSONAL Y OBLIGACIONES LABORALES (PLAZAS Y FINIQUITOS)",
+        name: "Ratificación de convenios de terminación laboral ante el Tribunal de Conciliación y, en su caso, dispersión de indemnizaciones/finiquitos.",
+        accion_especifica: "Ratificación de convenios de terminación laboral ante el Tribunal de Conciliación y, en su caso, dispersión de indemnizaciones/finiquitos.",
+        responsable: "Panel A - Recursos Humanos & Estructura -CRH-SECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 70,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 5, Art. 6 y Art. 17.",
+        task: "Acreditar depósito/suficiencia presupuestal de convenios pendientes y documentar citas ante Tribunal bajo salvedad del Art. 6.",
+        law_term: "Tribunal de Conciliación y Arbitraje",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 12, id: "TIT_S-H-0001-A-0001", clave_accion: "TIT_S-H-0001-A-0001", clave_hito: "TIT_S-H-0001", consecutivo_num: 1,
+        panel: "G", block_id: 4, area: "Tecnologías de la Información (TI)",
+        hito: "BAJA DE USUARIOS DE SERVICIOS DIGITALES DURANTE EL PROCESO DE LIQUIDACIÓN",
+        name: "Notificación y trámite de baja o modificación de usuarios de servicios digitales en sistemas de la Secretaría de Finanzas (SAP, correo, firma electrónica, servidores DGTIT) y SRFT.",
+        accion_especifica: "Notificación y trámite de baja o modificación de usuarios de servicios digitales en sistemas de la Secretaría de Finanzas (SAP, correo, firma electrónica, servidores DGTIT) y SRFT.",
+        responsable: "Panel G - Tecnologías de la Información (TI) -CTI-SECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 50,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 6, Art. 11 y Art. 29.",
+        task: "Conservar acuses de solicitud de baja ante DGTIT y SF (manteniendo activo usuario SRFT solo hasta el informe definitivo conforme al Art. 29).",
+        law_term: "DGTIT de la Secretaría de Finanzas y SHCP (SRFT)",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 13, id: "TIT_S-H-0002-A-0001", clave_accion: "TIT_S-H-0002-A-0001", clave_hito: "TIT_S-H-0002", consecutivo_num: 1,
+        panel: "G", block_id: 4, area: "Tecnologías de la Información (TI)",
+        hito: "BAJA DE USUARIOS DE SERVICIOS DIGITALES DURANTE EL PROCESO DE LIQUIDACIÓN",
+        name: "Inventario y entrega formal del licenciamiento de software, respaldos de bases de datos y credenciales vigentes de la Entidad al Ente que recibe.",
+        accion_especifica: "Inventario y entrega formal del licenciamiento de software, respaldos de bases de datos y credenciales vigentes de la Entidad al Ente que recibe.",
+        responsable: "Panel G - Tecnologías de la Información (TI) -CTI-SECUL",
+        status: "Concluido (100%)", pct: 100,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 11 (parte final) y Art. 37.",
+        task: "Incluir anexo técnico de licencias, claves y respaldos en el Acta de Entrega-Recepción Extraordinaria (Art. 37).",
+        law_term: "N/A — Entrega directa a Secretaría de Cultura",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 14, id: "FIN_P-H-0002-A-0001", clave_accion: "FIN_P-H-0002-A-0001", clave_hito: "FIN_P-H-0002", consecutivo_num: 1,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "CONTABILIDAD DEL PROCESO DE LIQUIDACIÓN",
+        name: "Ajuste de libros de contabilidad para la depuración de activos, pasivos y patrimonio, y saldo de cuentas de resultados.",
+        accion_especifica: "Ajuste de libros de contabilidad para la depuración de activos, pasivos y patrimonio, y saldo de cuentas de resultados.",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal-CRF-SECUL",
+        status: "Validación", pct: 75,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 5 y Art. 16.",
+        task: "Emitir balanza de comprobación depurada y estados financieros en ceros (salvo partidas transferidas a Cuenta Liquidadora Art. 19).",
+        law_term: "N/A — Registro contable interno",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 15, id: "FIN_P-H-0005-A-0001", clave_accion: "FIN_P-H-0005-A-0001", clave_hito: "FIN_P-H-0005", consecutivo_num: 1,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "CONTABILIDAD DEL PROCESO DE LIQUIDACIÓN",
+        name: "Cancelación de CFDI y Recibos Oficiales de recursos no ministrados, o solicitud de complementos de pago PPD ante la Secretaría de Finanzas.",
+        accion_especifica: "Cancelación de CFDI y Recibos Oficiales de recursos no ministrados, o solicitud de complementos de pago PPD ante la Secretaría de Finanzas.",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal-CRF-SECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 50,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 6 y Art. 22.",
+        task: "Integrar acuses de cancelación de CFDI/recibos oficiales o emisión de complementos PPD previos a la baja del RFC.",
+        law_term: "Secretaría de Finanzas y SAT",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 16, id: "FIN_P-H-0009-A-0001", clave_accion: "FIN_P-H-0009-A-0001", clave_hito: "FIN_P-H-0009", consecutivo_num: 1,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "CONTABILIDAD DEL PROCESO DE LIQUIDACIÓN",
+        name: "Cobertura y pago de todas las obligaciones pendientes con fecha de vencimiento anterior a la extinción, y cesión de obligaciones con vencimiento posterior.",
+        accion_especifica: "Cobertura y pago de todas las obligaciones pendientes con fecha de vencimiento anterior a la extinción, y cesión de obligaciones con vencimiento posterior.",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal-CRF-SECUL",
+        status: "Validación", pct: 75,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 17.",
+        task: "Conciliar pasivos en cero y suscribir anexo de cesión de compromisos vigentes a favor de la Secretaría de Cultura.",
+        law_term: "N/A — Gestión financiera y cesión al Ente Receptor",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 17, id: "FIN_P-H-0010-A-0001", clave_accion: "FIN_P-H-0010-A-0001", clave_hito: "FIN_P-H-0010", consecutivo_num: 1,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "CONTABILIDAD DEL PROCESO DE LIQUIDACIÓN",
+        name: "Apertura, registro y cierre de la cuenta exclusiva del patrimonio a transferir denominada 'Cuenta Liquidadora' y su contrapartida en la SF.",
+        accion_especifica: "Apertura, registro y cierre de la cuenta exclusiva del patrimonio a transferir denominada 'Cuenta Liquidadora' y su contrapartida en la SF.",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal-CRF-SECUL",
+        status: "Validación", pct: 75,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 19 y Art. 20.",
+        task: "Conciliar pólizas de traspaso de la 'Cuenta Liquidadora' contra la cuenta de patrimonio recibido de Contabilidad Gubernamental (SF).",
+        law_term: "N/A — Registro contable coordinado con SF",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 18, id: "FIN_P-H-0011-A-0001", clave_accion: "FIN_P-H-0011-A-0001", clave_hito: "FIN_P-H-0011", consecutivo_num: 1,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "CONTABILIDAD DEL PROCESO DE LIQUIDACIÓN",
+        name: "Reintegro de recursos estatales recibidos para constitución, patrimonio o capital de la entidad mediante referencia de pago de aprovechamientos ante la SF.",
+        accion_especifica: "Reintegro de recursos estatales recibidos para constitución, patrimonio o capital de la entidad mediante referencia de pago de aprovechamientos ante la SF.",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal-CRF-SECUL",
+        status: "Validación", pct: 75,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 23.",
+        task: "Anexar comprobante de transferencia bancaria y recibo oficial de aprovechamientos emitido por la SF.",
+        law_term: "N/A — Gestión directa ante SF",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 19, id: "ASI_P-H-0002-A-0001", clave_accion: "ASI_P-H-0002-A-0001", clave_hito: "ASI_P-H-0002", consecutivo_num: 1,
+        panel: "B", block_id: 4, area: "Asuntos Jurídicos & Contencioso",
+        hito: "DISPOSICIONES GENERALES Y GOBERNANZA",
+        name: "Actualización y seguimiento del Cronograma de actividades y vínculo operativo permanente con el Despacho de la Secretaría de Cultura.",
+        accion_especifica: "Actualización y seguimiento del Cronograma de actividades y vínculo operativo permanente con el Despacho de la Secretaría de Cultura.",
+        responsable: "Panel B - Asuntos Jurídicos & Contencioso-CJU-SECUL",
+        status: "Validación", pct: 75,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 2 y Art. 3; Lineamientos de Comités, Art. 7.",
+        task: "Mantener alineadas las fechas del Cronograma con las actas del Comité y las prórrogas justificadas bajo el Art. 6.",
+        law_term: "N/A — Gobernanza interna",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 20, id: "ASI_P-H-0003-A-0001", clave_accion: "ASI_P-H-0003-A-0001", clave_hito: "ASI_P-H-0003", consecutivo_num: 1,
+        panel: "B", block_id: 4, area: "Asuntos Jurídicos & Contencioso",
+        hito: "DISPOSICIONES GENERALES Y GOBERNANZA",
+        name: "Actas y minutas de formalización, sesiones y acuerdos del Comité de Extinción (incluyendo protocolización y firmas autógrafas del Acta de Prórroga Art. 6) (R-05).",
+        accion_especifica: "Actas y minutas de formalización, sesiones y acuerdos del Comité de Extinción (incluyendo protocolización y firmas autógrafas del Acta de Prórroga Art. 6) (R-05).",
+        responsable: "Panel B - Asuntos Jurídicos & Contencioso-CJU-SECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 50,
+        legal: "Lineamientos de los Comités de Extinción, Arts. 3, 4, 6, 9 y 10; Lineamientos IEC, Arts. 4 y 6.",
+        task: "Recabar el 100% de firmas autógrafas en el Acta Protocolizada del Comité y asentar en ella la relación expresa de salvedades del Art. 6.",
+        law_term: "Comité de Extinción (SF, SH, Consejería Jurídica, SCUL)",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 21, id: "ACH_D-H-0001-A-0001", clave_accion: "ACH_D-H-0001-A-0001", clave_hito: "ACH_D-H-0001", consecutivo_num: 1,
+        panel: "H", block_id: 1, area: "Archivo & Gestión Documental",
+        hito: "ENTREGA-RECEPCIÓN Y TRANSFERENCIA DOCUMENTAL (ARCHIVO)",
+        name: "Generación del reporte con inventario documental de archivos de trámite, concentración e históricos (Fondo Cerrado AGEG) y entrega formal.",
+        accion_especifica: "Generación del reporte con inventario documental de archivos de trámite, concentración e históricos (Fondo Cerrado AGEG) y entrega formal.",
+        responsable: "Panel H - Archivo & Gestión Documental – LIQ-IECG",
+        status: "Concluido (100%)", pct: 100,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Arts. 30–33; Ley de Archivos del Estado de Guanajuato.",
+        task: "Suscribir actas de transferencia documental con SCUL y AGEG, y presentar el reporte de inventario al Comité (Art. 32).",
+        law_term: "N/A — Entrega directa a SCUL y AGEG",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 22, id: "ASI_P-H-0005-A-0001", clave_accion: "ASI_P-H-0005-A-0001", clave_hito: "ASI_P-H-0005", consecutivo_num: 1,
+        panel: "H", block_id: 1, area: "Archivo & Gestión Documental",
+        hito: "ENTREGA-RECEPCIÓN EXTRAORDINARIA DE PATRIMONIO Y BIENES",
+        name: "Formalización de la Entrega-Recepción Extraordinaria de todos los bienes, archivos, equipo y asuntos jurídicos que detalla el estatus que guarda la entidad.",
+        accion_especifica: "Formalización de la Entrega-Recepción Extraordinaria de todos los bienes, archivos, equipo y asuntos jurídicos que detalla el estatus que guarda la entidad.",
+        responsable: "Panel H - Archivo & Gestión Documental – LIQ-IECG",
+        status: "Validación", pct: 75,
+        legal: "Decreto Legislativo No. 345, Art. Quinto Transitorio; Lineamientos IEC, Arts. 15, 21, 36 y 37.",
+        task: "Integrar los 8 rubros del Art. 15 en los formatos reglamentarios y suscribir el Acta de Entrega-Recepción Extraordinaria con intervención de la SH.",
+        law_term: "N/A — Liquidador, SCUL y Secretaría de la Honestidad",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 23, id: "PTR_M-H-0003-A-0001", clave_accion: "PTR_M-H-0003-A-0001", clave_hito: "PTR_M-H-0003", consecutivo_num: 1,
+        panel: "E", block_id: 1, area: "Control Patrimonial & Bienes Muebles",
+        hito: "ENTREGA-RECEPCIÓN EXTRAORDINARIA DE PATRIMONIO Y BIENES",
+        name: "Poner a disposición y transferir formalmente 24 vehículos automotores y 15 remolques a la Secretaría de Cultura.",
+        accion_especifica: "Poner a disposición y transferir formalmente 24 vehículos automotores y 15 remolques a la Secretaría de Cultura.",
+        responsable: "Panel E - Control Patrimonial & Bienes Muebles-CCPSECUL",
+        status: "Concluido (100%)", pct: 100,
+        legal: "Decreto Legislativo No. 345, Art. Quinto Transitorio; Lineamientos IEC, Arts. 7, 15 y 37.",
+        task: "Anexar facturas/títulos, tarjetas de circulación, resguardos y actas de entrega física de las 39 unidades vehiculares.",
+        law_term: "N/A — Entrega física y documental directa a SCUL",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 24, id: "PTR_I-H-0002-A-0001", clave_accion: "PTR_I-H-0002-A-0001", clave_hito: "PTR_I-H-0002", consecutivo_num: 1,
+        panel: "E", block_id: 1, area: "Control Patrimonial & Bienes Muebles",
+        hito: "REGULARIZACIÓN Y ACTUALIZACIÓN DEL PADRÓN DE BIENES INMUEBLES",
+        name: "Integración y entrega de expedientes de bienes muebles e inmuebles administrados y formalización de Acuerdos de Destino de recintos históricos y predios (R-04).",
+        accion_especifica: "Integración y entrega de expedientes de bienes muebles e inmuebles administrados y formalización de Acuerdos de Destino de recintos históricos y predios (R-04).",
+        responsable: "Panel E - Control Patrimonial & Bienes Muebles-CCPSECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 50,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 6 y Art. 18.",
+        task: "Entregar expedientes inmobiliarios completos a SF y Dirección General Jurídica de SCUL para reputarlos recibidos de conformidad.",
+        law_term: "Consejería Jurídica del Ejecutivo y SF",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 25, id: "AUD_F-H-0001-A-0001", clave_accion: "AUD_F-H-0001-A-0001", clave_hito: "AUD_F-H-0001", consecutivo_num: 1,
+        panel: "I", block_id: 2, area: "Fiscalización & Auditorías (ASEG)",
+        hito: "EVALUACIONES REALIZADAS DURANTE EL PROCESO DE LIQUIDACIÓN",
+        name: "Entrega de informe sobre el estatus de las evaluaciones realizadas o en ejecución a programas de su competencia (y soporte de Cuenta Pública 2025 ASEG).",
+        accion_especifica: "Entrega de informe sobre el estatus de las evaluaciones realizadas o en ejecución a programas de su competencia (y soporte de Cuenta Pública 2025 ASEG).",
+        responsable: "Panel I - Fiscalización & Auditorías -LPS-SECUL",
+        status: "Validación", pct: 75,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 14; Decreto 345, Art. 24 LOPE.",
+        task: "Presentar informe de estatus de evaluaciones al Comité y transferir expedientes de recomendaciones/auditoría a la Secretaría de Cultura.",
+        law_term: "N/A — Entrega de informe al Comité y traslado a SCUL",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 26, id: "FIN_P-H-0003-A-0001", clave_accion: "FIN_P-H-0003-A-0001", clave_hito: "FIN_P-H-0003", consecutivo_num: 1,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "OPERACIONES FINANCIERAS Y ADECUACIONES PRESUPUESTALES DEL PROCESO DE LIQUIDACIÓN",
+        name: "Gestión ante la Secretaría de Finanzas de las adecuaciones presupuestales en ingreso y egreso derivadas de la entrega-recepción extraordinaria.",
+        accion_especifica: "Gestión ante la Secretaría de Finanzas de las adecuaciones presupuestales en ingreso y egreso derivadas de la entrega-recepción extraordinaria.",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal-CRF-SECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 50,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 6 y Art. 9.",
+        task: "Integrar folios de adecuaciones presupuestales tramitadas y validadas por la SF.",
+        law_term: "Secretaría de Finanzas (Presupuesto)",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 27, id: "FIN_P-H-0001-A-0001", clave_accion: "FIN_P-H-0001-A-0001", clave_hito: "FIN_P-H-0001", consecutivo_num: 1,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "RECURSOS FINANCIEROS DEL PROCESO DE LIQUIDACIÓN",
+        name: "Reintegros oficiales de remanentes presupuestales estatales a la Secretaría de Finanzas (Subsecretaría de Finanzas).",
+        accion_especifica: "Reintegros oficiales de remanentes presupuestales estatales a la Secretaría de Finanzas (Subsecretaría de Finanzas).",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal-CRF-SECUL",
+        status: "Concluido (100%)", pct: 100,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 10 (párrafo primero).",
+        task: "Archivar comprobantes SPEI y recibos oficiales de reintegro expedidos por la SF.",
+        law_term: "N/A — Ejecución directa de transferencia bancaria",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 28, id: "FIN_P-H-0008-A-0002", clave_accion: "FIN_P-H-0008-A-0002", clave_hito: "FIN_P-H-0008", consecutivo_num: 2,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "RECURSOS FINANCIEROS DEL PROCESO DE LIQUIDACIÓN",
+        name: "Conciliación presupuestal, contable y financiera de los recursos estatales y cancelación de cuentas bancarias residuales ante DGCG de la SF.",
+        accion_especifica: "Conciliación presupuestal, contable y financiera de los recursos estatales y cancelación de cuentas bancarias residuales ante DGCG de la SF.",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal-CRF-SECUL",
+        status: "Validación", pct: 75,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 10 (párrafos primero y cuarto).",
+        task: "Entregar estados de cuenta en $0.00 y acuse de solicitud de cancelación ante la Dirección General de Contabilidad Gubernamental (SF).",
+        law_term: "N/A — Conciliación interna y notificación a DGCG-SF",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 29, id: "FIN_P-H-0004-A-0001", clave_accion: "FIN_P-H-0004-A-0001", clave_hito: "FIN_P-H-0004", consecutivo_num: 1,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "RECURSOS FINANCIEROS DEL PROCESO DE LIQUIDACIÓN",
+        name: "Determinación, identificación y transferencia de importes de recursos federales no devengados a reintegrar a la Tesorería de la Federación (TESOFE).",
+        accion_especifica: "Determinación, identificación y transferencia de importes de recursos federales no devengados a reintegrar a la Tesorería de la Federación (TESOFE).",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal-CRF-SECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 50,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 6, Art. 10, Art. 28 y Art. 29.",
+        task: "Resguardar líneas de captura TESOFE, comprobantes de entero federal y oficios de traslado de proyectos vigentes a SCUL.",
+        law_term: "TESOFE / SHCP y Secretaría de Cultura Federal",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 30, id: "FIN_P-H-0008-A-0001", clave_accion: "FIN_P-H-0008-A-0001", clave_hito: "FIN_P-H-0008", consecutivo_num: 1,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "RECURSOS FINANCIEROS DEL PROCESO DE LIQUIDACIÓN",
+        name: "Transferencia de rendimientos e intereses generados por recursos estatales ministrados a la cuenta bancaria de la Secretaría de Finanzas.",
+        accion_especifica: "Transferencia de rendimientos e intereses generados por recursos estatales ministrados a la cuenta bancaria de la Secretaría de Finanzas.",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal-CRF-SECUL",
+        status: "Validación", pct: 75,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 10 (párrafo segundo).",
+        task: "Conciliar intereses devengados en estados de cuenta bancarios contra fichas de depósito a la SF.",
+        law_term: "N/A — Cálculo y transferencia directa a SF",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 31, id: "FIN_P-H-0012-A-0001", clave_accion: "FIN_P-H-0012-A-0001", clave_hito: "FIN_P-H-0012", consecutivo_num: 1,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "RECURSOS FINANCIEROS DEL PROCESO DE LIQUIDACIÓN",
+        name: "Elaboración y envío a la Secretaría de Finanzas de la Cédula de Recursos de Inversión (finiquito, traslado al Ente Receptor o reducción líquida por reintegro).",
+        accion_especifica: "Elaboración y envío a la Secretaría de Finanzas de la Cédula de Recursos de Inversión (finiquito, traslado al Ente Receptor o reducción líquida por reintegro).",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal-CRF-SECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 50,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 6, Art. 25, Art. 26 y Art. 27.",
+        task: "Anexar cédula remitida, notificación de procedencia de la SF y comprobantes de reducción líquida de montos no comprometidos.",
+        law_term: "Secretaría de Finanzas (Inversión Pública)",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 32, id: "ASI_P-H-0001-A-0001", clave_accion: "ASI_P-H-0001-A-0001", clave_hito: "ASI_P-H-0001", consecutivo_num: 1,
+        panel: "B", block_id: 4, area: "Asuntos Jurídicos & Contencioso",
+        hito: "TAREAS ESPECÍFICAS Y FACULTADES EN EL PROCESO DE LIQUIDACIÓN",
+        name: "Presentación del Informe Final del proceso de liquidación con acompañamiento del Comité de Extinción y cese formal de funciones del liquidador.",
+        accion_especifica: "Presentación del Informe Final del proceso de liquidación con acompañamiento del Comité de Extinción y cese formal de funciones del liquidador.",
+        responsable: "Panel B - Asuntos Jurídicos & Contencioso-CJU-SECUL",
+        status: "Validación", pct: 75,
+        legal: "Decreto Legislativo No. 345, Art. Quinto Transitorio; Lineamientos IEC, Art. 5 y Art. 34.",
+        task: "Acompañar el Informe Final con el balance de la Cuenta Liquidadora (Art. 19) y la matriz de asuntos transferidos bajo salvedad del Art. 6.",
+        law_term: "N/A — Acto conclusivo ante el Comité de Extinción",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 33, id: "ASI_P-H-0004-A-0001", clave_accion: "ASI_P-H-0004-A-0001", clave_hito: "ASI_P-H-0004", consecutivo_num: 1,
+        panel: "B", block_id: 4, area: "Asuntos Jurídicos & Contencioso",
+        hito: "TAREAS ESPECÍFICAS Y FACULTADES EN EL PROCESO DE LIQUIDACIÓN",
+        name: "Presentación de informes mensuales/periódicos de avance del proceso de liquidación al Comité de Extinción.",
+        accion_especifica: "Presentación de informes mensuales/periódicos de avance del proceso de liquidación al Comité de Extinción.",
+        responsable: "Panel B - Asuntos Jurídicos & Contencioso-CJU-SECUL",
+        status: "Validación", pct: 75,
+        legal: "Decreto Legislativo No. 345, Art. Quinto Transitorio; Lineamientos IEC, Art. 34; Lineamientos Comités, Art. 9.",
+        task: "Integrar expediente cronológico con los acuses de recibo de todos los reportes mensuales presentados al Comité.",
+        law_term: "N/A — Reporte periódico al Comité",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 34, id: "ASI_P-H-0006-A-0001", clave_accion: "ASI_P-H-0006-A-0001", clave_hito: "ASI_P-H-0006", consecutivo_num: 1,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "TAREAS ESPECÍFICAS Y FACULTADES EN EL PROCESO DE LIQUIDACIÓN",
+        name: "Trámites administrativos, declaraciones finales y liquidación de retenciones necesarios para la baja definitiva del RFC ante el SAT Celaya (R-02).",
+        accion_especifica: "Trámites administrativos, declaraciones finales y liquidación de retenciones necesarios para la baja definitiva del RFC ante el SAT Celaya (R-02).",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal-CRF-SECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 65,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 5, Art. 6 y Art. 21.",
+        task: "Acreditar opinión positiva de cumplimiento, cero adeudos fiscales y acuse de cita/aviso de inicio de liquidación ante el SAT.",
+        law_term: "Servicio de Administración Tributaria (SAT Celaya)",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 35, id: "ASI_P-H-0006-A-0002", clave_accion: "ASI_P-H-0006-A-0002", clave_hito: "ASI_P-H-0006", consecutivo_num: 2,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "TAREAS ESPECÍFICAS Y FACULTADES EN EL PROCESO DE LIQUIDACIÓN",
+        name: "Cancelación definitiva del Registro Federal de Contribuyentes (RFC) por cese total de operaciones ante el SAT y notificación formal al Comité de Extinción (R-02).",
+        accion_especifica: "Cancelación definitiva del Registro Federal de Contribuyentes (RFC) por cese total de operaciones ante el SAT y notificación formal al Comité de Extinción (R-02).",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal-CRF-SECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 65,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 5 (párrafo tercero) y Art. 6.",
+        task: "Obtener acuse definitivo de cancelación de RFC por liquidación/cese de operaciones y notificarlo por oficio al Comité de Extinción.",
+        law_term: "Servicio de Administración Tributaria (SAT Celaya)",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 36, id: "ASI_P-H-0007-A-0001", clave_accion: "ASI_P-H-0007-A-0001", clave_hito: "ASI_P-H-0007", consecutivo_num: 1,
+        panel: "B", block_id: 4, area: "Asuntos Jurídicos & Contencioso",
+        hito: "CIERRE FORMAL DE LIQUIDACIÓN: SALVEDADES ART. 6 Y CUENTA LIQUIDADORA (SUGERENCIA 1)",
+        name: "[CIERRE FORMAL DE LIQUIDACIÓN] Suscripción del Acta de Salvedades del Art. 6 y conciliación final de la Cuenta Liquidadora para transferir formalmente al Ente Receptor los asuntos dependientes de terceros sin impedir el cese de funciones del liquidador.",
+        accion_especifica: "[CIERRE FORMAL DE LIQUIDACIÓN] Suscripción del Acta de Salvedades del Art. 6 y conciliación final de la Cuenta Liquidadora para transferir formalmente al Ente Receptor los asuntos dependientes de terceros sin impedir el cese de funciones del liquidador.",
+        responsable: "Panel B - Asuntos Jurídicos & Contencioso-CJU-SECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 50,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 5, Art. 6, Art. 7, Art. 18 y Art. 19.",
+        task: "Incorporar tabla de acciones Art. 6 en el Acta del Comité y en el Informe Final como asuntos transferidos al Ente Receptor.",
+        law_term: "Comité de Extinción, Secretaría de la Honestidad y SCUL",
+        docs: [], justification: "", audited_by: "Admin"
+      },
+      {
+        no: 37, id: "TIT_S-H-0003-A-0001", clave_accion: "TIT_S-H-0003-A-0001", clave_hito: "TIT_S-H-0003", consecutivo_num: 1,
+        panel: "G", block_id: 4, area: "Tecnologías de la Información (TI)",
+        hito: "INTEGRIDAD TÉCNICA DE BASE DE DATOS: HOMOLOGACIÓN DE LLAVES PRIMARIAS SUPABASE (SUGERENCIA 2)",
+        name: "[INTEGRIDAD TÉCNICA DE DATOS] Validación de unicidad de claves primarias y despliegue de etiquetas de fundamento literal y filtro Art. 6.",
+        accion_especifica: "[INTEGRIDAD TÉCNICA DE DATOS] Validación de unicidad de claves primarias y despliegue de etiquetas de fundamento literal y filtro Art. 6.",
+        responsable: "Panel G - Tecnologías de la Información (TI) -CTI-SECUL",
+        status: "Validación", pct: 75,
+        legal: "Lineamientos para la Liquidación y Extinción del IEC, Art. 3 y Art. 34; Lineamientos Comités, Art. 9.",
+        task: "Ejecutar script de actualización en Supabase con las claves únicas y acciones de cierre.",
+        law_term: "N/A — Integridad de datos del Tablero Directivo",
+        docs: [], justification: "", audited_by: "Admin"
+      }
     ];
 
     let supabaseClient = null;
@@ -342,15 +795,15 @@
     });
 
     function loadSavedConfig() {
-      const url = localStorage.getItem('sb_matriz_url') || '';
-      const key = localStorage.getItem('sb_matriz_key') || '';
+      const url = localStorage.getItem('sb_matriz_url') || DEFAULT_SUPABASE_URL;
+      const key = localStorage.getItem('sb_matriz_key') || DEFAULT_SUPABASE_KEY;
       document.getElementById('cfg-url').value = url;
       document.getElementById('cfg-key').value = key;
     }
 
     function initSupabase() {
-      const url = localStorage.getItem('sb_matriz_url');
-      const key = localStorage.getItem('sb_matriz_key');
+      const url = (localStorage.getItem('sb_matriz_url') || DEFAULT_SUPABASE_URL).trim();
+      const key = (localStorage.getItem('sb_matriz_key') || DEFAULT_SUPABASE_KEY).trim();
       const statusBadge = document.getElementById('db-status-badge');
       const statusText = document.getElementById('db-status-text');
 
@@ -358,7 +811,7 @@
         try {
           supabaseClient = window.supabase.createClient(url, key);
           statusBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full font-semibold bg-emerald-950 text-emerald-400 border border-emerald-800";
-          statusText.textContent = "Supabase Conectado";
+          statusText.textContent = "Supabase Conectado (v2)";
           listenToRealtime();
         } catch (e) {
           console.error("Error al inicializar Supabase:", e);
@@ -367,34 +820,140 @@
         }
       } else {
         statusBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-300 border border-slate-700";
-        statusText.textContent = "Modo Local (Configura Credenciales)";
+        statusText.textContent = "Modo Local";
       }
     }
 
+    function resolverPanelYBloque(row) {
+      const clave = String(row.clave_accion || row.id || '').trim();
+      const hitoClave = String(row.clave_hito || clave.split('-A-')[0] || '').trim();
+      const prefijo = clave.split('-')[0] || hitoClave.split('-')[0] || 'RH_E';
+      const panel = String(row.panel || PREFIJO_A_PANEL_V2[prefijo] || 'A').toUpperCase();
+
+      const bloqueTexto = String(row.bloque_estrategico || '').toLowerCase();
+      let blockId = 1;
+      if (bloqueTexto.includes('bloque 2') || ['F', 'I'].includes(panel)) blockId = 2;
+      else if (bloqueTexto.includes('bloque 3') || panel === 'D') blockId = 3;
+      else if (bloqueTexto.includes('bloque 4') || ['B', 'G'].includes(panel)) blockId = 4;
+      else if (bloqueTexto.includes('bloque 1') || ['A', 'C', 'E', 'H'].includes(panel)) blockId = 1;
+
+      return { panel, blockId, clave, hitoClave };
+    }
+
+    function normalizarEstatusMatriz(pct, estatusRaw) {
+      const nPct = Number(pct || 0);
+      if (nPct === 100) return 'Concluido (100%)';
+      if (estatusRaw === 'En Espera Tercero (Art. 6)') return 'En Espera Tercero (Art. 6)';
+      if (estatusRaw === 'Validación' || nPct >= 75) return 'Validación';
+      return 'En Proceso';
+    }
+
+    function mapearEstatusAQuorumV2(statusMatriz, pct) {
+      const nPct = Number(pct || 0);
+      if (nPct === 100 || statusMatriz === 'Concluido (100%)') return 'Concluido';
+      if (statusMatriz === 'Validación' || nPct >= 75) return 'Validación';
+      return 'En Proceso';
+    }
+
+    function mapearFilaAObjetoMatriz(row, idx, mapaEvidencias) {
+      const { panel, blockId, clave, hitoClave } = resolverPanelYBloque(row);
+      const pct = Number(
+        row.avance_porcentaje !== undefined && row.avance_porcentaje !== null
+          ? row.avance_porcentaje
+          : (row.avance ?? row.pct ?? 0)
+      );
+
+      const docsJson = Array.isArray(row.archivos_drive)
+        ? row.archivos_drive.map(d => ({
+            name: d.nombre || d.name || 'Evidencia Drive',
+            url: d.url || d.drive_url || '',
+            subcarpeta: d.subcarpeta || ''
+          }))
+        : (Array.isArray(row.docs) ? row.docs : []);
+
+      const docsTabla = (mapaEvidencias && mapaEvidencias[clave]) ? mapaEvidencias[clave] : [];
+      const docsMap = new Map();
+      [...docsJson, ...docsTabla].forEach(d => {
+        const k = `${d.name}::${d.url}`;
+        if (!docsMap.has(k)) docsMap.set(k, d);
+      });
+
+      const docsFinales = Array.from(docsMap.values());
+      if (docsFinales.length === 0 && row.drive_url) {
+        docsFinales.push({ name: 'Soporte_Drive', url: row.drive_url, subcarpeta: '' });
+      }
+
+      return {
+        id: clave,
+        clave_accion: clave,
+        clave_hito: hitoClave,
+        consecutivo_num: row.consecutivo_num ?? row.no ?? (idx + 1),
+        panel,
+        area: row.area || '',
+        hito: row.hito || '',
+        block_id: row.block_id || blockId,
+        num: row.consecutivo_num ?? row.no ?? (idx + 1),
+        name: row.accion_especifica || row.accion || row.name || row.hito || clave,
+        legal: row.fundamento_juridico || row.legal || '',
+        task: row.sugerencia_expediente_tecnico || row.docRequerido || row.task || row.accion_especifica || row.hito || '',
+        law_term: row.tercero_externo || row.terceroNombre || row.etiqueta_tramite || row.law_term || 'Plazo de liquidación',
+        status: normalizarEstatusMatriz(pct, row.estatus || row.status),
+        pct,
+        docs: docsFinales,
+        justification: row.nota_auditoria || row.cita_textual_literal || row.justification || '',
+        audited_by: row.instancia_responsable || row.responsable || row.audited_by || 'Admin',
+        _raw: row
+      };
+    }
+
     async function syncDataFromSupabase(isManualAlert = false) {
-      if (supabaseClient) {
-        try {
-          const { data, error } = await supabaseClient
-            .from('matriz_4_datos')
-            .select('*')
-            .order('num', { ascending: true });
-
-          if (error) throw error;
-
-          if (data && data.length > 0) {
-            actionsData = data;
-            localStorage.setItem('matriz_4_cached_data', JSON.stringify(actionsData));
-            if (isManualAlert) alert(`Sincronización exitosa: ${data.length} acciones cargadas desde Supabase.`);
-          } else {
-            await seedInitialDataToSupabase();
-          }
-        } catch (err) {
-          console.warn("No se pudo leer de Supabase, usando respaldo local:", err);
-          loadFromLocalBackup();
-          if (isManualAlert) alert("Aviso: No se pudo conectar a matriz_4_datos. Se cargó el respaldo local.");
-        }
-      } else {
+      if (!supabaseClient) {
         loadFromLocalBackup();
+        renderDashboard();
+        return;
+      }
+
+      try {
+        const [resAcciones, resEvidencias] = await Promise.all([
+          supabaseClient.from('acciones_transicion_v2').select('*'),
+          supabaseClient.from('evidencias_expedientes_v2').select('*').order('created_at', { ascending: true })
+        ]);
+
+        if (resAcciones.error) throw resAcciones.error;
+
+        const mapaEvidencias = {};
+        (resEvidencias.data || []).forEach(ev => {
+          const cAcc = String(ev.clave_accion || '').trim();
+          if (!cAcc) return;
+          if (!mapaEvidencias[cAcc]) mapaEvidencias[cAcc] = [];
+          mapaEvidencias[cAcc].push({
+            id: ev.id,
+            name: ev.nombre_archivo || 'Evidencia Drive',
+            url: ev.drive_url || '',
+            subcarpeta: ev.subcarpeta || ''
+          });
+        });
+
+        const rows = resAcciones.data || [];
+        if (rows.length > 0) {
+          actionsData = rows.map((row, idx) => mapearFilaAObjetoMatriz(row, idx, mapaEvidencias));
+          actionsData.sort((a, b) => Number(a.num || 0) - Number(b.num || 0));
+          localStorage.setItem('matriz_4_cached_data', JSON.stringify(actionsData));
+          if (isManualAlert) {
+            alert(`Sincronización exitosa: ${actionsData.length} acciones cargadas desde acciones_transicion_v2.`);
+          }
+        } else {
+          loadFromLocalBackup();
+          if (isManualAlert) {
+            alert("Aviso: acciones_transicion_v2 no devolvió filas; se cargó el catálogo base local.");
+          }
+        }
+      } catch (err) {
+        console.warn("Error leyendo acciones_transicion_v2, usando respaldo local:", err);
+        loadFromLocalBackup();
+        if (isManualAlert) {
+          alert("Aviso: No se pudo consultar acciones_transicion_v2. Se cargó el respaldo local.");
+        }
       }
 
       renderDashboard();
@@ -405,10 +964,9 @@
 
     function loadFromLocalBackup() {
       const cached = localStorage.getItem('matriz_4_cached_data');
-      if (cached) {
-        actionsData = JSON.parse(cached);
-      } else {
-        actionsData = JSON.parse(JSON.stringify(SEED_DATA));
+      const source = cached ? JSON.parse(cached) : ACCIONES_INICIALES;
+      actionsData = source.map((row, idx) => mapearFilaAObjetoMatriz(row, idx, {}));
+      if (!cached) {
         localStorage.setItem('matriz_4_cached_data', JSON.stringify(actionsData));
       }
     }
@@ -419,12 +977,30 @@
         return;
       }
       try {
+        const rowsSeed = ACCIONES_INICIALES.map(item => ({
+          clave_accion: item.clave_accion,
+          clave_hito: item.clave_hito,
+          consecutivo_num: item.consecutivo_num,
+          panel: item.panel,
+          area: item.area,
+          hito: item.hito,
+          accion_especifica: item.accion_especifica,
+          instancia_responsable: item.responsable,
+          estatus: mapearEstatusAQuorumV2(item.status, item.pct),
+          avance_porcentaje: item.pct,
+          avance: item.pct,
+          fundamento_juridico: item.legal,
+          sugerencia_expediente_tecnico: item.task,
+          tercero_externo: item.law_term,
+          bloque_estrategico: `Bloque ${item.block_id}`
+        }));
+
         const { error } = await supabaseClient
-          .from('matriz_4_datos')
-          .upsert(SEED_DATA, { onConflict: 'id' });
+          .from('acciones_transicion_v2')
+          .upsert(rowsSeed, { onConflict: 'clave_accion' });
 
         if (error) throw error;
-        alert("¡Las 35 acciones oficiales fueron sembradas exitosamente en Supabase (matriz_4_datos)!");
+        alert(`¡Las ${rowsSeed.length} acciones base fueron sincronizadas en acciones_transicion_v2!`);
         await syncDataFromSupabase();
       } catch (e) {
         alert("Error al sembrar en Supabase: " + e.message);
@@ -434,9 +1010,11 @@
     function listenToRealtime() {
       if (!supabaseClient) return;
       supabaseClient
-        .channel('matriz_4_realtime_channel')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'matriz_4_datos' }, (payload) => {
-          console.log("Cambio en tiempo real recibido de Supabase:", payload);
+        .channel('matriz_4_v2_realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'acciones_transicion_v2' }, () => {
+          syncDataFromSupabase();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'evidencias_expedientes_v2' }, () => {
           syncDataFromSupabase();
         })
         .subscribe();
@@ -446,6 +1024,11 @@
       let totalSolved = 0;
       let totalPctSum = 0;
       const count = actionsData.length;
+
+      const titleEl = document.getElementById('main-matrix-title');
+      if (titleEl) {
+        titleEl.textContent = `Matriz de 4 Pilares Mandatorios • Cómputo Real de ${count} Acciones`;
+      }
 
       for (let b = 1; b <= 4; b++) {
         const blockItems = actionsData.filter(i => i.block_id === b);
@@ -468,7 +1051,7 @@
             <div onclick="openBlockModal(${b})" class="p-2 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 flex items-center justify-between text-xs cursor-pointer group transition">
               <div class="flex items-center space-x-2 truncate pr-2">
                 <span class="w-2 h-2 rounded-full ${getStatusDotColor(item.status)} flex-shrink-0"></span>
-                <span class="text-slate-300 font-medium truncate group-hover:text-white">${item.name}</span>
+                <span class="text-slate-300 font-medium truncate group-hover:text-white">${escapeHtml(item.name)}</span>
               </div>
               <span class="font-mono text-[11px] font-bold ${getPctTextColor(item.pct)}">${item.pct}%</span>
             </div>
@@ -479,7 +1062,7 @@
       const globalAvg = count > 0 ? (totalPctSum / count) : 0;
       document.getElementById('global-pct').textContent = `${globalAvg.toFixed(1)}%`;
       document.getElementById('global-solventadas').textContent = `(${totalSolved} de ${count} Solventadas)`;
-      
+
       const circle = document.getElementById('global-circle');
       if (circle) {
         circle.setAttribute('stroke-dasharray', `${globalAvg.toFixed(1)}, 100`);
@@ -507,10 +1090,10 @@
       const title = document.getElementById('modal-block-title');
 
       const config = {
-        1: { name: "PERSONAL, PATRIMONIO & ARCHIVO", desc: "Ordena la sustitución de funciones del IECG a favor de la Secretaría de Cultura sin menoscabo de derechos laborales, custodia de activo fijo y archivo histórico." },
-        2: { name: "CIERRE FISCAL, CUENTAS & AUDITORÍA", desc: "Regula la cancelación definitiva de cuentas bancarias residuales, baja de RFC ante el SAT, depuración patrimonial y solventación de requerimientos de la ASEG." },
-        3: { name: "FIDEICOMISOS BANORTE", desc: "Traspaso y regularización de fideicomisos mercantiles (FIARCA), cese de pasivos fiduciarios y entrega formal de rendimientos a la Secretaría de Finanzas." },
-        4: { name: "GOBERNANZA & SISTEMAS TI", desc: "Sesiones e informes mensuales del Comité de Extinción, migración de infraestructura tecnológica, cierre de accesos SAP y entrega de respaldos informáticos." }
+        1: { name: "PERSONAL, PATRIMONIO & ARCHIVO", desc: "Sustitución de funciones del IECG hacia la Secretaría de Cultura, traspaso laboral, control patrimonial de muebles/inmuebles y transferencia documental al AGEG." },
+        2: { name: "CIERRE FISCAL, CUENTAS & AUDITORÍA", desc: "Depuración contable, Cuenta Liquidadora, reintegros estatales/federales, cancelación de cuentas y CFDI, baja de RFC ante el SAT y fiscalización/auditorías." },
+        3: { name: "FIDEICOMISOS BANORTE (FIARCA)", desc: "Formalización de adenda/convenio modificatorio con Fiduciaria Banorte, cese de pasivos fiduciarios y traslado de derechos y obligaciones." },
+        4: { name: "GOBERNANZA & SISTEMAS TI", desc: "Actas y reportes del Comité de Extinción, salvedades del Art. 6, Informe Final del liquidador, baja de usuarios/SAP/SRFT y entrega de respaldos TI." }
       }[blockId];
 
       badge.textContent = `BLOQUE ${blockId}`;
@@ -525,30 +1108,34 @@
       document.getElementById('block-modal').classList.add('hidden');
     }
 
-    // RENDERIZADO DEL MODAL CON TODOS LOS CAMPOS EDITABLES
+    function getDriveFolderUrl(panel) {
+      const idFolder = GOOGLE_DRIVE_PARENTS[(panel || 'A').toUpperCase()] || GOOGLE_DRIVE_PARENTS["GENERAL"];
+      return `https://drive.google.com/drive/folders/${idFolder}`;
+    }
+
     function renderModalActions(blockId) {
       const container = document.getElementById('modal-actions-container');
       const items = actionsData.filter(i => i.block_id === blockId);
-      
+
       const bSolved = items.filter(i => i.status === 'Concluido (100%)' || i.pct === 100).length;
       const bPct = items.length > 0 ? Math.round(items.reduce((a, c) => a + (c.pct || 0), 0) / items.length) : 0;
       document.getElementById('modal-block-counter').textContent = `${bSolved} de ${items.length} Concluidas (${bPct}%)`;
 
       container.innerHTML = items.map((item, index) => {
-        const docsArray = Array.isArray(item.docs) ? item.docs : (typeof item.docs === 'string' ? JSON.parse(item.docs || '[]') : []);
+        const docsArray = Array.isArray(item.docs) ? item.docs : [];
+        const driveFolderUrl = getDriveFolderUrl(item.panel);
 
         return `
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 space-y-4 hover:border-slate-700 transition" id="card-${item.id}">
-          
-          <!-- Encabezado Editable: Número, Clave, Nombre y Estatus Rápido -->
+
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
             <div class="flex items-center space-x-3 flex-1">
               <span class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 font-bold flex items-center justify-center text-xs border border-slate-700 flex-shrink-0">
                 ${item.num || index + 1}
               </span>
               <div class="flex-1">
-                <span class="text-[11px] font-mono text-indigo-400 font-semibold">[${item.id}]</span>
-                <input type="text" value="${escapeHtml(item.name)}" 
+                <span class="text-[11px] font-mono text-indigo-400 font-semibold">[${escapeHtml(item.id)}] • Panel ${escapeHtml(item.panel || 'A')}</span>
+                <input type="text" value="${escapeHtml(item.name)}"
                   onchange="updateActionField('${item.id}', 'name', this.value)"
                   class="w-full bg-slate-900 border border-transparent hover:border-slate-700 focus:border-indigo-500 rounded px-2 py-0.5 text-sm font-bold text-white outline-none transition"
                   title="Clic para editar el título de la acción"
@@ -565,124 +1152,99 @@
             </div>
           </div>
 
-          <!-- Campos Jurídicos y Operativos 100% Editables -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            
-            <!-- Fundamento Legal -->
             <div class="bg-slate-900/90 p-3 rounded-lg border border-slate-800 flex flex-col justify-between">
-              <label class="text-[10px] uppercase font-bold text-indigo-400 mb-1 flex items-center gap-1">
-                ⚖️ Fundamento Legal Específico:
-              </label>
-              <textarea rows="2" 
+              <label class="text-[10px] uppercase font-bold text-indigo-400 mb-1">⚖️ Fundamento Legal Específico:</label>
+              <textarea rows="2"
                 onchange="updateActionField('${item.id}', 'legal', this.value)"
                 class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-slate-300 text-xs focus:border-indigo-500 outline-none resize-none">${escapeHtml(item.legal || '')}</textarea>
             </div>
 
-            <!-- ¿Qué se debe hacer para cumplirla? -->
             <div class="bg-slate-900/90 p-3 rounded-lg border border-slate-800 flex flex-col justify-between">
-              <label class="text-[10px] uppercase font-bold text-amber-400 mb-1 flex items-center gap-1">
-                📋 ¿Qué se debe hacer para cumplirla?:
-              </label>
-              <textarea rows="2" 
+              <label class="text-[10px] uppercase font-bold text-amber-400 mb-1">📋 Criterio / Entregable Requerido:</label>
+              <textarea rows="2"
                 onchange="updateActionField('${item.id}', 'task', this.value)"
                 class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-slate-300 text-xs focus:border-indigo-500 outline-none resize-none">${escapeHtml(item.task || '')}</textarea>
             </div>
 
-            <!-- Plazo de Ley Establecido -->
             <div class="bg-slate-900/90 p-3 rounded-lg border border-slate-800 flex flex-col justify-between">
-              <label class="text-[10px] uppercase font-bold text-emerald-400 mb-1 flex items-center gap-1">
-                ⏳ Plazo de Ley Establecido:
-              </label>
-              <textarea rows="2" 
+              <label class="text-[10px] uppercase font-bold text-emerald-400 mb-1">⏳ Tercero / Plazo / Salvedad Art. 6:</label>
+              <textarea rows="2"
                 onchange="updateActionField('${item.id}', 'law_term', this.value)"
                 class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-slate-300 text-xs focus:border-indigo-500 outline-none resize-none">${escapeHtml(item.law_term || '')}</textarea>
             </div>
-
           </div>
 
-          <!-- CONTROLES EXACTOS: ESTATUS NORMATIVO + LÍNEA DE AVANCE -->
           <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-            
-            <!-- Selector de Estatus Normativo -->
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1.5">Estatus Normativo:</label>
-              <div class="relative">
-                <select onchange="updateActionStatus('${item.id}', this.value)" class="w-full bg-slate-950 border border-slate-700 text-slate-100 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 outline-none appearance-none cursor-pointer">
-                  <option value="Concluido (100%)" ${item.status === 'Concluido (100%)' ? 'selected' : ''}>🟢 Concluido (100%)</option>
-                  <option value="En Proceso" ${item.status === 'En Proceso' ? 'selected' : ''}>🔵 En Proceso</option>
-                  <option value="Validación" ${item.status === 'Validación' ? 'selected' : ''}>🟣 Validación</option>
-                  <option value="En Espera Tercero (Art. 6)" ${item.status === 'En Espera Tercero (Art. 6)' ? 'selected' : ''}>🟡 En Espera Tercero (Art. 6)</option>
-                </select>
-                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-400">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                </div>
-              </div>
+              <select onchange="updateActionStatus('${item.id}', this.value)" class="w-full bg-slate-950 border border-slate-700 text-slate-100 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer">
+                <option value="Concluido (100%)" ${item.status === 'Concluido (100%)' ? 'selected' : ''}>🟢 Concluido (100%)</option>
+                <option value="En Proceso" ${item.status === 'En Proceso' ? 'selected' : ''}>🔵 En Proceso</option>
+                <option value="Validación" ${item.status === 'Validación' ? 'selected' : ''}>🟣 Validación</option>
+                <option value="En Espera Tercero (Art. 6)" ${item.status === 'En Espera Tercero (Art. 6)' ? 'selected' : ''}>🟡 En Espera Tercero (Art. 6)</option>
+              </select>
             </div>
 
-            <!-- Porcentaje de Avance Acreditado + Slider Púrpura -->
             <div>
               <div class="flex justify-between items-center mb-1.5">
                 <label class="text-xs font-semibold text-slate-300">Porcentaje de Avance Acreditado:</label>
                 <span class="text-sm font-black text-indigo-400 font-mono" id="val-pct-${item.id}">${item.pct}%</span>
               </div>
-              <input type="range" min="0" max="100" step="5" value="${item.pct}" 
+              <input type="range" min="0" max="100" step="5" value="${item.pct}"
                 oninput="onSliderInput('${item.id}', this.value)"
                 onchange="updateActionPct('${item.id}', this.value)"
                 class="w-full"
               >
             </div>
-
           </div>
 
-          <!-- Soporte Documental (Drive) y Bitácora / Criterio de Evidencia Real vs Reporte -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            
-            <!-- Documentos de Soporte Google Drive -->
             <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-800 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="font-bold text-slate-300 flex items-center gap-1.5">
-                  📁 Enlace de Soporte Documental (Google Drive):
+                  📁 Expediente / Soporte Documental (Drive):
                 </span>
-                <a href="https://drive.google.com" target="_blank" class="text-indigo-400 hover:text-indigo-300 text-[11px] flex items-center gap-1 font-semibold">
-                  Abrir Carpeta del Panel ↗
+                <a href="${driveFolderUrl}" target="_blank" class="text-indigo-400 hover:text-indigo-300 text-[11px] flex items-center gap-1 font-semibold">
+                  Carpeta Panel ${escapeHtml(item.panel || 'A')} ↗
                 </a>
               </div>
 
-              <!-- Lista de Documentos -->
               <div class="space-y-1.5 pt-1" id="doc-list-${item.id}">
-                ${docsArray.map((doc, dIdx) => `
+                ${docsArray.length > 0 ? docsArray.map((doc, dIdx) => `
                   <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded p-1.5 text-[11px]">
                     <div class="flex items-center space-x-2 truncate pr-2">
                       <svg class="w-3.5 h-3.5 text-indigo-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"/></svg>
-                      <span class="text-slate-300 truncate">${escapeHtml(doc.name || 'documento.pdf')}</span>
+                      ${doc.url
+                        ? `<a href="${escapeHtml(doc.url)}" target="_blank" class="text-cyan-300 hover:underline truncate">${escapeHtml(doc.name || 'documento.pdf')}</a>`
+                        : `<span class="text-slate-300 truncate">${escapeHtml(doc.name || 'documento.pdf')}</span>`
+                      }
                     </div>
                     <button onclick="removeDocFromAction('${item.id}', ${dIdx})" class="text-slate-500 hover:text-rose-400 transition ml-2">
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                     </button>
                   </div>
-                `).join('')}
+                `).join('') : `<p class="text-[11px] text-slate-500 italic">Sin archivos registrados aún en evidencias_expedientes_v2.</p>`}
               </div>
 
               <button onclick="addDocToAction('${item.id}')" class="w-full mt-2 py-1 px-2 border border-dashed border-slate-700 hover:border-indigo-500 text-slate-400 hover:text-indigo-300 rounded text-[11px] flex items-center justify-center gap-1 transition">
-                + Agregar otro documento
+                + Agregar documento / enlace Drive
               </button>
             </div>
 
-            <!-- Bitácora / Criterio de Evidencia Real vs Reporte -->
             <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-800 flex flex-col justify-between">
               <label class="font-bold text-slate-300 block mb-1">
-                BITÁCORA / CRITERIO DE EVIDENCIA REAL VS REPORTE:
+                BITÁCORA / NOTA DE AUDITORÍA:
               </label>
-              <textarea rows="4" 
+              <textarea rows="4"
                 onchange="updateActionField('${item.id}', 'justification', this.value)"
-                placeholder="Escribe aquí las observaciones del avance físico auditado, cotejo contra ASEG y notas directivas..."
+                placeholder="Escribe aquí las observaciones del avance auditado, cotejo contra ASEG o notas..."
                 class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-slate-200 text-xs focus:border-indigo-500 outline-none resize-none flex-1">${escapeHtml(item.justification || '')}</textarea>
               <div class="flex items-center justify-between text-[10px] text-slate-500 mt-2">
-                <span>* Modificaciones guardadas de manera inmediata</span>
-                <span>Auditado por <strong class="text-slate-400">${escapeHtml(item.audited_by || 'Admin')}</strong></span>
+                <span>* Sincroniza con acciones_transicion_v2</span>
+                <span>Responsable: <strong class="text-slate-400">${escapeHtml(item.audited_by || 'Admin')}</strong></span>
               </div>
             </div>
-
           </div>
 
         </div>
@@ -690,7 +1252,6 @@
       }).join('');
     }
 
-    // GESTIÓN DE EVENTOS Y GUARDADO AUTOMÁTICO EN SUPABASE
     function onSliderInput(id, value) {
       document.getElementById(`val-pct-${id}`).textContent = `${value}%`;
       const badge = document.getElementById(`badge-pct-${id}`);
@@ -737,85 +1298,143 @@
       renderDashboard();
     }
 
-    // MANEJO DE DOCUMENTOS DE SOPORTE (JSONB)
     async function addDocToAction(id) {
       const docName = prompt("Nombre del documento o archivo probatorio (ej: Oficio_SF_021.pdf):");
       if (!docName) return;
+      const docUrl = prompt("URL de Google Drive del archivo (opcional):") || "";
 
-      const item = actionsData.find(i => i.id === id);
+      const item = actionsData.find(i => i.id === id || i.clave_accion === id);
       if (!item) return;
 
-      if (!Array.isArray(item.docs)) {
-        item.docs = (typeof item.docs === 'string' && item.docs) ? JSON.parse(item.docs) : [];
+      if (!Array.isArray(item.docs)) item.docs = [];
+      const nuevoDoc = { name: docName.trim(), url: docUrl.trim(), subcarpeta: "" };
+      item.docs.push(nuevoDoc);
+
+      if (supabaseClient) {
+        const clave = String(item.clave_accion || item.id).trim();
+        const { error: errEv } = await supabaseClient
+          .from('evidencias_expedientes_v2')
+          .insert([{
+            clave_accion: clave,
+            nombre_archivo: nuevoDoc.name,
+            drive_url: nuevoDoc.url,
+            subcarpeta: ""
+          }]);
+        if (errEv) console.error("Error al insertar en evidencias_expedientes_v2:", errEv);
       }
 
-      item.docs.push({ name: docName, url: "" });
       await saveActionToSupabase(item);
       renderModalActions(currentOpenBlock);
     }
 
     async function removeDocFromAction(id, docIdx) {
-      const item = actionsData.find(i => i.id === id);
-      if (!item) return;
+      const item = actionsData.find(i => i.id === id || i.clave_accion === id);
+      if (!item || !Array.isArray(item.docs)) return;
 
-      if (Array.isArray(item.docs)) {
-        item.docs.splice(docIdx, 1);
-        await saveActionToSupabase(item);
-        renderModalActions(currentOpenBlock);
+      const docEliminado = item.docs[docIdx];
+      item.docs.splice(docIdx, 1);
+
+      if (supabaseClient && docEliminado) {
+        const clave = String(item.clave_accion || item.id).trim();
+        let queryDel = supabaseClient
+          .from('evidencias_expedientes_v2')
+          .delete()
+          .eq('clave_accion', clave);
+
+        if (docEliminado.id) {
+          queryDel = queryDel.eq('id', docEliminado.id);
+        } else if (docEliminado.name) {
+          queryDel = queryDel.eq('nombre_archivo', docEliminado.name);
+        }
+        const { error: errDel } = await queryDel;
+        if (errDel) console.error("Error al eliminar en evidencias_expedientes_v2:", errDel);
       }
+
+      await saveActionToSupabase(item);
+      renderModalActions(currentOpenBlock);
     }
 
-    // GUARDADO PRINCIPAL EN SUPABASE (Upsert directo en public.matriz_4_datos)
     async function saveActionToSupabase(item) {
       localStorage.setItem('matriz_4_cached_data', JSON.stringify(actionsData));
+      if (!supabaseClient) return;
 
-      if (supabaseClient) {
-        try {
-          const { error } = await supabaseClient
-            .from('matriz_4_datos')
-            .upsert({
-              id: item.id,
-              block_id: item.block_id,
-              num: item.num,
-              name: item.name,
-              legal: item.legal,
-              task: item.task,
-              law_term: item.law_term || '',
-              status: item.status,
-              pct: item.pct,
-              docs: item.docs || [],
-              justification: item.justification || '',
-              audited_by: item.audited_by || 'Admin',
-              updated_at: new Date().toISOString()
-            });
+      const clave = String(item.clave_accion || item.id).trim();
+      const hitoClave = String(item.clave_hito || clave.split('-A-')[0] || '').trim();
+      const docsArray = Array.isArray(item.docs) ? item.docs : [];
+      const ultimoDocConUrl = [...docsArray].reverse().find(d => d && d.url);
 
-          if (error) throw error;
-        } catch (e) {
-          console.error("Error al persistir en Supabase:", e);
-        }
+      const payloadAccion = {
+        clave_accion: clave,
+        clave_hito: hitoClave,
+        consecutivo_num: Number(item.consecutivo_num || item.num || 1),
+        panel: item.panel || 'A',
+        area: item.area || item._raw?.area || '',
+        hito: item.hito || item._raw?.hito || item.name,
+        accion_especifica: item.name,
+        instancia_responsable: item.audited_by || item._raw?.instancia_responsable || 'Admin',
+        estatus: mapearEstatusAQuorumV2(item.status, item.pct),
+        avance_porcentaje: Number(item.pct || 0),
+        avance: Number(item.pct || 0),
+        fundamento_juridico: item.legal || '',
+        sugerencia_expediente_tecnico: item.task || '',
+        tercero_externo: item.law_term || '',
+        nota_auditoria: item.justification || '',
+        drive_url: ultimoDocConUrl ? ultimoDocConUrl.url : (item._raw?.drive_url || ''),
+        archivos_drive: docsArray.map(d => ({
+          nombre: d.name || 'Evidencia Drive',
+          url: d.url || '',
+          subcarpeta: d.subcarpeta || ''
+        })),
+        bloque_estrategico: `Bloque ${item.block_id}`
+      };
+
+      try {
+        const { error } = await supabaseClient
+          .from('acciones_transicion_v2')
+          .upsert([payloadAccion], { onConflict: 'clave_accion' });
+
+        if (error) throw error;
+
+        await supabaseClient.from('auditoria_trazabilidad_v2').insert([{
+          fecha_hora: new Date().toISOString(),
+          usuario: 'matriz_4_v2',
+          accion: `[MATRIZ_4_V2] Actualización de ${clave}`,
+          detalles: { pct: item.pct, status: item.status, block_id: item.block_id }
+        }]);
+      } catch (e) {
+        console.error("Error al actualizar acciones_transicion_v2:", e);
       }
     }
 
-    // CREACIÓN Y ELIMINACIÓN DE ACCIONES
     async function addNewCustomAction() {
-      const name = prompt("Nombre del nuevo Hito / Acción:");
+      const name = prompt("Nombre de la nueva Acción:");
       if (!name) return;
 
+      const panelPorBloque = { 1: 'A', 2: 'F', 3: 'D', 4: 'B' };
+      const panel = panelPorBloque[currentOpenBlock] || 'A';
       const newNum = actionsData.length + 1;
-      const newId = `AC_MANUAL_${Date.now().toString().slice(-4)}`;
+      const sufijo = Date.now().toString().slice(-4);
+      const claveHito = `MAT4_H_${sufijo}`;
+      const claveAccion = `${claveHito}-A-0001`;
 
       const newAction = {
-        id: newId,
+        id: claveAccion,
+        clave_accion: claveAccion,
+        clave_hito: claveHito,
+        consecutivo_num: newNum,
+        panel,
+        area: `Bloque ${currentOpenBlock}`,
+        hito: name,
         block_id: currentOpenBlock,
         num: newNum,
-        name: name,
+        name,
         legal: "Decreto 345 / Lineamientos de Liquidación IEC",
-        task: "Acción de verificación manual y auditoría en campo.",
-        law_term: "Durante el proceso de liquidación",
+        task: "Acción registrada desde Matriz 4.",
+        law_term: "Plazo de liquidación",
         status: "En Proceso",
         pct: 0,
         docs: [],
-        justification: "Acción de contraste capturada manualmente.",
+        justification: "",
         audited_by: "Admin"
       };
 
@@ -826,20 +1445,21 @@
     }
 
     async function deleteAction(id) {
-      if (!confirm(`¿Deseas eliminar la acción ${id} de la matriz y de la base de Supabase?`)) return;
+      if (!confirm(`¿Deseas eliminar la acción ${id} de acciones_transicion_v2 y sus evidencias?`)) return;
 
-      actionsData = actionsData.filter(i => i.id !== id);
+      const item = actionsData.find(i => i.id === id || i.clave_accion === id);
+      const clave = String(item?.clave_accion || id).trim();
+
+      actionsData = actionsData.filter(i => i.id !== id && i.clave_accion !== id);
       localStorage.setItem('matriz_4_cached_data', JSON.stringify(actionsData));
 
       if (supabaseClient) {
         try {
-          const { error } = await supabaseClient
-            .from('matriz_4_datos')
-            .delete()
-            .eq('id', id);
+          await supabaseClient.from('evidencias_expedientes_v2').delete().eq('clave_accion', clave);
+          const { error } = await supabaseClient.from('acciones_transicion_v2').delete().eq('clave_accion', clave);
           if (error) throw error;
         } catch (e) {
-          console.error("Error al eliminar de Supabase:", e);
+          console.error("Error al eliminar en Supabase:", e);
         }
       }
 
@@ -847,7 +1467,6 @@
       renderModalActions(currentOpenBlock);
     }
 
-    // MODAL DE CONFIGURACIÓN
     function toggleConfigModal() {
       document.getElementById('config-modal').classList.toggle('hidden');
     }
@@ -876,3 +1495,12 @@
   </script>
 </body>
 </html>
+```
+
+Si al probarlo ves algún error en la consola del navegador o no aparecen todas las filas esperadas de Supabase, puedes adjuntar una captura de la consola o de la tabla para revisarlo puntualmente[cite: 1].
+
+<ElicitationsGroup message="Si necesitas ajustar algún comportamiento después de probarlo:">
+  <Elicitation label="Revisar permisos RLS" query="Al sincronizar matriz_4 no aparecen las filas de acciones_transicion_v2. ¿Qué reviso en Supabase?"/>
+  <Elicitation label="Cambiar reparto de bloques" query="Quiero cambiar qué acciones o paneles entran en cada uno de los 4 bloques de matriz_4."/>
+  <Elicitation label="Subir PDF a Drive" query="Integra la subida directa de archivos a Google Drive desde matriz_4 usando el Apps Script."/>
+</ElicitationsGroup>
