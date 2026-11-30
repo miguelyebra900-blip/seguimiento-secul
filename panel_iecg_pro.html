@@ -16187,8 +16187,15 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
 
 (function reforzarAuditoriaYAvanceGlobal() {
     let filtroAuditoriaActivo = "TODAS";
+    let esModoAvanceGlobalActual = true;
     let chartAuditoriaComposicion = null;
     let chartAuditoriaPaneles = null;
+
+    function esModoAvanceGlobal(modo) {
+        if (!modo) return true;
+        const m = String(modo).trim().toUpperCase();
+        return m === "GLOBAL" || m === "AVANCE_GLOBAL" || m === "MATRIZ_GLOBAL";
+    }
 
     function obtenerListaAccionesAuditoria() {
         if (typeof accionesDataset !== "undefined" && Array.isArray(accionesDataset) && accionesDataset.length > 0) {
@@ -16215,11 +16222,21 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
         }
     }
 
+    function destruirGraficasAuditoriaGlobal() {
+        if (chartAuditoriaComposicion && typeof chartAuditoriaComposicion.destroy === "function") {
+            chartAuditoriaComposicion.destroy();
+            chartAuditoriaComposicion = null;
+        }
+        if (chartAuditoriaPaneles && typeof chartAuditoriaPaneles.destroy === "function") {
+            chartAuditoriaPaneles.destroy();
+            chartAuditoriaPaneles = null;
+        }
+    }
+
     function renderizarGraficasEjecutivasAuditoria(lista, concluidas, pendientes, art6, kpiVal) {
         if (typeof Chart === "undefined") return;
         const hasDataLabels = typeof ChartDataLabels !== "undefined";
 
-        // 1. Gráfica de Composición: Concluidas (100%) vs. En Proceso (Internas) vs. En Proceso (Art. 6 Terceros)
         const abiertasInternas = pendientes.filter(a => {
             const v = String(a.vinculo_art6 || a.tercero || "").toUpperCase();
             return !(v.includes("SÍ") || v.includes("SI") || v.includes("TERCERO"));
@@ -16274,7 +16291,6 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
             });
         }
 
-        // 2. Gráfica de Avance Ponderado vs. Brecha por Panel (A–J)
         const panelesOrden = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"].filter(p =>
             lista.some(a => (a.panel || "").toUpperCase() === p)
         );
@@ -16363,6 +16379,18 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
         if (!listaCont || !listaCont.parentElement) return;
 
         let barra = document.getElementById("barra-filtros-auditoria-87");
+
+        // Si NO se abrió desde Avance Global Matriz, ocultar y limpiar para dejar su información original intacta
+        if (!esModoAvanceGlobalActual) {
+            destruirGraficasAuditoriaGlobal();
+            if (barra) barra.classList.add("hidden");
+            const filas = listaCont.children;
+            for (let i = 0; i < filas.length; i++) {
+                filas[i].style.display = "";
+            }
+            return;
+        }
+
         if (!barra) {
             barra = document.createElement("div");
             barra.id = "barra-filtros-auditoria-87";
@@ -16417,6 +16445,8 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
             listaCont.parentElement.insertBefore(barra, listaCont);
         }
 
+        barra.classList.remove("hidden");
+
         const lista = obtenerListaAccionesAuditoria();
         const concluidas = lista.filter(a => Number(a.avance ?? a.avance_porcentaje ?? 0) === 100);
         const pendientes = lista.filter(a => Number(a.avance ?? a.avance_porcentaje ?? 0) < 100);
@@ -16434,7 +16464,7 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
             const activo = tipo === filtroAuditoriaActivo;
             btn.className = activo
                 ? "px-3 py-1 rounded-xl font-extrabold text-[11px] bg-slate-900 text-white border border-slate-900 transition"
-                : "px-3 py-1 rounded-xl font-bold text-[11px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition";
+                : "px-3 py-1 rounded-xl font-bold text-[11px] bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition";
         });
 
         const filas = listaCont.children;
@@ -16466,6 +16496,7 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
     const origAbrirAud = window.abrirModalAuditoriaAnalitica;
     if (typeof origAbrirAud === "function") {
         window.abrirModalAuditoriaAnalitica = function (...args) {
+            esModoAvanceGlobalActual = esModoAvanceGlobal(args[0]);
             const res = origAbrirAud.apply(this, args);
             filtroAuditoriaActivo = "TODAS";
             setTimeout(asegurarControlesFiltroAuditoria, 30);
