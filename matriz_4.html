@@ -104,6 +104,21 @@
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
         <span>Sincronizar</span>
       </button>
+      <button type="button" onclick="openPendingModal()" class="px-2.5 py-1 bg-amber-950/70 hover:bg-amber-900 text-amber-300 rounded border border-amber-700/70 flex items-center gap-1.5 font-semibold transition" title="Ver resumen ejecutivo de qué falta para el 100%">
+        <span>📋 Pendientes 100%</span>
+      </button>
+      <a
+        href="https://seguimiento-secul.pages.dev/panel_iecg_pro"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="px-2.5 py-1 bg-cyan-950/80 hover:bg-cyan-900 text-cyan-300 rounded border border-cyan-700/70 flex items-center gap-1.5 font-semibold transition"
+        title="Abrir Panel IEC Pro v2"
+      >
+        <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+        </svg>
+        <span>Panel IEC Pro</span>
+      </a>
     </div>
   </header>
 
@@ -294,6 +309,34 @@
     </div>
   </main>
 
+  <!-- MODAL EJECUTIVO: QUÉ FALTA PARA LLEGAR AL 100% -->
+  <div id="pending-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 bg-slate-950 flex items-center justify-between">
+        <div>
+          <span class="px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-amber-950 text-amber-300 border border-amber-700">
+            REPORTE EJECUTIVO • DIRECCIÓN GENERAL
+          </span>
+          <h2 class="text-lg font-bold text-white mt-1">¿Qué falta para llegar al 100% en Bloques y Acciones?</h2>
+        </div>
+        <button type="button" onclick="closePendingModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div id="pending-modal-summary" class="px-6 py-3 bg-slate-950/60 border-b border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs"></div>
+
+      <div class="p-6 overflow-y-auto space-y-3 flex-1 custom-scroll" id="pending-modal-list"></div>
+
+      <div class="px-6 py-3 border-t border-slate-800 bg-slate-950 flex items-center justify-between text-xs">
+        <span class="text-slate-400">Haz clic en cualquier acción para abrir su bloque y actualizar avance o evidencia.</span>
+        <button type="button" onclick="closePendingModal()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold transition">
+          Cerrar Reporte
+        </button>
+      </div>
+    </div>
+  </div>
+  
   <!-- MODAL DE AUDITORÍA Y EDICIÓN TOTAL DE ACCIONES -->
   <div id="block-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-5xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
