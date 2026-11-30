@@ -52,6 +52,29 @@
       background: #334155;
       border-radius: 3px;
     }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      header, #filter-toolbar, #block-modal, #config-modal {
+        display: none !important;
+      }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .print-card {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      .max-h-\[28rem\] {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-full flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
@@ -63,15 +86,19 @@
         <span class="w-2 h-2 mr-1.5 bg-emerald-400 rounded-full animate-pulse"></span>
         <span id="db-status-text">Conectando a Supabase...</span>
       </span>
-      <span class="text-slate-400 hidden sm:inline">
+      <span class="text-slate-400 hidden md:inline">
         Tablas v2: <code class="text-cyan-400 font-mono">public.acciones_transicion_v2</code> + <code class="text-emerald-400 font-mono">evidencias_expedientes_v2</code>
       </span>
     </div>
 
     <div class="flex items-center space-x-2">
+      <button onclick="window.print()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 flex items-center gap-1.5 transition" title="Imprimir o guardar resumen en PDF">
+        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+        <span class="hidden sm:inline">Imprimir</span>
+      </button>
       <button onclick="toggleConfigModal()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700 flex items-center gap-1.5 transition">
         <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-        <span>Credenciales Supabase</span>
+        <span class="hidden sm:inline">Credenciales Supabase</span>
       </button>
       <button onclick="syncDataFromSupabase(true)" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded font-medium flex items-center gap-1 transition">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
@@ -81,26 +108,37 @@
   </header>
 
   <!-- CONTENEDOR PRINCIPAL: DASHBOARD DE LOS 4 PILARES -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 flex flex-col space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 flex flex-col space-y-5">
 
-    <!-- ENCABEZADO GERENCIAL -->
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
-      <div class="space-y-1 z-10">
-        <span class="inline-block text-[11px] font-bold tracking-wider text-indigo-400 uppercase bg-indigo-950/80 px-2.5 py-0.5 rounded border border-indigo-800">
-          FICHA DE DECISIÓN DIRECTIVA • DECRETO 345 • ENLACE PANEL IEC PRO V2
-        </span>
+    <!-- ENCABEZADO GERENCIAL + INDICADORES EJECUTIVOS -->
+    <div class="print-card bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div class="space-y-2 z-10 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-block text-[11px] font-bold tracking-wider text-indigo-400 uppercase bg-indigo-950/80 px-2.5 py-0.5 rounded border border-indigo-800">
+            FICHA DE DECISIÓN DIRECTIVA • DECRETO 345 • ENLACE PANEL IEC PRO V2
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-300 bg-amber-950/60 px-2.5 py-0.5 rounded border border-amber-800/70" id="kpi-art6-badge">
+            ⚖️ 0 Terceros (Art. 6)
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-cyan-300 bg-cyan-950/60 px-2.5 py-0.5 rounded border border-cyan-800/70" id="kpi-drive-badge">
+            📁 0 con Soporte Drive
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-rose-300 bg-rose-950/60 px-2.5 py-0.5 rounded border border-rose-800/70" id="kpi-pendientes-badge">
+            ⏳ 0 Pendientes (&lt;100%)
+          </span>
+        </div>
         <h1 class="text-xl md:text-2xl font-black text-white tracking-tight" id="main-matrix-title">
           Matriz de 4 Pilares Mandatorios • Cómputo Real de Acciones
         </h1>
         <p class="text-xs md:text-sm text-slate-400">
-          Sincronizado con <code class="text-cyan-400">acciones_transicion_v2</code> y <code class="text-emerald-400">evidencias_expedientes_v2</code>. Haz clic en un bloque para auditar, editar o agregar expedientes.
+          Sincronizado con <code class="text-cyan-400">acciones_transicion_v2</code> y <code class="text-emerald-400">evidencias_expedientes_v2</code>. Haz clic en un bloque o acción para auditar, editar o agregar expedientes.
         </p>
       </div>
 
       <!-- Medidor Global -->
-      <div class="z-10 flex items-center space-x-5 bg-slate-950/70 border border-slate-800 rounded-lg p-3.5">
-        <div class="text-right">
-          <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Avance Global Real</div>
+      <div class="z-10 flex items-center justify-between lg:justify-end space-x-5 bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 shrink-0">
+        <div class="text-left lg:text-right">
+          <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Avance Global Real</div>
           <div class="text-2xl font-black text-emerald-400" id="global-pct">0.0%</div>
           <div class="text-[11px] text-slate-400" id="global-solventadas">(0 de 0 Solventadas)</div>
         </div>
@@ -113,75 +151,144 @@
       </div>
     </div>
 
+    <!-- BARRA DE BÚSQUEDA Y FILTROS RÁPIDOS -->
+    <div id="filter-toolbar" class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+      <div class="relative flex-1 min-w-[220px]">
+        <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <input
+          type="text"
+          id="search-input"
+          oninput="setSearchQuery(this.value)"
+          placeholder="Buscar por clave (ej. FIN_P), nombre de acción, panel o artículo..."
+          class="w-full bg-slate-950 border border-slate-700 focus:border-indigo-500 rounded-lg pl-9 pr-8 py-2 text-slate-100 placeholder-slate-500 outline-none transition"
+        >
+        <button id="clear-search-btn" onclick="clearFilters()" class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="setQuickFilter('ALL')" id="qf-ALL" class="px-2.5 py-1.5 rounded-lg font-bold bg-indigo-600 text-white transition">
+          Todas
+        </button>
+        <button onclick="setQuickFilter('CONCLUIDAS')" id="qf-CONCLUIDAS" class="px-2.5 py-1.5 rounded-lg font-semibold bg-slate-950 text-slate-300 border border-slate-700 hover:border-emerald-500/50 transition">
+          🟢 100% Concluidas
+        </button>
+        <button onclick="setQuickFilter('PENDIENTES')" id="qf-PENDIENTES" class="px-2.5 py-1.5 rounded-lg font-semibold bg-slate-950 text-slate-300 border border-slate-700 hover:border-rose-500/50 transition">
+          ⏳ Pendientes (&lt;100%)
+        </button>
+        <button onclick="setQuickFilter('ART6')" id="qf-ART6" class="px-2.5 py-1.5 rounded-lg font-semibold bg-slate-950 text-slate-300 border border-slate-700 hover:border-amber-500/50 transition">
+          ⚖️ Art. 6 Terceros
+        </button>
+        <button onclick="setQuickFilter('CON_DRIVE')" id="qf-CON_DRIVE" class="px-2.5 py-1.5 rounded-lg font-semibold bg-slate-950 text-slate-300 border border-slate-700 hover:border-cyan-500/50 transition">
+          📁 Con Drive
+        </button>
+        <button onclick="setQuickFilter('SIN_DRIVE')" id="qf-SIN_DRIVE" class="px-2.5 py-1.5 rounded-lg font-semibold bg-slate-950 text-slate-300 border border-slate-700 hover:border-slate-500 transition">
+          ⚠️ Sin Drive
+        </button>
+      </div>
+    </div>
+
+    <!-- LEYENDA DE ICONOS Y CONTEO -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 px-1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Concluido (100%)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-purple-400"></span> Validación (75–99%)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-400"></span> En Proceso</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Terceros Art. 6</span>
+      </div>
+      <div id="filter-status-summary" class="text-slate-400 font-medium">
+        Mostrando todas las acciones
+      </div>
+    </div>
+
     <!-- REJILLA DE LOS 4 BLOQUES -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
 
       <!-- BLOQUE 1 -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-lg hover:border-blue-500/50 transition">
+      <div class="print-card bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-lg hover:border-blue-500/50 transition">
         <div class="bg-blue-600 px-4 py-3 text-white text-center shadow-md cursor-pointer hover:bg-blue-500 transition" onclick="openBlockModal(1)">
           <div class="text-[11px] font-black uppercase tracking-wider">BLOQUE 1</div>
           <div class="text-sm font-bold leading-tight">PERSONAL, PATRIMONIO & ARCHIVO</div>
           <div class="text-[10px] text-blue-100 mt-0.5">Paneles A, C, E, H • Arts. 5, 6, 7, 15, 17, 18, 30–37</div>
         </div>
-        <div class="p-3 bg-slate-950/50 border-b border-slate-800 flex items-center justify-between text-xs">
-          <div>
-            <span class="text-xl font-black text-blue-400" id="b1-pct">0%</span>
-            <span class="text-slate-400 ml-1" id="b1-concluidas">0 de 0 Concluidas</span>
+        <div class="p-3 bg-slate-950/60 border-b border-slate-800 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xl font-black text-blue-400" id="b1-pct">0%</span>
+              <span class="text-slate-400 ml-1" id="b1-concluidas">0 de 0 Concluidas</span>
+            </div>
+            <button onclick="openBlockModal(1)" class="text-blue-400 hover:text-blue-300 font-semibold underline text-[11px]">Ver Ley y Plazos →</button>
           </div>
-          <button onclick="openBlockModal(1)" class="text-blue-400 hover:text-blue-300 font-semibold underline text-[11px]">Ver Ley y Plazos →</button>
+          <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+            <div id="b1-bar" class="bg-blue-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
         </div>
-        <div class="p-2 space-y-1.5 flex-1 overflow-y-auto max-h-96 custom-scroll" id="b1-list"></div>
+        <div class="p-2 space-y-1.5 flex-1 overflow-y-auto max-h-[28rem] custom-scroll" id="b1-list"></div>
       </div>
 
       <!-- BLOQUE 2 -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-lg hover:border-amber-500/50 transition">
+      <div class="print-card bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-lg hover:border-amber-500/50 transition">
         <div class="bg-amber-600 px-4 py-3 text-white text-center shadow-md cursor-pointer hover:bg-amber-500 transition" onclick="openBlockModal(2)">
           <div class="text-[11px] font-black uppercase tracking-wider">BLOQUE 2</div>
           <div class="text-sm font-bold leading-tight">CIERRE FISCAL, CUENTAS & AUDITORÍA</div>
           <div class="text-[10px] text-amber-100 mt-0.5">Paneles F, I • Arts. 5, 6, 9, 10, 12, 13, 14, 16, 17, 19–29</div>
         </div>
-        <div class="p-3 bg-slate-950/50 border-b border-slate-800 flex items-center justify-between text-xs">
-          <div>
-            <span class="text-xl font-black text-amber-400" id="b2-pct">0%</span>
-            <span class="text-slate-400 ml-1" id="b2-concluidas">0 de 0 Concluidas</span>
+        <div class="p-3 bg-slate-950/60 border-b border-slate-800 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xl font-black text-amber-400" id="b2-pct">0%</span>
+              <span class="text-slate-400 ml-1" id="b2-concluidas">0 de 0 Concluidas</span>
+            </div>
+            <button onclick="openBlockModal(2)" class="text-amber-400 hover:text-amber-300 font-semibold underline text-[11px]">Ver Ley y Plazos →</button>
           </div>
-          <button onclick="openBlockModal(2)" class="text-amber-400 hover:text-amber-300 font-semibold underline text-[11px]">Ver Ley y Plazos →</button>
+          <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+            <div id="b2-bar" class="bg-amber-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
         </div>
-        <div class="p-2 space-y-1.5 flex-1 overflow-y-auto max-h-96 custom-scroll" id="b2-list"></div>
+        <div class="p-2 space-y-1.5 flex-1 overflow-y-auto max-h-[28rem] custom-scroll" id="b2-list"></div>
       </div>
 
       <!-- BLOQUE 3 -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-lg hover:border-purple-500/50 transition">
+      <div class="print-card bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-lg hover:border-purple-500/50 transition">
         <div class="bg-purple-600 px-4 py-3 text-white text-center shadow-md cursor-pointer hover:bg-purple-500 transition" onclick="openBlockModal(3)">
           <div class="text-[11px] font-black uppercase tracking-wider">BLOQUE 3</div>
           <div class="text-sm font-bold leading-tight">FIDEICOMISOS BANORTE (FIARCA)</div>
           <div class="text-[10px] text-purple-100 mt-0.5">Panel D • Dec. 345 Art. 6° Trans. • Art. 72 LOPE • Art. 17</div>
         </div>
-        <div class="p-3 bg-slate-950/50 border-b border-slate-800 flex items-center justify-between text-xs">
-          <div>
-            <span class="text-xl font-black text-purple-400" id="b3-pct">0%</span>
-            <span class="text-slate-400 ml-1" id="b3-concluidas">0 de 0 Concluidas</span>
+        <div class="p-3 bg-slate-950/60 border-b border-slate-800 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xl font-black text-purple-400" id="b3-pct">0%</span>
+              <span class="text-slate-400 ml-1" id="b3-concluidas">0 de 0 Concluidas</span>
+            </div>
+            <button onclick="openBlockModal(3)" class="text-purple-400 hover:text-purple-300 font-semibold underline text-[11px]">Ver Ley y Plazos →</button>
           </div>
-          <button onclick="openBlockModal(3)" class="text-purple-400 hover:text-purple-300 font-semibold underline text-[11px]">Ver Ley y Plazos →</button>
+          <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+            <div id="b3-bar" class="bg-purple-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
         </div>
-        <div class="p-2 space-y-1.5 flex-1 overflow-y-auto max-h-96 custom-scroll" id="b3-list"></div>
+        <div class="p-2 space-y-1.5 flex-1 overflow-y-auto max-h-[28rem] custom-scroll" id="b3-list"></div>
       </div>
 
       <!-- BLOQUE 4 -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-lg hover:border-emerald-500/50 transition">
+      <div class="print-card bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-lg hover:border-emerald-500/50 transition">
         <div class="bg-emerald-600 px-4 py-3 text-white text-center shadow-md cursor-pointer hover:bg-emerald-500 transition" onclick="openBlockModal(4)">
           <div class="text-[11px] font-black uppercase tracking-wider">BLOQUE 4</div>
           <div class="text-sm font-bold leading-tight">GOBERNANZA & SISTEMAS TI</div>
           <div class="text-[10px] text-emerald-100 mt-0.5">Paneles B, G • Lineamientos Comités • Arts. 3, 5, 6, 11, 19, 29, 34</div>
         </div>
-        <div class="p-3 bg-slate-950/50 border-b border-slate-800 flex items-center justify-between text-xs">
-          <div>
-            <span class="text-xl font-black text-emerald-400" id="b4-pct">0%</span>
-            <span class="text-slate-400 ml-1" id="b4-concluidas">0 de 0 Concluidas</span>
+        <div class="p-3 bg-slate-950/60 border-b border-slate-800 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xl font-black text-emerald-400" id="b4-pct">0%</span>
+              <span class="text-slate-400 ml-1" id="b4-concluidas">0 de 0 Concluidas</span>
+            </div>
+            <button onclick="openBlockModal(4)" class="text-emerald-400 hover:text-emerald-300 font-semibold underline text-[11px]">Ver Ley y Plazos →</button>
           </div>
-          <button onclick="openBlockModal(4)" class="text-emerald-400 hover:text-emerald-300 font-semibold underline text-[11px]">Ver Ley y Plazos →</button>
+          <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+            <div id="b4-bar" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
         </div>
-        <div class="p-2 space-y-1.5 flex-1 overflow-y-auto max-h-96 custom-scroll" id="b4-list"></div>
+        <div class="p-2 space-y-1.5 flex-1 overflow-y-auto max-h-[28rem] custom-scroll" id="b4-list"></div>
       </div>
 
     </div>
@@ -208,12 +315,12 @@
         </div>
       </div>
 
-      <div class="px-6 py-2.5 bg-blue-950/40 border-b border-slate-800 text-xs flex items-center justify-between text-blue-300">
+      <div class="px-6 py-2.5 bg-blue-950/40 border-b border-slate-800 text-xs flex flex-wrap items-center justify-between gap-2 text-blue-300">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
           <span><strong>Sincronización Activa:</strong> Los cambios se guardan en <code class="text-cyan-300">acciones_transicion_v2</code> y <code class="text-emerald-300">evidencias_expedientes_v2</code>.</span>
         </div>
-        <span class="text-[11px] text-slate-400">Tabla: <code class="text-emerald-400">acciones_transicion_v2</code></span>
+        <span id="modal-save-indicator" class="text-[11px] text-emerald-400 font-semibold">● Listo</span>
       </div>
 
       <div class="px-6 py-3 bg-slate-800/30 border-b border-slate-800 text-xs text-slate-300 space-y-1">
@@ -787,6 +894,8 @@
     let supabaseClient = null;
     let actionsData = [];
     let currentOpenBlock = 1;
+    let activeQuickFilter = 'ALL';
+    let searchQuery = '';
 
     window.addEventListener('DOMContentLoaded', async () => {
       loadSavedConfig();
@@ -840,10 +949,12 @@
       return { panel, blockId, clave, hitoClave };
     }
 
-    function normalizarEstatusMatriz(pct, estatusRaw) {
+    function normalizarEstatusMatriz(pct, estatusRaw, row = {}) {
       const nPct = Number(pct || 0);
       if (nPct === 100) return 'Concluido (100%)';
-      if (estatusRaw === 'En Espera Tercero (Art. 6)') return 'En Espera Tercero (Art. 6)';
+      const esArt6 = String(row.vinculo_art6 || '').toUpperCase().startsWith('SÍ') ||
+                     estatusRaw === 'En Espera Tercero (Art. 6)';
+      if (esArt6) return 'En Espera Tercero (Art. 6)';
       if (estatusRaw === 'Validación' || nPct >= 75) return 'Validación';
       return 'En Proceso';
     }
@@ -883,6 +994,10 @@
         docsFinales.push({ name: 'Soporte_Drive', url: row.drive_url, subcarpeta: '' });
       }
 
+      const esArt6 = String(row.vinculo_art6 || '').toUpperCase().startsWith('SÍ') ||
+                     row.estatus === 'En Espera Tercero (Art. 6)' ||
+                     row.status === 'En Espera Tercero (Art. 6)';
+
       return {
         id: clave,
         clave_accion: clave,
@@ -897,8 +1012,9 @@
         legal: row.fundamento_juridico || row.legal || '',
         task: row.sugerencia_expediente_tecnico || row.docRequerido || row.task || row.accion_especifica || row.hito || '',
         law_term: row.tercero_externo || row.terceroNombre || row.etiqueta_tramite || row.law_term || 'Plazo de liquidación',
-        status: normalizarEstatusMatriz(pct, row.estatus || row.status),
+        status: normalizarEstatusMatriz(pct, row.estatus || row.status, row),
         pct,
+        es_art6: esArt6,
         docs: docsFinales,
         justification: row.nota_auditoria || row.cita_textual_literal || row.justification || '',
         audited_by: row.instancia_responsable || row.responsable || row.audited_by || 'Admin',
@@ -982,7 +1098,6 @@
           clave_hito: item.clave_hito,
           consecutivo_num: item.consecutivo_num,
           panel: item.panel,
-          area: item.area,
           hito: item.hito,
           accion_especifica: item.accion_especifica,
           instancia_responsable: item.responsable,
@@ -991,8 +1106,7 @@
           avance: item.pct,
           fundamento_juridico: item.legal,
           sugerencia_expediente_tecnico: item.task,
-          tercero_externo: item.law_term,
-          bloque_estrategico: `Bloque ${item.block_id}`
+          tercero_externo: item.law_term
         }));
 
         const { error } = await supabaseClient
@@ -1020,48 +1134,144 @@
         .subscribe();
     }
 
+    function setSearchQuery(val) {
+      searchQuery = String(val || '').trim().toLowerCase();
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !searchQuery && activeQuickFilter === 'ALL');
+      renderDashboard();
+    }
+
+    function setQuickFilter(filterName) {
+      activeQuickFilter = filterName;
+      ['ALL', 'CONCLUIDAS', 'PENDIENTES', 'ART6', 'CON_DRIVE', 'SIN_DRIVE'].forEach(key => {
+        const btn = document.getElementById(`qf-${key}`);
+        if (!btn) return;
+        if (key === filterName) {
+          btn.className = "px-2.5 py-1.5 rounded-lg font-bold bg-indigo-600 text-white transition";
+        } else {
+          btn.className = "px-2.5 py-1.5 rounded-lg font-semibold bg-slate-950 text-slate-300 border border-slate-700 hover:border-slate-500 transition";
+        }
+      });
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !searchQuery && activeQuickFilter === 'ALL');
+      renderDashboard();
+    }
+
+    function clearFilters() {
+      searchQuery = '';
+      const input = document.getElementById('search-input');
+      if (input) input.value = '';
+      setQuickFilter('ALL');
+    }
+
+    function matchesFilters(item) {
+      const hasDrive = Array.isArray(item.docs) && item.docs.some(d => d && (d.url || d.name));
+      if (activeQuickFilter === 'CONCLUIDAS' && Number(item.pct) < 100) return false;
+      if (activeQuickFilter === 'PENDIENTES' && Number(item.pct) >= 100) return false;
+      if (activeQuickFilter === 'ART6' && !item.es_art6 && item.status !== 'En Espera Tercero (Art. 6)') return false;
+      if (activeQuickFilter === 'CON_DRIVE' && !hasDrive) return false;
+      if (activeQuickFilter === 'SIN_DRIVE' && hasDrive) return false;
+
+      if (!searchQuery) return true;
+      const haystack = [
+        item.id, item.name, item.hito, item.panel, item.legal, item.law_term, item.justification
+      ].join(' ').toLowerCase();
+      return haystack.includes(searchQuery);
+    }
+
     function renderDashboard() {
       let totalSolved = 0;
       let totalPctSum = 0;
+      let totalArt6 = 0;
+      let totalConDrive = 0;
+      let totalVisible = 0;
       const count = actionsData.length;
+
+      actionsData.forEach(item => {
+        if (item.es_art6 || item.status === 'En Espera Tercero (Art. 6)') totalArt6++;
+        if (Array.isArray(item.docs) && item.docs.some(d => d && (d.url || d.name))) totalConDrive++;
+      });
 
       const titleEl = document.getElementById('main-matrix-title');
       if (titleEl) {
         titleEl.textContent = `Matriz de 4 Pilares Mandatorios • Cómputo Real de ${count} Acciones`;
       }
 
+      const art6Badge = document.getElementById('kpi-art6-badge');
+      if (art6Badge) art6Badge.textContent = `⚖️ ${totalArt6} Terceros (Art. 6)`;
+
+      const driveBadge = document.getElementById('kpi-drive-badge');
+      if (driveBadge) driveBadge.textContent = `📁 ${totalConDrive} con Soporte Drive`;
+
       for (let b = 1; b <= 4; b++) {
-        const blockItems = actionsData.filter(i => i.block_id === b);
-        const bCount = blockItems.length;
-        const bSolved = blockItems.filter(i => i.status === 'Concluido (100%)' || i.pct === 100).length;
-        const bPctAvg = bCount > 0 ? (blockItems.reduce((acc, curr) => acc + (curr.pct || 0), 0) / bCount) : 0;
+        const allBlockItems = actionsData.filter(i => i.block_id === b);
+        const visibleBlockItems = allBlockItems.filter(matchesFilters);
+        totalVisible += visibleBlockItems.length;
+
+        const bCount = allBlockItems.length;
+        const bSolved = allBlockItems.filter(i => i.status === 'Concluido (100%)' || Number(i.pct) === 100).length;
+        const bPctAvg = bCount > 0 ? (allBlockItems.reduce((acc, curr) => acc + (Number(curr.pct) || 0), 0) / bCount) : 0;
 
         totalSolved += bSolved;
-        totalPctSum += blockItems.reduce((acc, curr) => acc + (curr.pct || 0), 0);
+        totalPctSum += allBlockItems.reduce((acc, curr) => acc + (Number(curr.pct) || 0), 0);
 
         const pctEl = document.getElementById(`b${b}-pct`);
         const concluidasEl = document.getElementById(`b${b}-concluidas`);
+        const barEl = document.getElementById(`b${b}-bar`);
         const listEl = document.getElementById(`b${b}-list`);
 
         if (pctEl) pctEl.textContent = `${Math.round(bPctAvg)}%`;
         if (concluidasEl) concluidasEl.textContent = `${bSolved} de ${bCount} Concluidas`;
+        if (barEl) barEl.style.width = `${Math.round(bPctAvg)}%`;
 
         if (listEl) {
-          listEl.innerHTML = blockItems.map(item => `
-            <div onclick="openBlockModal(${b})" class="p-2 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 flex items-center justify-between text-xs cursor-pointer group transition">
-              <div class="flex items-center space-x-2 truncate pr-2">
-                <span class="w-2 h-2 rounded-full ${getStatusDotColor(item.status)} flex-shrink-0"></span>
-                <span class="text-slate-300 font-medium truncate group-hover:text-white">${escapeHtml(item.name)}</span>
+          if (visibleBlockItems.length === 0) {
+            listEl.innerHTML = `<div class="p-4 text-center text-[11px] text-slate-500 italic">Sin coincidencias con el filtro actual.</div>`;
+          } else {
+            listEl.innerHTML = visibleBlockItems.map(item => {
+              const hasDrive = Array.isArray(item.docs) && item.docs.some(d => d && (d.url || d.name));
+              const isArt6 = item.es_art6 || item.status === 'En Espera Tercero (Art. 6)';
+
+              return `
+              <div onclick="openBlockModal(${b}, '${escapeHtml(item.id)}')" title="[${escapeHtml(item.id)}] ${escapeHtml(item.name)}" class="p-2.5 rounded-lg bg-slate-950/90 border border-slate-800 hover:border-indigo-500/50 flex flex-col gap-1.5 text-xs cursor-pointer group transition">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-start space-x-2 min-w-0">
+                    <span class="w-2 h-2 mt-1.5 rounded-full ${getStatusDotColor(item.status)} flex-shrink-0"></span>
+                    <span class="text-slate-200 font-medium line-clamp-2 leading-snug group-hover:text-white">${escapeHtml(item.name)}</span>
+                  </div>
+                  <span class="font-mono text-[11px] font-bold shrink-0 ${getPctTextColor(item.pct)}">${item.pct}%</span>
+                </div>
+                <div class="flex items-center justify-between pl-4 text-[10px]">
+                  <span class="font-mono text-slate-500 truncate">${escapeHtml(item.id)}</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    ${isArt6 ? `<span class="px-1.5 py-0.2 rounded bg-amber-950 text-amber-300 border border-amber-800/80 font-bold">Art. 6</span>` : ''}
+                    ${hasDrive
+                      ? `<span class="px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-300 border border-cyan-800/80 font-semibold">📁 ${item.docs.length}</span>`
+                      : `<span class="px-1.5 py-0.2 rounded bg-slate-900 text-slate-500 border border-slate-800">Sin doc</span>`
+                    }
+                  </div>
+                </div>
               </div>
-              <span class="font-mono text-[11px] font-bold ${getPctTextColor(item.pct)}">${item.pct}%</span>
-            </div>
-          `).join('');
+              `;
+            }).join('');
+          }
         }
       }
 
       const globalAvg = count > 0 ? (totalPctSum / count) : 0;
+      const pendientesCount = Math.max(0, count - totalSolved);
       document.getElementById('global-pct').textContent = `${globalAvg.toFixed(1)}%`;
       document.getElementById('global-solventadas').textContent = `(${totalSolved} de ${count} Solventadas)`;
+
+      const pendBadge = document.getElementById('kpi-pendientes-badge');
+      if (pendBadge) pendBadge.textContent = `⏳ ${pendientesCount} Pendientes (<100%)`;
+
+      const filterSummary = document.getElementById('filter-status-summary');
+      if (filterSummary) {
+        filterSummary.textContent = (activeQuickFilter === 'ALL' && !searchQuery)
+          ? `Mostrando las ${count} acciones`
+          : `Mostrando ${totalVisible} de ${count} acciones filtradas`;
+      }
 
       const circle = document.getElementById('global-circle');
       if (circle) {
@@ -1083,7 +1293,7 @@
       return 'text-amber-400';
     }
 
-    function openBlockModal(blockId) {
+    function openBlockModal(blockId, focusActionId = null) {
       currentOpenBlock = blockId;
       const modal = document.getElementById('block-modal');
       const badge = document.getElementById('modal-block-badge');
@@ -1102,6 +1312,17 @@
 
       renderModalActions(blockId);
       modal.classList.remove('hidden');
+
+      if (focusActionId) {
+        setTimeout(() => {
+          const cardEl = document.getElementById(`card-${focusActionId}`);
+          if (cardEl) {
+            cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            cardEl.classList.add('ring-2', 'ring-indigo-500');
+            setTimeout(() => cardEl.classList.remove('ring-2', 'ring-indigo-500'), 1800);
+          }
+        }, 60);
+      }
     }
 
     function closeBlockModal() {
@@ -1113,12 +1334,21 @@
       return `https://drive.google.com/drive/folders/${idFolder}`;
     }
 
+    function setSaveStatus(text, isError = false) {
+      const el = document.getElementById('modal-save-indicator');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isError
+        ? "text-[11px] text-rose-400 font-semibold"
+        : "text-[11px] text-emerald-400 font-semibold";
+    }
+
     function renderModalActions(blockId) {
       const container = document.getElementById('modal-actions-container');
       const items = actionsData.filter(i => i.block_id === blockId);
 
-      const bSolved = items.filter(i => i.status === 'Concluido (100%)' || i.pct === 100).length;
-      const bPct = items.length > 0 ? Math.round(items.reduce((a, c) => a + (c.pct || 0), 0) / items.length) : 0;
+      const bSolved = items.filter(i => i.status === 'Concluido (100%)' || Number(i.pct) === 100).length;
+      const bPct = items.length > 0 ? Math.round(items.reduce((a, c) => a + (Number(c.pct) || 0), 0) / items.length) : 0;
       document.getElementById('modal-block-counter').textContent = `${bSolved} de ${items.length} Concluidas (${bPct}%)`;
 
       container.innerHTML = items.map((item, index) => {
@@ -1126,7 +1356,7 @@
         const driveFolderUrl = getDriveFolderUrl(item.panel);
 
         return `
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 space-y-4 hover:border-slate-700 transition" id="card-${item.id}">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 space-y-4 hover:border-slate-700 transition" id="card-${escapeHtml(item.id)}">
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
             <div class="flex items-center space-x-3 flex-1">
@@ -1134,19 +1364,22 @@
                 ${item.num || index + 1}
               </span>
               <div class="flex-1">
-                <span class="text-[11px] font-mono text-indigo-400 font-semibold">[${escapeHtml(item.id)}] • Panel ${escapeHtml(item.panel || 'A')}</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[11px] font-mono text-indigo-400 font-semibold">[${escapeHtml(item.id)}] • Panel ${escapeHtml(item.panel || 'A')}</span>
+                  ${item.es_art6 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800">⚖️ Protegida Art. 6</span>` : ''}
+                </div>
                 <input type="text" value="${escapeHtml(item.name)}"
-                  onchange="updateActionField('${item.id}', 'name', this.value)"
-                  class="w-full bg-slate-900 border border-transparent hover:border-slate-700 focus:border-indigo-500 rounded px-2 py-0.5 text-sm font-bold text-white outline-none transition"
+                  onchange="updateActionField('${escapeHtml(item.id)}', 'name', this.value)"
+                  class="w-full mt-1 bg-slate-900 border border-transparent hover:border-slate-700 focus:border-indigo-500 rounded px-2 py-1 text-sm font-bold text-white outline-none transition"
                   title="Clic para editar el título de la acción"
                 >
               </div>
             </div>
             <div class="flex items-center space-x-2">
-              <span class="px-2.5 py-0.5 rounded text-xs font-mono font-bold ${item.pct === 100 ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-slate-800 text-slate-300'}" id="badge-pct-${item.id}">
+              <span class="px-2.5 py-0.5 rounded text-xs font-mono font-bold ${Number(item.pct) === 100 ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-slate-800 text-slate-300'}" id="badge-pct-${escapeHtml(item.id)}">
                 ${item.pct}%
               </span>
-              <button onclick="deleteAction('${item.id}')" title="Eliminar de Supabase" class="text-rose-400 hover:text-rose-300 p-1.5 rounded hover:bg-slate-800 transition">
+              <button onclick="deleteAction('${escapeHtml(item.id)}')" title="Eliminar de Supabase" class="text-rose-400 hover:text-rose-300 p-1.5 rounded hover:bg-slate-800 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
               </button>
             </div>
@@ -1156,21 +1389,21 @@
             <div class="bg-slate-900/90 p-3 rounded-lg border border-slate-800 flex flex-col justify-between">
               <label class="text-[10px] uppercase font-bold text-indigo-400 mb-1">⚖️ Fundamento Legal Específico:</label>
               <textarea rows="2"
-                onchange="updateActionField('${item.id}', 'legal', this.value)"
+                onchange="updateActionField('${escapeHtml(item.id)}', 'legal', this.value)"
                 class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-slate-300 text-xs focus:border-indigo-500 outline-none resize-none">${escapeHtml(item.legal || '')}</textarea>
             </div>
 
             <div class="bg-slate-900/90 p-3 rounded-lg border border-slate-800 flex flex-col justify-between">
               <label class="text-[10px] uppercase font-bold text-amber-400 mb-1">📋 Criterio / Entregable Requerido:</label>
               <textarea rows="2"
-                onchange="updateActionField('${item.id}', 'task', this.value)"
+                onchange="updateActionField('${escapeHtml(item.id)}', 'task', this.value)"
                 class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-slate-300 text-xs focus:border-indigo-500 outline-none resize-none">${escapeHtml(item.task || '')}</textarea>
             </div>
 
             <div class="bg-slate-900/90 p-3 rounded-lg border border-slate-800 flex flex-col justify-between">
               <label class="text-[10px] uppercase font-bold text-emerald-400 mb-1">⏳ Tercero / Plazo / Salvedad Art. 6:</label>
               <textarea rows="2"
-                onchange="updateActionField('${item.id}', 'law_term', this.value)"
+                onchange="updateActionField('${escapeHtml(item.id)}', 'law_term', this.value)"
                 class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-slate-300 text-xs focus:border-indigo-500 outline-none resize-none">${escapeHtml(item.law_term || '')}</textarea>
             </div>
           </div>
@@ -1178,7 +1411,7 @@
           <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1.5">Estatus Normativo:</label>
-              <select onchange="updateActionStatus('${item.id}', this.value)" class="w-full bg-slate-950 border border-slate-700 text-slate-100 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer">
+              <select onchange="updateActionStatus('${escapeHtml(item.id)}', this.value)" class="w-full bg-slate-950 border border-slate-700 text-slate-100 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer">
                 <option value="Concluido (100%)" ${item.status === 'Concluido (100%)' ? 'selected' : ''}>🟢 Concluido (100%)</option>
                 <option value="En Proceso" ${item.status === 'En Proceso' ? 'selected' : ''}>🔵 En Proceso</option>
                 <option value="Validación" ${item.status === 'Validación' ? 'selected' : ''}>🟣 Validación</option>
@@ -1189,11 +1422,11 @@
             <div>
               <div class="flex justify-between items-center mb-1.5">
                 <label class="text-xs font-semibold text-slate-300">Porcentaje de Avance Acreditado:</label>
-                <span class="text-sm font-black text-indigo-400 font-mono" id="val-pct-${item.id}">${item.pct}%</span>
+                <span class="text-sm font-black text-indigo-400 font-mono" id="val-pct-${escapeHtml(item.id)}">${item.pct}%</span>
               </div>
               <input type="range" min="0" max="100" step="5" value="${item.pct}"
-                oninput="onSliderInput('${item.id}', this.value)"
-                onchange="updateActionPct('${item.id}', this.value)"
+                oninput="onSliderInput('${escapeHtml(item.id)}', this.value)"
+                onchange="updateActionPct('${escapeHtml(item.id)}', this.value)"
                 class="w-full"
               >
             </div>
@@ -1210,7 +1443,7 @@
                 </a>
               </div>
 
-              <div class="space-y-1.5 pt-1" id="doc-list-${item.id}">
+              <div class="space-y-1.5 pt-1" id="doc-list-${escapeHtml(item.id)}">
                 ${docsArray.length > 0 ? docsArray.map((doc, dIdx) => `
                   <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded p-1.5 text-[11px]">
                     <div class="flex items-center space-x-2 truncate pr-2">
@@ -1220,14 +1453,14 @@
                         : `<span class="text-slate-300 truncate">${escapeHtml(doc.name || 'documento.pdf')}</span>`
                       }
                     </div>
-                    <button onclick="removeDocFromAction('${item.id}', ${dIdx})" class="text-slate-500 hover:text-rose-400 transition ml-2">
+                    <button onclick="removeDocFromAction('${escapeHtml(item.id)}', ${dIdx})" class="text-slate-500 hover:text-rose-400 transition ml-2">
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                     </button>
                   </div>
                 `).join('') : `<p class="text-[11px] text-slate-500 italic">Sin archivos registrados aún en evidencias_expedientes_v2.</p>`}
               </div>
 
-              <button onclick="addDocToAction('${item.id}')" class="w-full mt-2 py-1 px-2 border border-dashed border-slate-700 hover:border-indigo-500 text-slate-400 hover:text-indigo-300 rounded text-[11px] flex items-center justify-center gap-1 transition">
+              <button onclick="addDocToAction('${escapeHtml(item.id)}')" class="w-full mt-2 py-1 px-2 border border-dashed border-slate-700 hover:border-indigo-500 text-slate-400 hover:text-indigo-300 rounded text-[11px] flex items-center justify-center gap-1 transition">
                 + Agregar documento / enlace Drive
               </button>
             </div>
@@ -1237,7 +1470,7 @@
                 BITÁCORA / NOTA DE AUDITORÍA:
               </label>
               <textarea rows="4"
-                onchange="updateActionField('${item.id}', 'justification', this.value)"
+                onchange="updateActionField('${escapeHtml(item.id)}', 'justification', this.value)"
                 placeholder="Escribe aquí las observaciones del avance auditado, cotejo contra ASEG o notas..."
                 class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-slate-200 text-xs focus:border-indigo-500 outline-none resize-none flex-1">${escapeHtml(item.justification || '')}</textarea>
               <div class="flex items-center justify-between text-[10px] text-slate-500 mt-2">
@@ -1324,6 +1557,7 @@
       }
 
       await saveActionToSupabase(item);
+      renderDashboard();
       renderModalActions(currentOpenBlock);
     }
 
@@ -1351,59 +1585,64 @@
       }
 
       await saveActionToSupabase(item);
+      renderDashboard();
       renderModalActions(currentOpenBlock);
     }
 
-async function saveActionToSupabase(item) {
-  localStorage.setItem('matriz_4_cached_data', JSON.stringify(actionsData));
-  if (!supabaseClient) return;
+    async function saveActionToSupabase(item) {
+      localStorage.setItem('matriz_4_cached_data', JSON.stringify(actionsData));
+      if (!supabaseClient) return;
 
-  const clave = String(item.clave_accion || item.id || '').trim();
-  if (!clave) {
-    console.warn("No se puede guardar una acción sin clave_accion.");
-    return;
-  }
+      const clave = String(item.clave_accion || item.id || '').trim();
+      if (!clave) {
+        console.warn("No se puede guardar una acción sin clave_accion.");
+        return;
+      }
 
-  const hitoClave = String(item.clave_hito || clave.split('-A-')[0] || '').trim();
-  const docsArray = Array.isArray(item.docs) ? item.docs : [];
-  const ultimoDocConUrl = [...docsArray].reverse().find(d => d && d.url);
-  const raw = item._raw || {};
+      const hitoClave = String(item.clave_hito || clave.split('-A-')[0] || '').trim();
+      const docsArray = Array.isArray(item.docs) ? item.docs : [];
+      const ultimoDocConUrl = [...docsArray].reverse().find(d => d && d.url);
+      const raw = item._raw || {};
 
-  const payloadAccion = {
-    clave_accion: clave,
-    clave_hito: hitoClave,
-    consecutivo_num: Number(item.consecutivo_num ?? item.num ?? raw.consecutivo_num ?? 1),
-    panel: item.panel || raw.panel || 'A',
-    hito: item.hito || raw.hito || item.name,
-    accion_especifica: item.name,
-    instancia_responsable: item.audited_by || raw.instancia_responsable || 'Admin',
-    estatus: mapearEstatusAQuorumV2(item.status, item.pct),
-    avance_porcentaje: Number(item.pct || 0),
-    avance: Number(item.pct || 0),
-    fundamento_juridico: item.legal || '',
-    sugerencia_expediente_tecnico: item.task || '',
-    tercero_externo: item.law_term || '',
-    nota_auditoria: item.justification || '',
-    drive_url: ultimoDocConUrl ? ultimoDocConUrl.url : (raw.drive_url || '')
-  };
+      const payloadAccion = {
+        clave_accion: clave,
+        clave_hito: hitoClave,
+        consecutivo_num: Number(item.consecutivo_num ?? item.num ?? raw.consecutivo_num ?? 1),
+        panel: item.panel || raw.panel || 'A',
+        hito: item.hito || raw.hito || item.name,
+        accion_especifica: item.name,
+        instancia_responsable: item.audited_by || raw.instancia_responsable || 'Admin',
+        estatus: mapearEstatusAQuorumV2(item.status, item.pct),
+        avance_porcentaje: Number(item.pct || 0),
+        avance: Number(item.pct || 0),
+        fundamento_juridico: item.legal || '',
+        sugerencia_expediente_tecnico: item.task || '',
+        tercero_externo: item.law_term || '',
+        nota_auditoria: item.justification || '',
+        drive_url: ultimoDocConUrl ? ultimoDocConUrl.url : (raw.drive_url || '')
+      };
 
-  try {
-    const { error } = await supabaseClient
-      .from('acciones_transicion_v2')
-      .upsert([payloadAccion], { onConflict: 'clave_accion' });
+      setSaveStatus("⏳ Guardando...");
+      try {
+        const { error } = await supabaseClient
+          .from('acciones_transicion_v2')
+          .upsert([payloadAccion], { onConflict: 'clave_accion' });
 
-    if (error) throw error;
+        if (error) throw error;
 
-    await supabaseClient.from('auditoria_trazabilidad_v2').insert([{
-      fecha_hora: new Date().toISOString(),
-      usuario: 'matriz_4_v2',
-      accion: `[MATRIZ_4_V2] Actualización de ${clave}`,
-      detalles: { pct: item.pct, status: item.status, block_id: item.block_id }
-    }]);
-  } catch (e) {
-    console.error("Error al actualizar acciones_transicion_v2:", e?.message || e, e);
-  }
-}
+        await supabaseClient.from('auditoria_trazabilidad_v2').insert([{
+          fecha_hora: new Date().toISOString(),
+          usuario: 'matriz_4_v2',
+          accion: `[MATRIZ_4_V2] Actualización de ${clave}`,
+          detalles: { pct: item.pct, status: item.status, block_id: item.block_id }
+        }]);
+
+        setSaveStatus(`✓ Guardado (${new Date().toLocaleTimeString()})`);
+      } catch (e) {
+        console.error("Error al actualizar acciones_transicion_v2:", e?.message || e, e);
+        setSaveStatus("✕ Error al guardar en Supabase", true);
+      }
+    }
 
     async function addNewCustomAction() {
       const name = prompt("Nombre de la nueva Acción:");
@@ -1422,7 +1661,6 @@ async function saveActionToSupabase(item) {
         clave_hito: claveHito,
         consecutivo_num: newNum,
         panel,
-        area: `Bloque ${currentOpenBlock}`,
         hito: name,
         block_id: currentOpenBlock,
         num: newNum,
@@ -1432,6 +1670,7 @@ async function saveActionToSupabase(item) {
         law_term: "Plazo de liquidación",
         status: "En Proceso",
         pct: 0,
+        es_art6: false,
         docs: [],
         justification: "",
         audited_by: "Admin"
@@ -1494,3 +1733,4 @@ async function saveActionToSupabase(item) {
   </script>
 </body>
 </html>
+```[cite: 10]
