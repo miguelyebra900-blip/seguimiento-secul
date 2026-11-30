@@ -15484,22 +15484,37 @@ function diagnosticarPartidaCierre(p) {
         return { totalSaldo, totalDeudor, totalAcreedor, totalArchivos, totalCarpetas };
     }
 
-    window.editarPuntoBrujulaBalanza = function (seccion, idx) {
+window.editarPuntoBrujulaBalanza = function (seccion, idx) {
         const t = obtenerTotalesActualesBalanza();
         const actual = obtenerPuntosBrujulaBalanza(t.totalSaldo, t.totalDeudor, t.totalAcreedor, t.totalArchivos, t.totalCarpetas);
         const lista = actual[seccion] || [];
         const itemActual = normalizarItemBrujula(lista[idx]);
 
-        const nuevoTecnico = prompt("1/2 · Editar descripción técnica / jurídica:", itemActual.tecnico);
+        const nuevoTecnico = prompt("Editar punto clave (texto técnico / normativo):", itemActual.tecnico);
         if (nuevoTecnico === null) return;
         const limpioTecnico = nuevoTecnico.trim();
         if (!limpioTecnico) return;
 
-        const nuevoOperativo = prompt("2/2 · Editar explicación operativa para gerencia (se destacará en verde fuerte; deja vacío si no aplica):", itemActual.operativo);
+        lista[idx] = {
+            tecnico: limpioTecnico,
+            operativo: itemActual.operativo || ""
+        };
+        actual[seccion] = lista;
+        guardarPuntosBrujulaBalanza(actual);
+        window.abrirModalGraficoBalanza();
+    };
+
+    window.editarOperativoBrujulaBalanza = function (seccion, idx) {
+        const t = obtenerTotalesActualesBalanza();
+        const actual = obtenerPuntosBrujulaBalanza(t.totalSaldo, t.totalDeudor, t.totalAcreedor, t.totalArchivos, t.totalCarpetas);
+        const lista = actual[seccion] || [];
+        const itemActual = normalizarItemBrujula(lista[idx]);
+
+        const nuevoOperativo = prompt("Editar descripción operativa para gerencia (letras verdes):", itemActual.operativo || "");
         if (nuevoOperativo === null) return;
 
         lista[idx] = {
-            tecnico: limpioTecnico,
+            tecnico: itemActual.tecnico,
             operativo: nuevoOperativo.trim()
         };
         actual[seccion] = lista;
@@ -15508,10 +15523,10 @@ function diagnosticarPartidaCierre(p) {
     };
 
     window.agregarPuntoBrujulaBalanza = function (seccion) {
-        const nuevoTecnico = prompt("1/2 · Escribe el punto técnico o acción estratégica:");
+        const nuevoTecnico = prompt("1/2 · Escribe el nuevo punto clave o acción estratégica:");
         if (!nuevoTecnico || !nuevoTecnico.trim()) return;
 
-        const nuevoOperativo = prompt("2/2 · Escribe la explicación operativa sencilla para gerencia (se destacará en verde fuerte):");
+        const nuevoOperativo = prompt("2/2 · Escribe la descripción operativa sencilla para gerencia (en verde fuerte):");
         if (nuevoOperativo === null) return;
 
         const t = obtenerTotalesActualesBalanza();
@@ -15535,12 +15550,6 @@ function diagnosticarPartidaCierre(p) {
         lista.splice(idx, 1);
         actual[seccion] = lista;
         guardarPuntosBrujulaBalanza(actual);
-        window.abrirModalGraficoBalanza();
-    };
-
-    window.restablecerBrujulaBalanza = function () {
-        if (!confirm("¿Restablecer los 3 puntos base recomendados en cada tarjeta?")) return;
-        localStorage.removeItem(STORAGE_KEY_BRUJULA_BALANZA);
         window.abrirModalGraficoBalanza();
     };
 
@@ -15624,27 +15633,32 @@ function diagnosticarPartidaCierre(p) {
         const renderListaEditable = (seccion, items) => items.map((rawItem, idx) => {
             const item = normalizarItemBrujula(rawItem);
             return `
-                <li class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                    <div class="space-y-1 min-w-0">
-                        <span class="text-[11px] text-slate-700 leading-snug block">
+                <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-[11px] text-slate-700 leading-snug min-w-0">
                             <strong class="text-slate-900">${idx + 1}.</strong> ${item.tecnico}
                         </span>
-                        ${item.operativo
-                            ? `<span class="text-[11px] font-bold text-emerald-800 leading-snug block pl-3 border-l-2 border-emerald-600">
-                                   ${item.operativo}
-                               </span>`
-                            : ""}
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="window.editarPuntoBrujulaBalanza('${seccion}', ${idx})"
+                                    class="px-1.5 py-0.5 rounded bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold"
+                                    title="Editar punto clave">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button type="button" onclick="window.eliminarPuntoBrujulaBalanza('${seccion}', ${idx})"
+                                    class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold"
+                                    title="Eliminar punto y su descripción verde">
+                                ✕
+                            </button>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="window.editarPuntoBrujulaBalanza('${seccion}', ${idx})"
-                                class="px-1.5 py-0.5 rounded bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold"
-                                title="Editar punto y explicación operativa">
+                    <div class="flex items-start justify-between gap-2 pl-2.5 border-l-2 border-emerald-600">
+                        <span class="text-[11px] font-bold text-emerald-800 leading-snug min-w-0">
+                            ${item.operativo || "Sin descripción operativa aún."}
+                        </span>
+                        <button type="button" onclick="window.editarOperativoBrujulaBalanza('${seccion}', ${idx})"
+                                class="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold shrink-0"
+                                title="Editar descripción operativa en verde">
                             <i class="fa-solid fa-pen"></i>
-                        </button>
-                        <button type="button" onclick="window.eliminarPuntoBrujulaBalanza('${seccion}', ${idx})"
-                                class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold"
-                                title="Eliminar punto">
-                            ✕
                         </button>
                     </div>
                 </li>
@@ -15686,17 +15700,10 @@ function diagnosticarPartidaCierre(p) {
                     <div class="space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <span class="px-2.5 py-0.5 rounded-md bg-emerald-700 text-white font-mono-code font-bold text-[10px]">3. QUÉ HAY QUE HACER PARA LLEGAR</span>
-                            <div class="flex items-center gap-1">
-                                <button type="button" onclick="window.agregarPuntoBrujulaBalanza('hacer')"
-                                        class="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-[10px]">
-                                    + Agregar
-                                </button>
-                                <button type="button" onclick="window.restablecerBrujulaBalanza()"
-                                        class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-[10px]"
-                                        title="Restablecer puntos base">
-                                    Reset
-                                </button>
-                            </div>
+                            <button type="button" onclick="window.agregarPuntoBrujulaBalanza('hacer')"
+                                    class="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                                + Agregar
+                            </button>
                         </div>
                         <ul class="space-y-1.5">${renderListaEditable("hacer", puntos.hacer)}</ul>
                     </div>
