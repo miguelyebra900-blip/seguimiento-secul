@@ -16187,6 +16187,8 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
 
 (function reforzarAuditoriaYAvanceGlobal() {
     let filtroAuditoriaActivo = "TODAS";
+    let chartAuditoriaComposicion = null;
+    let chartAuditoriaPaneles = null;
 
     function obtenerListaAccionesAuditoria() {
         if (typeof accionesDataset !== "undefined" && Array.isArray(accionesDataset) && accionesDataset.length > 0) {
@@ -16213,6 +16215,146 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
         }
     }
 
+    function renderizarGraficasEjecutivasAuditoria(lista, concluidas, pendientes, art6, kpiVal) {
+        if (typeof Chart === "undefined") return;
+        const hasDataLabels = typeof ChartDataLabels !== "undefined";
+
+        // 1. Gráfica de Composición: Concluidas (100%) vs. En Proceso (Internas) vs. En Proceso (Art. 6 Terceros)
+        const abiertasInternas = pendientes.filter(a => {
+            const v = String(a.vinculo_art6 || a.tercero || "").toUpperCase();
+            return !(v.includes("SÍ") || v.includes("SI") || v.includes("TERCERO"));
+        });
+        const abiertasArt6 = pendientes.filter(a => {
+            const v = String(a.vinculo_art6 || a.tercero || "").toUpperCase();
+            return v.includes("SÍ") || v.includes("SI") || v.includes("TERCERO");
+        });
+
+        const ctxComp = document.getElementById("canvasAuditoriaComposicion")?.getContext("2d");
+        if (ctxComp) {
+            if (chartAuditoriaComposicion) chartAuditoriaComposicion.destroy();
+            chartAuditoriaComposicion = new Chart(ctxComp, {
+                type: "doughnut",
+                data: {
+                    labels: [
+                        `Concluidas al 100% (${concluidas.length})`,
+                        `Abiertas Internas (${abiertasInternas.length})`,
+                        `Abiertas Art. 6 Terceros (${abiertasArt6.length})`
+                    ],
+                    datasets: [{
+                        data: [concluidas.length, abiertasInternas.length, abiertasArt6.length],
+                        backgroundColor: ["#059669", "#1e3a8a", "#d97706"],
+                        borderWidth: 2,
+                        borderColor: "#ffffff"
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "62%",
+                    onClick: (_, elements) => {
+                        if (!elements || !elements.length) return;
+                        const idx = elements[0].index;
+                        if (idx === 0) window.filtrarAuditoriaIntegral("CONCLUIDAS");
+                        else if (idx === 1) window.filtrarAuditoriaIntegral("PENDIENTES");
+                        else if (idx === 2) window.filtrarAuditoriaIntegral("ART6");
+                    },
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                            labels: { boxWidth: 10, font: { size: 10, weight: "bold" } }
+                        },
+                        datalabels: hasDataLabels ? {
+                            color: "#ffffff",
+                            font: { weight: "bold", size: 11 },
+                            formatter: val => (val > 0 ? val : "")
+                        } : false
+                    }
+                },
+                plugins: hasDataLabels ? [ChartDataLabels] : []
+            });
+        }
+
+        // 2. Gráfica de Avance Ponderado vs. Brecha por Panel (A–J)
+        const panelesOrden = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"].filter(p =>
+            lista.some(a => (a.panel || "").toUpperCase() === p)
+        );
+
+        const avancesPanel = panelesOrden.map(p => {
+            const sub = lista.filter(a => (a.panel || "").toUpperCase() === p);
+            if (!sub.length) return 0;
+            const suma = sub.reduce((acc, a) => acc + Number(a.avance ?? a.avance_porcentaje ?? 0), 0);
+            return Math.round(suma / sub.length);
+        });
+        const brechasPanel = avancesPanel.map(v => Math.max(0, 100 - v));
+
+        const ctxPanel = document.getElementById("canvasAuditoriaPaneles")?.getContext("2d");
+        if (ctxPanel) {
+            if (chartAuditoriaPaneles) chartAuditoriaPaneles.destroy();
+            chartAuditoriaPaneles = new Chart(ctxPanel, {
+                type: "bar",
+                data: {
+                    labels: panelesOrden.map(p => `Panel ${p}`),
+                    datasets: [
+                        {
+                            label: "Avance (%)",
+                            data: avancesPanel,
+                            backgroundColor: "#1e3a8a",
+                            borderRadius: 4
+                        },
+                        {
+                            label: "Brecha (%)",
+                            data: brechasPanel,
+                            backgroundColor: "#e2e8f0",
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            stacked: true,
+                            ticks: { font: { size: 10, weight: "bold" } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            stacked: true,
+                            max: 100,
+                            ticks: { font: { size: 9 }, callback: v => `${v}%` }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                            labels: { boxWidth: 10, font: { size: 10, weight: "bold" } }
+                        },
+                        datalabels: hasDataLabels ? {
+                            color: ctx => (ctx.datasetIndex === 0 ? "#ffffff" : "#475569"),
+                            font: { weight: "bold", size: 9 },
+                            formatter: (val, ctx) => (ctx.datasetIndex === 0 && val >= 20 ? `${val}%` : "")
+                        } : false
+                    }
+                },
+                plugins: hasDataLabels ? [ChartDataLabels] : []
+            });
+        }
+
+        const fichaGerencial = document.getElementById("ficha-gerencial-auditoria-87");
+        if (fichaGerencial) {
+            fichaGerencial.innerHTML = `
+                <div class="text-[10px] font-mono-code font-bold uppercase tracking-wider text-indigo-800">
+                    Lectura Ejecutiva del ${kpiVal}
+                </div>
+                <ul class="space-y-1.5 text-[11px] text-slate-700 leading-snug">
+                    <li><strong class="text-slate-900">1. Avance real:</strong> El <strong>${kpiVal}</strong> suma tanto las <strong>${concluidas.length}</strong> acciones al 100% como el progreso parcial de las <strong>${pendientes.length}</strong> acciones abiertas.</li>
+                    <li><strong class="text-emerald-800">2. Tramo interno:</strong> Quedan <strong>${abiertasInternas.length}</strong> acciones internas por cerrar directamente por el equipo liquidador.</li>
+                    <li><strong class="text-amber-800">3. Salvedad Art. 6:</strong> <strong>${abiertasArt6.length}</strong> acciones abiertas dependen de resolución de terceros/autoridades externas.</li>
+                </ul>
+            `;
+        }
+    }
+
     function asegurarControlesFiltroAuditoria() {
         const modal = document.getElementById("modal-auditoria-analitica");
         if (!modal) return;
@@ -16224,11 +16366,34 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
         if (!barra) {
             barra = document.createElement("div");
             barra.id = "barra-filtros-auditoria-87";
-            barra.className = "px-5 pt-3 pb-2 bg-white border-b border-slate-200 space-y-2.5 text-xs shrink-0";
+            barra.className = "px-5 pt-3 pb-3 bg-slate-50/70 border-b border-slate-200 space-y-3 text-xs shrink-0";
             barra.innerHTML = `
-                <div id="resumen-explicacion-87" class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-[11px] text-slate-700 leading-snug"></div>
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-[11px] font-bold text-slate-600">Filtrar desglose de auditoría:</span>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                    <div class="lg:col-span-4 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-extrabold text-slate-900 text-[11px]">Composición del Universo</span>
+                            <span class="text-[9.5px] text-slate-400">Clic para filtrar</span>
+                        </div>
+                        <div class="relative h-44 w-full">
+                            <canvas id="canvasAuditoriaComposicion"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-extrabold text-slate-900 text-[11px]">Avance vs. Brecha por Panel</span>
+                            <span class="text-[9.5px] font-mono-code text-slate-500">100% meta</span>
+                        </div>
+                        <div class="relative h-44 w-full">
+                            <canvas id="canvasAuditoriaPaneles"></canvas>
+                        </div>
+                    </div>
+
+                    <div id="ficha-gerencial-auditoria-87" class="lg:col-span-3 bg-white p-3.5 rounded-2xl border border-indigo-200 shadow-2xs flex flex-col justify-between space-y-2"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <span class="text-[11px] font-bold text-slate-600">Filtrar listado detallado:</span>
                     <div id="pills-filtro-auditoria-87" class="flex flex-wrap items-center gap-1.5">
                         <button type="button" data-filtro-aud="TODAS" onclick="window.filtrarAuditoriaIntegral('TODAS')"
                                 class="px-3 py-1 rounded-xl font-bold text-[11px] border transition">
@@ -16253,7 +16418,6 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
         }
 
         const lista = obtenerListaAccionesAuditoria();
-        const total = lista.length;
         const concluidas = lista.filter(a => Number(a.avance ?? a.avance_porcentaje ?? 0) === 100);
         const pendientes = lista.filter(a => Number(a.avance ?? a.avance_porcentaje ?? 0) < 100);
         const art6 = lista.filter(a => {
@@ -16262,13 +16426,7 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
         });
 
         const kpiVal = document.getElementById("proKpiAvance")?.textContent?.trim() || "87%";
-        const resumenEl = document.getElementById("resumen-explicacion-87");
-        if (resumenEl) {
-            resumenEl.innerHTML = `
-                <strong class="text-indigo-950">¿Qué representa el ${kpiVal}?</strong>
-                Es el <strong>avance ponderado acumulado</strong> del universo evaluado (${total} acciones): <strong>${concluidas.length}</strong> están al <strong>100%</strong> y <strong>${pendientes.length}</strong> están abiertas/parciales (aportando su fracción al promedio ponderado y sumando la brecha restante hacia el 100%, con <strong>${art6.length}</strong> vinculadas a terceros bajo <strong>Art. 6</strong>).
-            `;
-        }
+        renderizarGraficasEjecutivasAuditoria(lista, concluidas, pendientes, art6, kpiVal);
 
         const botones = barra.querySelectorAll("[data-filtro-aud]");
         botones.forEach(btn => {
@@ -16276,7 +16434,7 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
             const activo = tipo === filtroAuditoriaActivo;
             btn.className = activo
                 ? "px-3 py-1 rounded-xl font-extrabold text-[11px] bg-slate-900 text-white border border-slate-900 transition"
-                : "px-3 py-1 rounded-xl font-bold text-[11px] bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition";
+                : "px-3 py-1 rounded-xl font-bold text-[11px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition";
         });
 
         const filas = listaCont.children;
