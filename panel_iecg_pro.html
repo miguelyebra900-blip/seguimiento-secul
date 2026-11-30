@@ -16184,6 +16184,150 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
     });
 })();
 })();
+
+(function reforzarAuditoriaYAvanceGlobal() {
+    let filtroAuditoriaActivo = "TODAS";
+
+    function obtenerListaAccionesAuditoria() {
+        if (typeof accionesDataset !== "undefined" && Array.isArray(accionesDataset) && accionesDataset.length > 0) {
+            return accionesDataset;
+        }
+        try {
+            const local = JSON.parse(localStorage.getItem("secul_acciones_v2") || "[]");
+            if (Array.isArray(local) && local.length > 0) return local;
+        } catch (_) {}
+        return [];
+    }
+
+    function actualizarAclaracionKpiGlobal() {
+        const lista = obtenerListaAccionesAuditoria();
+        if (!lista.length) return;
+
+        const total = lista.length;
+        const concluidas100 = lista.filter(a => Number(a.avance ?? a.avance_porcentaje ?? 0) === 100).length;
+        const enProceso = total - concluidas100;
+        const notaEl = document.getElementById("proKpiAvanceNota");
+
+        if (notaEl) {
+            notaEl.textContent = `Avance ponderado acumulado (incluye avances parciales en ${enProceso} acciones; ${concluidas100} de ${total} están al 100%).`;
+        }
+    }
+
+    function asegurarControlesFiltroAuditoria() {
+        const modal = document.getElementById("modal-auditoria-analitica");
+        if (!modal) return;
+
+        const listaCont = document.getElementById("audAnaliticaLista");
+        if (!listaCont || !listaCont.parentElement) return;
+
+        let barra = document.getElementById("barra-filtros-auditoria-87");
+        if (!barra) {
+            barra = document.createElement("div");
+            barra.id = "barra-filtros-auditoria-87";
+            barra.className = "px-5 pt-3 pb-2 bg-white border-b border-slate-200 space-y-2.5 text-xs shrink-0";
+            barra.innerHTML = `
+                <div id="resumen-explicacion-87" class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-[11px] text-slate-700 leading-snug"></div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-slate-600">Filtrar desglose de auditoría:</span>
+                    <div id="pills-filtro-auditoria-87" class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" data-filtro-aud="TODAS" onclick="window.filtrarAuditoriaIntegral('TODAS')"
+                                class="px-3 py-1 rounded-xl font-bold text-[11px] border transition">
+                            Todas
+                        </button>
+                        <button type="button" data-filtro-aud="CONCLUIDAS" onclick="window.filtrarAuditoriaIntegral('CONCLUIDAS')"
+                                class="px-3 py-1 rounded-xl font-bold text-[11px] border transition">
+                            Concluidas (100%)
+                        </button>
+                        <button type="button" data-filtro-aud="PENDIENTES" onclick="window.filtrarAuditoriaIntegral('PENDIENTES')"
+                                class="px-3 py-1 rounded-xl font-bold text-[11px] border transition">
+                            Impiden el 100%
+                        </button>
+                        <button type="button" data-filtro-aud="ART6" onclick="window.filtrarAuditoriaIntegral('ART6')"
+                                class="px-3 py-1 rounded-xl font-bold text-[11px] border transition">
+                            Art. 6 Terceros
+                        </button>
+                    </div>
+                </div>
+            `;
+            listaCont.parentElement.insertBefore(barra, listaCont);
+        }
+
+        const lista = obtenerListaAccionesAuditoria();
+        const total = lista.length;
+        const concluidas = lista.filter(a => Number(a.avance ?? a.avance_porcentaje ?? 0) === 100);
+        const pendientes = lista.filter(a => Number(a.avance ?? a.avance_porcentaje ?? 0) < 100);
+        const art6 = lista.filter(a => {
+            const v = String(a.vinculo_art6 || a.tercero || "").toUpperCase();
+            return v.includes("SÍ") || v.includes("SI") || v.includes("TERCERO");
+        });
+
+        const kpiVal = document.getElementById("proKpiAvance")?.textContent?.trim() || "87%";
+        const resumenEl = document.getElementById("resumen-explicacion-87");
+        if (resumenEl) {
+            resumenEl.innerHTML = `
+                <strong class="text-indigo-950">¿Qué representa el ${kpiVal}?</strong>
+                Es el <strong>avance ponderado acumulado</strong> del universo evaluado (${total} acciones): <strong>${concluidas.length}</strong> están al <strong>100%</strong> y <strong>${pendientes.length}</strong> están abiertas/parciales (aportando su fracción al promedio ponderado y sumando la brecha restante hacia el 100%, con <strong>${art6.length}</strong> vinculadas a terceros bajo <strong>Art. 6</strong>).
+            `;
+        }
+
+        const botones = barra.querySelectorAll("[data-filtro-aud]");
+        botones.forEach(btn => {
+            const tipo = btn.getAttribute("data-filtro-aud");
+            const activo = tipo === filtroAuditoriaActivo;
+            btn.className = activo
+                ? "px-3 py-1 rounded-xl font-extrabold text-[11px] bg-slate-900 text-white border border-slate-900 transition"
+                : "px-3 py-1 rounded-xl font-bold text-[11px] bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition";
+        });
+
+        const filas = listaCont.children;
+        for (let i = 0; i < filas.length; i++) {
+            const fila = filas[i];
+            const item = lista[i];
+            if (!item) continue;
+
+            const av = Number(item.avance ?? item.avance_porcentaje ?? 0);
+            const esConcluida = av === 100;
+            const esArt6 = String(item.vinculo_art6 || item.tercero || "").toUpperCase().includes("SÍ") ||
+                String(item.vinculo_art6 || item.tercero || "").toUpperCase().includes("SI") ||
+                String(item.vinculo_art6 || item.tercero || "").toUpperCase().includes("TERCERO");
+
+            let mostrar = true;
+            if (filtroAuditoriaActivo === "CONCLUIDAS") mostrar = esConcluida;
+            else if (filtroAuditoriaActivo === "PENDIENTES") mostrar = !esConcluida;
+            else if (filtroAuditoriaActivo === "ART6") mostrar = esArt6;
+
+            fila.style.display = mostrar ? "" : "none";
+        }
+    }
+
+    window.filtrarAuditoriaIntegral = function (tipoFiltro) {
+        filtroAuditoriaActivo = tipoFiltro || "TODAS";
+        asegurarControlesFiltroAuditoria();
+    };
+
+    const origAbrirAud = window.abrirModalAuditoriaAnalitica;
+    if (typeof origAbrirAud === "function") {
+        window.abrirModalAuditoriaAnalitica = function (...args) {
+            const res = origAbrirAud.apply(this, args);
+            filtroAuditoriaActivo = "TODAS";
+            setTimeout(asegurarControlesFiltroAuditoria, 30);
+            return res;
+        };
+    }
+
+    const origActualizarDash = window.actualizarDashboard;
+    if (typeof origActualizarDash === "function") {
+        window.actualizarDashboard = function (...args) {
+            const res = origActualizarDash.apply(this, args);
+            actualizarAclaracionKpiGlobal();
+            return res;
+        };
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        setTimeout(actualizarAclaracionKpiGlobal, 120);
+    });
+})();
     
 </script>
 </script>
