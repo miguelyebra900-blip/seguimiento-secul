@@ -15378,17 +15378,95 @@ let chartBalanzaBarras = null;
         };
     }
 
+const STORAGE_KEY_BRUJULA_BALANZA = `secul_brujula_balanza_${CLAVE_ACCION_BALANZA}`;
+
+    function obtenerPuntosBrujulaBalanza(totalSaldo, totalDeudor, totalAcreedor, totalArchivos, totalCarpetas) {
+        const fmt = n => Number(n || 0).toLocaleString("es-MX", { style: "currency", currency: "MXN", minimumFractionDigits: 2 });
+        const defaults = {
+            estamos: [
+                `Saldos vigentes por ${fmt(totalSaldo)} (${fmt(totalDeudor)} deudores y ${fmt(totalAcreedor)} acreedores) bajo postulados de devengo contable y revelación suficiente (LGCG arts. 16, 22 y 34).`,
+                `Expediente con ${totalArchivos} archivo(s) en ${totalCarpetas} carpeta(s); cada registro contable requiere documentación original justificativa y comprobatoria (LGCG arts. 42 y 43).`,
+                `Revisión de coherencia entre balanza, estado de situación financiera, estado de actividades y notas a los estados financieros (LGCG arts. 46–49 y reglas CONAC).`
+            ],
+            vamos: [
+                `Depurar activo, pasivo y patrimonio, saldar cuentas de resultados y dejar los libros contables liquidados conforme al Art. 16 de los Lineamientos IEC y LGCG art. 16.`,
+                `Concentrar y transferir lo conducente mediante la Cuenta Liquidadora (Art. 19) y su contrapartida de patrimonio recibido en SF / DGCG (Art. 20), aislando trámites de terceros bajo Art. 6.`,
+                `Presentar el Informe Final del Liquidador ante el Comité de Extinción (Art. 5 y Lineamientos de Comités arts. 3 y 9) con notas de gestión, desglose y cuentas de orden.`
+            ],
+            hacer: [
+                `Enviar oficio a la DGCG de la SF para conciliar saldos, informar transferencias de recursos y rendimientos y solicitar la cancelación de cuentas bancarias residuales (Lineamientos IEC art. 10 párrs. 1°, 2° y 4° y art. 20; LGCG art. 35).`,
+                `Ejecutar pólizas de conciliación, cobro/reintegro, baja/depuración o cesión por numeral y vincular su evidencia en Drive con nomenclatura canónica (Lineamientos IEC arts. 16, 17, 18 y 23; LGCG art. 42).`,
+                `Documentar y justificar en Notas de Gestión Administrativa, Notas de Desglose y Cuentas de Orden cualquier partida en trámite o salvedad por tercero (LGCG arts. 46–49; Lineamientos IEC arts. 6 y 7).`
+            ]
+        };
+
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY_BRUJULA_BALANZA);
+            if (!raw) return defaults;
+            const parsed = JSON.parse(raw);
+            return {
+                estamos: Array.isArray(parsed.estamos) ? parsed.estamos : defaults.estamos,
+                vamos: Array.isArray(parsed.vamos) ? parsed.vamos : defaults.vamos,
+                hacer: Array.isArray(parsed.hacer) ? parsed.hacer : defaults.hacer
+            };
+        } catch (_) {
+            return defaults;
+        }
+    }
+
+    function guardarPuntosBrujulaBalanza(datos) {
+        localStorage.setItem(STORAGE_KEY_BRUJULA_BALANZA, JSON.stringify(datos));
+    }
+
+    window.editarPuntoBrujulaBalanza = function (seccion, idx) {
+        const actual = obtenerPuntosBrujulaBalanza(0, 0, 0, 0, 0);
+        const lista = actual[seccion] || [];
+        const textoActual = lista[idx] || "";
+        const nuevo = prompt("Editar punto clave:", textoActual);
+        if (nuevo === null) return;
+        const limpio = nuevo.trim();
+        if (!limpio) return;
+        lista[idx] = limpio;
+        actual[seccion] = lista;
+        guardarPuntosBrujulaBalanza(actual);
+        window.abrirModalGraficoBalanza();
+    };
+
+    window.agregarPuntoBrujulaBalanza = function (seccion) {
+        const nuevo = prompt("Escribe el nuevo punto clave o acción estratégica:");
+        if (!nuevo || !nuevo.trim()) return;
+        const actual = obtenerPuntosBrujulaBalanza(0, 0, 0, 0, 0);
+        actual[seccion] = [...(actual[seccion] || []), nuevo.trim()];
+        guardarPuntosBrujulaBalanza(actual);
+        window.abrirModalGraficoBalanza();
+    };
+
+    window.eliminarPuntoBrujulaBalanza = function (seccion, idx) {
+        const actual = obtenerPuntosBrujulaBalanza(0, 0, 0, 0, 0);
+        const lista = actual[seccion] || [];
+        if (lista.length <= 1) {
+            alert("Conserva al menos 1 punto en cada tarjeta.");
+            return;
+        }
+        lista.splice(idx, 1);
+        actual[seccion] = lista;
+        guardarPuntosBrujulaBalanza(actual);
+        window.abrirModalGraficoBalanza();
+    };
+
+    window.restablecerBrujulaBalanza = function () {
+        if (!confirm("¿Restablecer los 3 puntos base recomendados en cada tarjeta?")) return;
+        localStorage.removeItem(STORAGE_KEY_BRUJULA_BALANZA);
+        window.abrirModalGraficoBalanza();
+    };
+
     window.abrirModalGraficoBalanza = function () {
         asegurarModalGraficoBalanza();
         const partidas = obtenerPartidas();
 
         const totalSaldo = partidas.reduce((acc, p) => acc + Number(p.saldo || 0), 0);
-        const totalDeudor = partidas
-            .filter(p => p.naturaleza === "Deudor")
-            .reduce((acc, p) => acc + Number(p.saldo || 0), 0);
-        const totalAcreedor = partidas
-            .filter(p => p.naturaleza === "Acreedor")
-            .reduce((acc, p) => acc + Number(p.saldo || 0), 0);
+        const totalDeudor = partidas.filter(p => p.naturaleza === "Deudor").reduce((acc, p) => acc + Number(p.saldo || 0), 0);
+        const totalAcreedor = partidas.filter(p => p.naturaleza === "Acreedor").reduce((acc, p) => acc + Number(p.saldo || 0), 0);
         const diferenciaNeta = totalDeudor - totalAcreedor;
 
         let totalCarpetas = 0;
@@ -15401,9 +15479,7 @@ let chartBalanzaBarras = null;
             const caps = p.carpetas || [];
             totalCarpetas += caps.length;
             let archNumeral = 0;
-            caps.forEach(c => {
-                archNumeral += (c.archivos || []).length;
-            });
+            caps.forEach(c => { archNumeral += (c.archivos || []).length; });
             totalArchivos += archNumeral;
             if (archNumeral > 0) partidasConSoporte++;
         });
@@ -15445,39 +15521,75 @@ let chartBalanzaBarras = null;
             `;
         }
 
+        const puntos = obtenerPuntosBrujulaBalanza(totalSaldo, totalDeudor, totalAcreedor, totalArchivos, totalCarpetas);
+        const renderListaEditable = (seccion, items) => items.map((txt, idx) => `
+            <li class="flex items-start justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/80">
+                <span class="text-[11px] text-slate-700 leading-snug"><strong class="text-slate-900">${idx + 1}.</strong> ${txt}</span>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="window.editarPuntoBrujulaBalanza('${seccion}', ${idx})"
+                            class="px-1.5 py-0.5 rounded bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold"
+                            title="Editar punto">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+                    <button type="button" onclick="window.eliminarPuntoBrujulaBalanza('${seccion}', ${idx})"
+                            class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold"
+                            title="Eliminar punto">
+                        ✕
+                    </button>
+                </div>
+            </li>
+        `).join("");
+
         const brujulaEl = document.getElementById("balanza-brújula-cierre");
         if (brujulaEl) {
             brujulaEl.innerHTML = `
-                <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="px-2.5 py-0.5 rounded-md bg-slate-900 text-amber-300 font-mono-code font-bold text-[10px]">1. DÓNDE ESTAMOS PARADOS</span>
-                        <span class="text-[10px] font-bold text-slate-500">Postulados CONAC · LGCG Art. 16</span>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col justify-between gap-3">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-slate-900 text-amber-300 font-mono-code font-bold text-[10px]">1. DÓNDE ESTAMOS PARADOS</span>
+                            <button type="button" onclick="window.agregarPuntoBrujulaBalanza('estamos')"
+                                    class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[10px]">
+                                + Agregar
+                            </button>
+                        </div>
+                        <ul class="space-y-1.5">${renderListaEditable("estamos", puntos.estamos)}</ul>
                     </div>
-                    <p class="text-[11px] text-slate-700 leading-relaxed">
-                        Existen <strong>${partidasPendientesSaldo} partidas con saldo pendiente</strong> que suman <strong>${fmtMXN(totalSaldo)}</strong> (${fmtMXN(totalDeudor)} deudores y ${fmtMXN(totalAcreedor)} acreedores), con <strong>${totalArchivos} archivos</strong> cargados en ${totalCarpetas} carpetas. Bajo el postulado de <em>revelación suficiente</em> y <em>devengo contable</em>, cada saldo requiere soporte documental íntegro y coherencia con los estados financieros y sus notas.
-                    </p>
+                    <span class="text-[10px] text-slate-400">LGCG arts. 16, 22, 34, 42–49 · Postulados CONAC</span>
                 </div>
 
-                <div class="bg-white p-4 rounded-2xl border border-indigo-200 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="px-2.5 py-0.5 rounded-md bg-indigo-700 text-white font-mono-code font-bold text-[10px]">2. A DÓNDE VAMOS</span>
-                        <span class="text-[10px] font-bold text-indigo-700">Arts. 5, 16, 19 y 20 Lineamientos</span>
+                <div class="bg-white p-4 rounded-2xl border border-indigo-200 flex flex-col justify-between gap-3">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-indigo-700 text-white font-mono-code font-bold text-[10px]">2. A DÓNDE VAMOS</span>
+                            <button type="button" onclick="window.agregarPuntoBrujulaBalanza('vamos')"
+                                    class="px-2 py-0.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold text-[10px]">
+                                + Agregar
+                            </button>
+                        </div>
+                        <ul class="space-y-1.5">${renderListaEditable("vamos", puntos.vamos)}</ul>
                     </div>
-                    <p class="text-[11px] text-slate-700 leading-relaxed">
-                        Llegar a la <strong>depuración contable y cierre de liquidación</strong>: ajustar activo, pasivo y patrimonio (Art. 16), concentrar y transferir vía <strong>Cuenta Liquidadora (Art. 19)</strong> y su contrapartida en SF (Art. 20), asentar salvedades de terceros bajo <strong>Art. 6</strong> y emitir el <strong>Informe Final (Art. 5)</strong> con reglas de validación CONAC conciliadas.
-                    </p>
+                    <span class="text-[10px] text-indigo-700">Lineamientos IEC arts. 5, 6, 16, 19 y 20 · Comités arts. 3 y 9</span>
                 </div>
 
-                <div class="bg-white p-4 rounded-2xl border border-emerald-200 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="px-2.5 py-0.5 rounded-md bg-emerald-700 text-white font-mono-code font-bold text-[10px]">3. QUÉ HAY QUE HACER PARA LLEGAR</span>
-                        <span class="text-[10px] font-bold text-emerald-700">Ruta Operativa</span>
+                <div class="bg-white p-4 rounded-2xl border border-emerald-200 flex flex-col justify-between gap-3">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-emerald-700 text-white font-mono-code font-bold text-[10px]">3. QUÉ HAY QUE HACER PARA LLEGAR</span>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="window.agregarPuntoBrujulaBalanza('hacer')"
+                                        class="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                                    + Agregar
+                                </button>
+                                <button type="button" onclick="window.restablecerBrujulaBalanza()"
+                                        class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-[10px]"
+                                        title="Restablecer puntos base">
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
+                        <ul class="space-y-1.5">${renderListaEditable("hacer", puntos.hacer)}</ul>
                     </div>
-                    <ul class="list-disc list-inside text-[11px] text-slate-700 space-y-1 leading-snug">
-                        <li>Subir y nombrar canónicamente en Drive la evidencia faltante de cada numeral (LGCG art. 42).</li>
-                        <li>Ejecutar pólizas de conciliación, cobro/reintegro, baja/depuración o cesión según corresponda.</li>
-                        <li>Documentar en Notas de Gestión, Desglose y Cuentas de Orden cualquier partida en trámite o salvedad Art. 6.</li>
-                    </ul>
+                    <span class="text-[10px] text-emerald-700">Oficios SF / DGCG · Soportes Drive · Notas CONAC</span>
                 </div>
             `;
         }
@@ -15522,10 +15634,11 @@ let chartBalanzaBarras = null;
             conteoEstatus[est] = (conteoEstatus[est] || 0) + 1;
         });
 
-        const etiquetasNumerales = partidas.map(p => `#${p.no} ${String(p.concepto || "").slice(0, 20)}`);
+        const etiquetasNumerales = partidas.map(p => `#${p.no} ${String(p.concepto || "").slice(0, 18)}`);
         const valoresNumerales = partidas.map(p => Number(p.saldo || 0));
         const etiquetasEstatus = Object.keys(conteoEstatus);
         const valoresEstatus = Object.values(conteoEstatus);
+        const hasDataLabels = (typeof ChartDataLabels !== "undefined");
 
         if (typeof Chart !== "undefined") {
             const ctx1 = document.getElementById("canvasBalanzaNumerales")?.getContext("2d");
@@ -15549,12 +15662,22 @@ let chartBalanzaBarras = null;
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
+                        plugins: {
+                            legend: { display: false },
+                            datalabels: hasDataLabels ? {
+                                color: "#ffffff",
+                                anchor: "center",
+                                align: "center",
+                                font: { weight: "bold", size: 10 },
+                                formatter: val => val > 0 ? `$${Math.round(val / 1000)}k` : ""
+                            } : false
+                        },
                         scales: {
                             x: { ticks: { maxRotation: 35, minRotation: 20, font: { size: 10 } } },
                             y: { ticks: { font: { size: 10 } } }
                         }
-                    }
+                    },
+                    plugins: hasDataLabels ? [ChartDataLabels] : []
                 });
             }
 
@@ -15571,8 +15694,16 @@ let chartBalanzaBarras = null;
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { position: "bottom" } }
-                    }
+                        plugins: {
+                            legend: { position: "bottom" },
+                            datalabels: hasDataLabels ? {
+                                color: "#ffffff",
+                                font: { weight: "bold", size: 11 },
+                                formatter: val => val > 0 ? val : ""
+                            } : false
+                        }
+                    },
+                    plugins: hasDataLabels ? [ChartDataLabels] : []
                 });
             }
         }
@@ -15602,6 +15733,7 @@ let chartBalanzaBarras = null;
         modal.classList.remove("hidden");
         modal.style.display = "flex";
     };
+    
     function encontrarTarjetaPrincipalAccion(contBD) {
         const nodos = contBD.querySelectorAll("*");
         for (const el of nodos) {
