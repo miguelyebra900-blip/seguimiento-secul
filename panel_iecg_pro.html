@@ -15333,7 +15333,7 @@ let chartBalanzaBarras = null;
         }
     };
 
-    function diagnosticarPartidaCierre(p) {
+function diagnosticarPartidaCierre(p) {
         const texto = `${p.concepto || ""} ${p.subconcepto || ""} ${p.tratamiento || ""} ${p.soporte || ""}`.toLowerCase();
         const saldo = Number(p.saldo || 0);
         const esConcluido = saldo === 0 || String(p.estatus || "").toLowerCase().includes("concluido") || String(p.estatus || "").toLowerCase().includes("depurado");
@@ -15343,6 +15343,7 @@ let chartBalanzaBarras = null;
                 etiqueta: "Depurado / En Ceros",
                 badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
                 accionConcreta: "Verificar póliza de cierre y conservar soporte en expediente para informe final (Art. 5 y LGCG art. 42).",
+                accionGerencial: "En palabras simples: Este renglón ya está cerrado en $0.00; solo hay que asegurar que su comprobante esté archivado para auditoría.",
                 fundamento: "Lineamientos IEC Art. 5 y Art. 16 · LGCG Art. 42"
             };
         }
@@ -15351,6 +15352,7 @@ let chartBalanzaBarras = null;
                 etiqueta: "Conciliación / Pago o Traslado",
                 badgeClass: "bg-amber-50 text-amber-900 border-amber-200",
                 accionConcreta: "Localizar beneficiarios o conciliar cheques pendientes; si procede cesión o traslado a Cuenta Liquidadora, documentar oficio y póliza (Art. 17 y Art. 19).",
+                accionGerencial: "En palabras simples: Pagar o entregar los cheques pendientes a sus beneficiarios, o bien pasar ese compromiso formalmente a Secretaría de Cultura para no detener el cierre.",
                 fundamento: "Lineamientos IEC Arts. 17 y 19 · LGCG Art. 45"
             };
         }
@@ -15359,6 +15361,7 @@ let chartBalanzaBarras = null;
                 etiqueta: "Cobro, Reintegro o Estimación",
                 badgeClass: "bg-sky-50 text-sky-900 border-sky-200",
                 accionConcreta: "Gestionar recuperación/reintegro ante SF o deudor, o en su caso registrar estimación/reclasificación justificada con aval técnico y revelar en Notas de Desglose.",
+                accionGerencial: "En palabras simples: Cobrar el dinero pendiente o devolverlo a Finanzas con ficha de pago; si es incobrable, documentar el dictamen para darlo de baja.",
                 fundamento: "Lineamientos IEC Arts. 10, 16 y 23 · LGCG Arts. 39 y 49"
             };
         }
@@ -15367,6 +15370,7 @@ let chartBalanzaBarras = null;
                 etiqueta: "Depuración Patrimonial / Trámite",
                 badgeClass: "bg-purple-50 text-purple-900 border-purple-200",
                 accionConcreta: "Conciliar inventario físico vs. contable, tramitar baja/reclasificación o trasladar asunto en trámite al Ente Receptor bajo Art. 18 y salvedad de terceros Art. 6.",
+                accionGerencial: "En palabras simples: Cuadrar los bienes o depósitos contra el inventario real, dar de baja lo que no existe y transferir los trámites pendientes a Secretaría de Cultura.",
                 fundamento: "Lineamientos IEC Arts. 6, 18 y 19 · LGCG Arts. 23–28"
             };
         }
@@ -15374,29 +15378,67 @@ let chartBalanzaBarras = null;
             etiqueta: "Depuración y Cierre de Cuenta",
             badgeClass: "bg-indigo-50 text-indigo-900 border-indigo-200",
             accionConcreta: "Ajustar saldo contable mediante póliza de depuración, vincular soporte documental en Drive y trasladar remanente/trámite a Cuenta Liquidadora.",
+            accionGerencial: "En palabras simples: Hacer el ajuste contable con su documento de respaldo en Drive y mover el saldo restante a la cuenta de cierre para dejar el IEC en cero.",
             fundamento: "Lineamientos IEC Arts. 16 y 19 · LGCG Arts. 16 y 35"
         };
     }
 
-const STORAGE_KEY_BRUJULA_BALANZA = `secul_brujula_balanza_${CLAVE_ACCION_BALANZA}`;
+    const STORAGE_KEY_BRUJULA_BALANZA = `secul_brujula_balanza_v2_${CLAVE_ACCION_BALANZA}`;
+
+    function normalizarItemBrujula(item) {
+        if (typeof item === "string") {
+            return { tecnico: item, operativo: "" };
+        }
+        return {
+            tecnico: String((item && item.tecnico) || ""),
+            operativo: String((item && item.operativo) || "")
+        };
+    }
 
     function obtenerPuntosBrujulaBalanza(totalSaldo, totalDeudor, totalAcreedor, totalArchivos, totalCarpetas) {
         const fmt = n => Number(n || 0).toLocaleString("es-MX", { style: "currency", currency: "MXN", minimumFractionDigits: 2 });
         const defaults = {
             estamos: [
-                `Saldos vigentes por ${fmt(totalSaldo)} (${fmt(totalDeudor)} deudores y ${fmt(totalAcreedor)} acreedores) bajo postulados de devengo contable y revelación suficiente (LGCG arts. 16, 22 y 34).`,
-                `Expediente con ${totalArchivos} archivo(s) en ${totalCarpetas} carpeta(s); cada registro contable requiere documentación original justificativa y comprobatoria (LGCG arts. 42 y 43).`,
-                `Revisión de coherencia entre balanza, estado de situación financiera, estado de actividades y notas a los estados financieros (LGCG arts. 46–49 y reglas CONAC).`
+                {
+                    tecnico: `Saldos vigentes por ${fmt(totalSaldo)} (${fmt(totalDeudor)} deudores y ${fmt(totalAcreedor)} acreedores) bajo postulados de devengo contable y revelación suficiente (LGCG arts. 16, 22 y 34).`,
+                    operativo: `Hoy tenemos ${fmt(totalSaldo)} vivos en la balanza que deben aclararse o transferirse antes de extinguir el Instituto.`
+                },
+                {
+                    tecnico: `Expediente con ${totalArchivos} archivo(s) en ${totalCarpetas} carpeta(s); cada registro contable requiere documentación original justificativa y comprobatoria (LGCG arts. 42 y 43).`,
+                    operativo: `Cada peso que se mueva o cancele necesita su documento de respaldo subido en Drive para evitar observaciones de auditoría.`
+                },
+                {
+                    tecnico: `Revisión de coherencia entre balanza, estado de situación financiera, estado de actividades y notas a los estados financieros (LGCG arts. 46–49 y reglas CONAC).`,
+                    operativo: `Las cifras de la balanza deben cuadrar exactamente con los estados financieros de cierre y sus notas explicativas.`
+                }
             ],
             vamos: [
-                `Depurar activo, pasivo y patrimonio, saldar cuentas de resultados y dejar los libros contables liquidados conforme al Art. 16 de los Lineamientos IEC y LGCG art. 16.`,
-                `Concentrar y transferir lo conducente mediante la Cuenta Liquidadora (Art. 19) y su contrapartida de patrimonio recibido en SF / DGCG (Art. 20), aislando trámites de terceros bajo Art. 6.`,
-                `Presentar el Informe Final del Liquidador ante el Comité de Extinción (Art. 5 y Lineamientos de Comités arts. 3 y 9) con notas de gestión, desglose y cuentas de orden.`
+                {
+                    tecnico: `Depurar activo, pasivo y patrimonio, saldar cuentas de resultados y dejar los libros contables liquidados conforme al Art. 16 de los Lineamientos IEC y LGCG art. 16.`,
+                    operativo: `La meta es limpiar todas las cuentas hasta dejar la contabilidad del IEC en ceros operativos.`
+                },
+                {
+                    tecnico: `Concentrar y transferir lo conducente mediante la Cuenta Liquidadora (Art. 19) y su contrapartida de patrimonio recibido en SF / DGCG (Art. 20), aislando trámites de terceros bajo Art. 6.`,
+                    operativo: `Lo que no se alcance a liquidar por depender de externos se pasa formalmente a Finanzas y Secretaría de Cultura sin frenar la extinción.`
+                },
+                {
+                    tecnico: `Presentar el Informe Final del Liquidador ante el Comité de Extinción (Art. 5 y Lineamientos de Comités arts. 3 y 9) con notas de gestión, desglose y cuentas de orden.`,
+                    operativo: `Con la balanza depurada y respaldada, el Liquidador entrega su informe final y concluye formalmente su encargo.`
+                }
             ],
             hacer: [
-                `Enviar oficio a la DGCG de la SF para conciliar saldos, informar transferencias de recursos y rendimientos y solicitar la cancelación de cuentas bancarias residuales (Lineamientos IEC art. 10 párrs. 1°, 2° y 4° y art. 20; LGCG art. 35).`,
-                `Ejecutar pólizas de conciliación, cobro/reintegro, baja/depuración o cesión por numeral y vincular su evidencia en Drive con nomenclatura canónica (Lineamientos IEC arts. 16, 17, 18 y 23; LGCG art. 42).`,
-                `Documentar y justificar en Notas de Gestión Administrativa, Notas de Desglose y Cuentas de Orden cualquier partida en trámite o salvedad por tercero (LGCG arts. 46–49; Lineamientos IEC arts. 6 y 7).`
+                {
+                    tecnico: `Enviar oficio a la DGCG de la SF para conciliar saldos, informar transferencias de recursos y rendimientos y solicitar la cancelación de cuentas bancarias residuales (Lineamientos IEC art. 10 párrs. 1°, 2° y 4° y art. 20; LGCG art. 35).`,
+                    operativo: `Oficiar de inmediato a Contabilidad Gubernamental de Finanzas para cuadrar saldos, devolver remanentes y cerrar cuentas bancarias.`
+                },
+                {
+                    tecnico: `Ejecutar pólizas de conciliación, cobro/reintegro, baja/depuración o cesión por numeral y vincular su evidencia en Drive con nomenclatura canónica (Lineamientos IEC arts. 16, 17, 18 y 23; LGCG art. 42).`,
+                    operativo: `Atender numeral por numeral (cobrar, pagar, dar de baja o ceder) y subir cada póliza y acuse a su carpeta en Drive.`
+                },
+                {
+                    tecnico: `Documentar y justificar en Notas de Gestión Administrativa, Notas de Desglose y Cuentas de Orden cualquier partida en trámite o salvedad por tercero (LGCG arts. 46–49; Lineamientos IEC arts. 6 y 7).`,
+                    operativo: `Dejar por escrito en las Notas Financieras qué asuntos siguen en trámite con terceros para blindar jurídicamente al equipo.`
+                }
             ]
         };
 
@@ -15404,11 +15446,20 @@ const STORAGE_KEY_BRUJULA_BALANZA = `secul_brujula_balanza_${CLAVE_ACCION_BALANZ
             const raw = localStorage.getItem(STORAGE_KEY_BRUJULA_BALANZA);
             if (!raw) return defaults;
             const parsed = JSON.parse(raw);
-            return {
-                estamos: Array.isArray(parsed.estamos) ? parsed.estamos : defaults.estamos,
-                vamos: Array.isArray(parsed.vamos) ? parsed.vamos : defaults.vamos,
-                hacer: Array.isArray(parsed.hacer) ? parsed.hacer : defaults.hacer
+            const resultado = {
+                estamos: Array.isArray(parsed.estamos) ? parsed.estamos.map(normalizarItemBrujula) : defaults.estamos,
+                vamos: Array.isArray(parsed.vamos) ? parsed.vamos.map(normalizarItemBrujula) : defaults.vamos,
+                hacer: Array.isArray(parsed.hacer) ? parsed.hacer.map(normalizarItemBrujula) : defaults.hacer
             };
+            // Actualizar dinámicamente los montos en el punto 1 y 2 de "estamos" si conservan la plantilla base
+            if (resultado.estamos[0] && resultado.estamos[0].tecnico.startsWith("Saldos vigentes por ")) {
+                resultado.estamos[0].tecnico = defaults.estamos[0].tecnico;
+                resultado.estamos[0].operativo = defaults.estamos[0].operativo;
+            }
+            if (resultado.estamos[1] && resultado.estamos[1].tecnico.startsWith("Expediente con ")) {
+                resultado.estamos[1].tecnico = defaults.estamos[1].tecnico;
+            }
+            return resultado;
         } catch (_) {
             return defaults;
         }
@@ -15418,31 +15469,64 @@ const STORAGE_KEY_BRUJULA_BALANZA = `secul_brujula_balanza_${CLAVE_ACCION_BALANZ
         localStorage.setItem(STORAGE_KEY_BRUJULA_BALANZA, JSON.stringify(datos));
     }
 
+    function obtenerTotalesActualesBalanza() {
+        const partidas = obtenerPartidas();
+        const totalSaldo = partidas.reduce((acc, p) => acc + Number(p.saldo || 0), 0);
+        const totalDeudor = partidas.filter(p => p.naturaleza === "Deudor").reduce((acc, p) => acc + Number(p.saldo || 0), 0);
+        const totalAcreedor = partidas.filter(p => p.naturaleza === "Acreedor").reduce((acc, p) => acc + Number(p.saldo || 0), 0);
+        let totalCarpetas = 0;
+        let totalArchivos = 0;
+        partidas.forEach(p => {
+            const caps = p.carpetas || [];
+            totalCarpetas += caps.length;
+            caps.forEach(c => { totalArchivos += (c.archivos || []).length; });
+        });
+        return { totalSaldo, totalDeudor, totalAcreedor, totalArchivos, totalCarpetas };
+    }
+
     window.editarPuntoBrujulaBalanza = function (seccion, idx) {
-        const actual = obtenerPuntosBrujulaBalanza(0, 0, 0, 0, 0);
+        const t = obtenerTotalesActualesBalanza();
+        const actual = obtenerPuntosBrujulaBalanza(t.totalSaldo, t.totalDeudor, t.totalAcreedor, t.totalArchivos, t.totalCarpetas);
         const lista = actual[seccion] || [];
-        const textoActual = lista[idx] || "";
-        const nuevo = prompt("Editar punto clave:", textoActual);
-        if (nuevo === null) return;
-        const limpio = nuevo.trim();
-        if (!limpio) return;
-        lista[idx] = limpio;
+        const itemActual = normalizarItemBrujula(lista[idx]);
+
+        const nuevoTecnico = prompt("1/2 · Editar descripción técnica / jurídica:", itemActual.tecnico);
+        if (nuevoTecnico === null) return;
+        const limpioTecnico = nuevoTecnico.trim();
+        if (!limpioTecnico) return;
+
+        const nuevoOperativo = prompt("2/2 · Editar explicación operativa para gerencia (se destacará en verde fuerte; deja vacío si no aplica):", itemActual.operativo);
+        if (nuevoOperativo === null) return;
+
+        lista[idx] = {
+            tecnico: limpioTecnico,
+            operativo: nuevoOperativo.trim()
+        };
         actual[seccion] = lista;
         guardarPuntosBrujulaBalanza(actual);
         window.abrirModalGraficoBalanza();
     };
 
     window.agregarPuntoBrujulaBalanza = function (seccion) {
-        const nuevo = prompt("Escribe el nuevo punto clave o acción estratégica:");
-        if (!nuevo || !nuevo.trim()) return;
-        const actual = obtenerPuntosBrujulaBalanza(0, 0, 0, 0, 0);
-        actual[seccion] = [...(actual[seccion] || []), nuevo.trim()];
+        const nuevoTecnico = prompt("1/2 · Escribe el punto técnico o acción estratégica:");
+        if (!nuevoTecnico || !nuevoTecnico.trim()) return;
+
+        const nuevoOperativo = prompt("2/2 · Escribe la explicación operativa sencilla para gerencia (se destacará en verde fuerte):");
+        if (nuevoOperativo === null) return;
+
+        const t = obtenerTotalesActualesBalanza();
+        const actual = obtenerPuntosBrujulaBalanza(t.totalSaldo, t.totalDeudor, t.totalAcreedor, t.totalArchivos, t.totalCarpetas);
+        actual[seccion] = [
+            ...(actual[seccion] || []),
+            { tecnico: nuevoTecnico.trim(), operativo: nuevoOperativo.trim() }
+        ];
         guardarPuntosBrujulaBalanza(actual);
         window.abrirModalGraficoBalanza();
     };
 
     window.eliminarPuntoBrujulaBalanza = function (seccion, idx) {
-        const actual = obtenerPuntosBrujulaBalanza(0, 0, 0, 0, 0);
+        const t = obtenerTotalesActualesBalanza();
+        const actual = obtenerPuntosBrujulaBalanza(t.totalSaldo, t.totalDeudor, t.totalAcreedor, t.totalArchivos, t.totalCarpetas);
         const lista = actual[seccion] || [];
         if (lista.length <= 1) {
             alert("Conserva al menos 1 punto en cada tarjeta.");
@@ -15493,52 +15577,79 @@ const STORAGE_KEY_BRUJULA_BALANZA = `secul_brujula_balanza_${CLAVE_ACCION_BALANZ
         const kpisEl = document.getElementById("balanza-kpis-graficos");
         if (kpisEl) {
             kpisEl.innerHTML = `
-                <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-1">
                     <span class="text-[10px] font-bold uppercase text-slate-500 block">Suma de Saldos</span>
-                    <strong class="text-base font-mono-code text-slate-900">${fmtMXN(totalSaldo)}</strong>
-                    <span class="text-[10px] text-slate-500 block mt-0.5">${partidas.length} numerales · ${partidasPendientesSaldo} con saldo distinto de $0</span>
+                    <strong class="text-base font-mono-code text-slate-900 block">${fmtMXN(totalSaldo)}</strong>
+                    <span class="text-[10px] text-slate-500 block">${partidas.length} numerales · ${partidasPendientesSaldo} con saldo distinto de $0</span>
+                    <span class="text-[10.5px] font-bold text-emerald-800 block pt-1 border-t border-slate-100">
+                        Monto total pendiente de depurar, cobrar, pagar o trasladar para cerrar en $0.
+                    </span>
                 </div>
-                <div class="bg-white p-4 rounded-2xl border border-sky-200">
+                <div class="bg-white p-4 rounded-2xl border border-sky-200 space-y-1">
                     <span class="text-[10px] font-bold uppercase text-sky-700 block">Naturaleza Deudora</span>
-                    <strong class="text-base font-mono-code text-sky-900">${fmtMXN(totalDeudor)}</strong>
-                    <span class="text-[10px] text-slate-500 block mt-0.5">${partidas.filter(p => p.naturaleza === "Deudor").length} numerales deudores</span>
+                    <strong class="text-base font-mono-code text-sky-900 block">${fmtMXN(totalDeudor)}</strong>
+                    <span class="text-[10px] text-slate-500 block">${partidas.filter(p => p.naturaleza === "Deudor").length} numerales deudores</span>
+                    <span class="text-[10.5px] font-bold text-emerald-800 block pt-1 border-t border-sky-100">
+                        Recursos o derechos a favor del IEC que deben recuperarse o darse de baja.
+                    </span>
                 </div>
-                <div class="bg-white p-4 rounded-2xl border border-purple-200">
+                <div class="bg-white p-4 rounded-2xl border border-purple-200 space-y-1">
                     <span class="text-[10px] font-bold uppercase text-purple-700 block">Naturaleza Acreedora</span>
-                    <strong class="text-base font-mono-code text-purple-900">${fmtMXN(totalAcreedor)}</strong>
-                    <span class="text-[10px] text-slate-500 block mt-0.5">${partidas.filter(p => p.naturaleza === "Acreedor").length} numerales acreedores</span>
+                    <strong class="text-base font-mono-code text-purple-900 block">${fmtMXN(totalAcreedor)}</strong>
+                    <span class="text-[10px] text-slate-500 block">${partidas.filter(p => p.naturaleza === "Acreedor").length} numerales acreedores</span>
+                    <span class="text-[10.5px] font-bold text-emerald-800 block pt-1 border-t border-purple-100">
+                        Compromisos, reintegros o depósitos por liquidar o transferir a Finanzas.
+                    </span>
                 </div>
-                <div class="bg-white p-4 rounded-2xl border border-amber-200">
+                <div class="bg-white p-4 rounded-2xl border border-amber-200 space-y-1">
                     <span class="text-[10px] font-bold uppercase text-amber-800 block">Brecha Deudor vs. Acreedor</span>
-                    <strong class="text-base font-mono-code text-amber-950">${fmtMXN(Math.abs(diferenciaNeta))}</strong>
-                    <span class="text-[10px] text-slate-500 block mt-0.5">${diferenciaNeta >= 0 ? "Mayor saldo deudor" : "Mayor saldo acreedor"}</span>
+                    <strong class="text-base font-mono-code text-amber-950 block">${fmtMXN(Math.abs(diferenciaNeta))}</strong>
+                    <span class="text-[10px] text-slate-500 block">${diferenciaNeta >= 0 ? "Mayor saldo deudor" : "Mayor saldo acreedor"}</span>
+                    <span class="text-[10.5px] font-bold text-emerald-800 block pt-1 border-t border-amber-100">
+                        Diferencia neta entre obligaciones por cubrir y derechos por recuperar.
+                    </span>
                 </div>
-                <div class="bg-white p-4 rounded-2xl border border-emerald-200">
+                <div class="bg-white p-4 rounded-2xl border border-emerald-200 space-y-1">
                     <span class="text-[10px] font-bold uppercase text-emerald-700 block">Soporte Documental</span>
-                    <strong class="text-base font-mono-code text-emerald-900">${totalArchivos} archivos</strong>
-                    <span class="text-[10px] text-slate-500 block mt-0.5">${partidasConSoporte}/${partidas.length} numerales con archivo · ${totalCarpetas} carpetas</span>
+                    <strong class="text-base font-mono-code text-emerald-900 block">${totalArchivos} archivos</strong>
+                    <span class="text-[10px] text-slate-500 block">${partidasConSoporte}/${partidas.length} numerales con archivo · ${totalCarpetas} carpetas</span>
+                    <span class="text-[10.5px] font-bold text-emerald-800 block pt-1 border-t border-emerald-100">
+                        Respaldo cargado en Drive para blindar cada asiento ante revisión ASEG.
+                    </span>
                 </div>
             `;
         }
 
         const puntos = obtenerPuntosBrujulaBalanza(totalSaldo, totalDeudor, totalAcreedor, totalArchivos, totalCarpetas);
-        const renderListaEditable = (seccion, items) => items.map((txt, idx) => `
-            <li class="flex items-start justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/80">
-                <span class="text-[11px] text-slate-700 leading-snug"><strong class="text-slate-900">${idx + 1}.</strong> ${txt}</span>
-                <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="window.editarPuntoBrujulaBalanza('${seccion}', ${idx})"
-                            class="px-1.5 py-0.5 rounded bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold"
-                            title="Editar punto">
-                        <i class="fa-solid fa-pen"></i>
-                    </button>
-                    <button type="button" onclick="window.eliminarPuntoBrujulaBalanza('${seccion}', ${idx})"
-                            class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold"
-                            title="Eliminar punto">
-                        ✕
-                    </button>
-                </div>
-            </li>
-        `).join("");
+        const renderListaEditable = (seccion, items) => items.map((rawItem, idx) => {
+            const item = normalizarItemBrujula(rawItem);
+            return `
+                <li class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="space-y-1 min-w-0">
+                        <span class="text-[11px] text-slate-700 leading-snug block">
+                            <strong class="text-slate-900">${idx + 1}.</strong> ${item.tecnico}
+                        </span>
+                        ${item.operativo
+                            ? `<span class="text-[11px] font-bold text-emerald-800 leading-snug block pl-3 border-l-2 border-emerald-600">
+                                   ${item.operativo}
+                               </span>`
+                            : ""}
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="window.editarPuntoBrujulaBalanza('${seccion}', ${idx})"
+                                class="px-1.5 py-0.5 rounded bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold"
+                                title="Editar punto y explicación operativa">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button type="button" onclick="window.eliminarPuntoBrujulaBalanza('${seccion}', ${idx})"
+                                class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold"
+                                title="Eliminar punto">
+                            ✕
+                        </button>
+                    </div>
+                </li>
+            `;
+        }).join("");
 
         const brujulaEl = document.getElementById("balanza-brújula-cierre");
         if (brujulaEl) {
@@ -15600,7 +15711,7 @@ const STORAGE_KEY_BRUJULA_BALANZA = `secul_brujula_balanza_${CLAVE_ACCION_BALANZ
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-100 pb-2">
                     <div>
                         <h5 class="font-extrabold text-slate-900 text-sm">Plan de Cierre a Ceros por Numeral</h5>
-                        <p class="text-[11px] text-slate-500">Qué indica cada partida y qué movimiento/soporte se requiere para liquidar o transferir</p>
+                        <p class="text-[11px] text-slate-500">Detalle técnico-jurídico y traducción operativa en verde fuerte para gerencia</p>
                     </div>
                     <span class="text-[10px] font-mono-code text-slate-500">${partidas.length} numerales evaluados</span>
                 </div>
@@ -15620,6 +15731,7 @@ const STORAGE_KEY_BRUJULA_BALANZA = `secul_brujula_balanza_${CLAVE_ACCION_BALANZ
                                     <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 font-semibold">${cantArch} archivo(s)</span>
                                 </div>
                                 <p class="text-[11px] text-slate-700 leading-snug">${diag.accionConcreta}</p>
+                                <p class="text-[11px] font-bold text-emerald-800 leading-snug pl-2.5 border-l-2 border-emerald-600">${diag.accionGerencial}</p>
                                 <span class="text-[10px] font-mono-code text-indigo-700 block">${diag.fundamento}</span>
                             </div>
                         `;
