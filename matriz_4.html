@@ -1773,7 +1773,71 @@
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
     }
+
+    function openPendingModal() {
+  renderPendingModal();
+  const modal = document.getElementById('pending-modal');
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closePendingModal() {
+  const modal = document.getElementById('pending-modal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function renderPendingModal() {
+  const summaryEl = document.getElementById('pending-modal-summary');
+  const listEl = document.getElementById('pending-modal-list');
+
+  if (summaryEl) {
+    let cardsHtml = '';
+    for (let b = 1; b <= 4; b++) {
+      const items = actionsData.filter(i => i.block_id === b);
+      const solved = items.filter(i => Number(i.pct || 0) === 100).length;
+      const avg = items.length > 0 ? Math.round(items.reduce((a, c) => a + Number(c.pct || 0), 0) / items.length) : 0;
+      cardsHtml += `
+        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+          <div class="text-[10px] font-bold uppercase text-indigo-400">Bloque ${b}</div>
+          <div class="text-sm font-black text-white mt-0.5">${avg}% <span class="text-xs font-normal text-amber-300">(Falta ${100 - avg}%)</span></div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${items.length - solved} de ${items.length} acciones por cerrar</div>
+        </div>
+      `;
+    }
+    summaryEl.innerHTML = cardsHtml;
+  }
+
+  if (listEl) {
+    const pendientes = actionsData
+      .filter(i => Number(i.pct || 0) < 100)
+      .sort((a, b) => Number(a.pct || 0) - Number(b.pct || 0));
+
+    if (pendientes.length === 0) {
+      listEl.innerHTML = `<div class="p-6 text-center text-emerald-400 font-bold">¡Todas las acciones están al 100%!</div>`;
+      return;
+    }
+
+    listEl.innerHTML = pendientes.map(item => {
+      const faltanteTexto = item.task || item.law_term || 'Completar entregable y validación final';
+      return `
+        <div onclick="closePendingModal(); openBlockModal(${item.block_id}, '${escapeHtml(item.id)}')" class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-indigo-500/60 cursor-pointer transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-indigo-300 font-mono text-[10px] font-bold">Bloque ${item.block_id}</span>
+              <span class="font-mono text-[10px] text-slate-500">${escapeHtml(item.id)}</span>
+            </div>
+            <div class="font-bold text-slate-100">${escapeHtml(item.name)}</div>
+            <div class="text-[11px] text-amber-300">Falta: ${escapeHtml(faltanteTexto)}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-sm font-black ${getPctTextColor(item.pct)}">${item.pct}%</div>
+            <div class="text-[10px] text-slate-400">Falta ${100 - Number(item.pct || 0)}%</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
   </script>
 </body>
 </html>
-```[cite: 10]
+
