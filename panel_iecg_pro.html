@@ -517,90 +517,92 @@
         </section>
 
         <!-- Sección Independiente: Cuentas Bancarias de Liquidación IEC -->
-        <section id="seccion-cuentas-bancarias" class="hidden tech-card p-5 sm:p-6 space-y-5">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-                <div>
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">Control Financiero y Conciliación · Panel F</span>
-                    <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Cuentas Bancarias de Liquidación IEC</h2>
-                    <p class="text-xs text-slate-500">Consulta de saldos bancarios vs. contables, diferencias de conciliación, estatus de cancelación y folios de soporte.</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="cargarCuentasBancariasSupabase(true)" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-rotate"></i>
-                        <span>Sincronizar</span>
-                    </button>
-                    <button type="button" onclick="window.abrirCarpetaDrivePanel && window.abrirCarpetaDrivePanel('F')" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition flex items-center gap-1.5">
-                        <i class="fa-brands fa-google-drive"></i>
-                        <span>Drive Panel F</span>
-                    </button>
-                </div>
-            </div>
+       <section id="seccion-cuentas-bancarias" class="hidden tech-card p-5 sm:p-6 space-y-5">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">Control Financiero y Conciliación · Panel F</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Cuentas Bancarias de Liquidación IEC</h2>
+            <p class="text-xs text-slate-500">Saldos bancarios vs. contables, diferencias de conciliación, estatus de cancelación y folios de soporte.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="cargarCuentasBancariasSupabase(true)" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-rotate"></i>
+                <span>Sincronizar</span>
+            </button>
+            <button type="button" onclick="window.abrirCarpetaDrivePanel && window.abrirCarpetaDrivePanel('F')" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition flex items-center gap-1.5">
+                <i class="fa-brands fa-google-drive"></i>
+                <span>Drive Panel F</span>
+            </button>
+        </div>
+    </div>
 
-            <!-- Resumen numérico de la pestaña bancaria -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                    <div class="text-[10px] font-extrabold uppercase text-slate-500">Saldo Bancario Total</div>
-                    <div id="bancaKpiSaldoBancario" class="text-lg font-extrabold font-mono-code text-slate-900 mt-1">$0.00</div>
-                </div>
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                    <div class="text-[10px] font-extrabold uppercase text-slate-500">Saldo Contable Total</div>
-                    <div id="bancaKpiSaldoContable" class="text-lg font-extrabold font-mono-code text-slate-900 mt-1">$0.00</div>
-                </div>
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                    <div class="text-[10px] font-extrabold uppercase text-slate-500">Diferencia de Conciliación</div>
-                    <div id="bancaKpiDiferencia" class="text-lg font-extrabold font-mono-code text-amber-700 mt-1">$0.00</div>
-                </div>
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                    <div class="text-[10px] font-extrabold uppercase text-slate-500">Cuentas Registradas</div>
-                    <div id="bancaKpiConteo" class="text-lg font-extrabold font-mono-code text-indigo-700 mt-1">0</div>
-                </div>
-            </div>
+    <div id="estadoCargaBancos" class="hidden text-xs font-semibold px-4 py-2.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200"></div>
 
-            <!-- Filtros locales de Cuentas Bancarias -->
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-                <div class="md:col-span-4">
-                    <select id="bancaFiltroEstatus" onchange="renderCuentasBancarias()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
-                        <option value="TODAS">Todos los estatus de cancelación</option>
-                        <option value="CANCELADA">Cancelada / Cerrada</option>
-                        <option value="EN_TRAMITE">En trámite / Proceso</option>
-                        <option value="ACTIVA">Activa / Pendiente</option>
-                    </select>
-                </div>
-                <div class="md:col-span-3">
-                    <select id="bancaFiltroDiferencia" onchange="renderCuentasBancarias()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
-                        <option value="TODAS">Todas las conciliaciones</option>
-                        <option value="CON_DIFERENCIA">Con diferencia distinta a $0.00</option>
-                        <option value="CONCILIADA">Sin diferencia ($0.00)</option>
-                    </select>
-                </div>
-                <div class="md:col-span-5 relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
-                    <input type="text" id="bancaBuscarInput" oninput="renderCuentasBancarias()" placeholder="Buscar por banco, cuenta, clave acción, concepto SAP, folio o función..." class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
-                </div>
-            </div>
+    <!-- KPIs rápidos -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="text-[10px] font-extrabold uppercase text-slate-500">Saldo Bancario Total</div>
+            <div id="bancaKpiSaldoBancario" class="text-lg font-extrabold font-mono-code text-slate-900 mt-1">$0.00</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="text-[10px] font-extrabold uppercase text-slate-500">Saldo Contable Total</div>
+            <div id="bancaKpiSaldoContable" class="text-lg font-extrabold font-mono-code text-slate-900 mt-1">$0.00</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="text-[10px] font-extrabold uppercase text-slate-500">Diferencia de Conciliación</div>
+            <div id="bancaKpiDiferencia" class="text-lg font-extrabold font-mono-code text-amber-700 mt-1">$0.00</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="text-[10px] font-extrabold uppercase text-slate-500">Cuentas Registradas</div>
+            <div id="bancaKpiConteo" class="text-lg font-extrabold font-mono-code text-indigo-700 mt-1">0</div>
+        </div>
+    </div>
 
-            <!-- Tabla de Cuentas Bancarias -->
-            <div class="overflow-x-auto rounded-2xl border border-slate-200">
-                <table class="w-full text-left border-collapse text-xs">
-                    <thead class="bg-slate-900 text-white text-[10px] uppercase tracking-wider">
-                        <tr>
-                            <th class="py-3 px-3.5">Banco / Cuenta</th>
-                            <th class="py-3 px-3.5">Clave / Concepto SAP</th>
-                            <th class="py-3 px-3.5 text-right">Saldo Bancario</th>
-                            <th class="py-3 px-3.5 text-right">Saldo Contable</th>
-                            <th class="py-3 px-3.5 text-right">Diferencia</th>
-                            <th class="py-3 px-3.5">Estatus Cancelación</th>
-                            <th class="py-3 px-3.5">Folio / Evidencia</th>
-                        </tr>
-                    </thead>
-                    <tbody id="bancaTablaBody" class="divide-y divide-slate-100 bg-white">
-                        <tr>
-                            <td colspan="7" class="py-8 text-center text-slate-400">Cargando cuentas bancarias...</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+    <!-- Filtros -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-4">
+            <select id="bancaFiltroEstatus" onchange="renderCuentasBancarias()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="TODAS">Todos los estatus de cancelación</option>
+                <option value="CANCELADA">Cancelada / Cerrada</option>
+                <option value="EN_TRAMITE">En trámite / Proceso</option>
+                <option value="ACTIVA">Activa / Pendiente</option>
+            </select>
+        </div>
+        <div class="md:col-span-3">
+            <select id="bancaFiltroDiferencia" onchange="renderCuentasBancarias()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="TODAS">Todas las conciliaciones</option>
+                <option value="CON_DIFERENCIA">Con diferencia distinta a $0.00</option>
+                <option value="CONCILIADA">Sin diferencia ($0.00)</option>
+            </select>
+        </div>
+        <div class="md:col-span-5 relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+            <input type="text" id="bancaBuscarInput" oninput="renderCuentasBancarias()" placeholder="Buscar por banco, cuenta, cuenta_key, clave_accion, concepto_sap o folio..." class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+    </div>
+
+    <!-- Tabla con columnas reales de cuentas_bancarias_liquidacion_iec -->
+    <div class="overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-900 text-white text-[10px] uppercase tracking-wider">
+                <tr>
+                    <th class="py-3 px-3.5">Banco / Número de Cuenta / Key</th>
+                    <th class="py-3 px-3.5">Clave Acción / Concepto SAP / Uso</th>
+                    <th class="py-3 px-3.5 text-right">Saldo Bancario</th>
+                    <th class="py-3 px-3.5 text-right">Saldo Contable</th>
+                    <th class="py-3 px-3.5 text-right">Diferencia Conciliación</th>
+                    <th class="py-3 px-3.5">Estatus Cancelación / Obs.</th>
+                    <th class="py-3 px-3.5">Folio Póliza-Oficio / Drive</th>
+                </tr>
+            </thead>
+            <tbody id="bancaTablaBody" class="divide-y divide-slate-100 bg-white">
+                <tr>
+                    <td colspan="7" class="py-8 text-center text-slate-400">Haz clic en Cuentas Bancarias o Sincronizar para cargar datos.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
             
 
     </main>
@@ -16623,7 +16625,7 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
     
 </script>
 </script>
-    <script>
+   <script>
 (function () {
     let cuentasBancariasState = [];
 
@@ -16635,6 +16637,23 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         });
+    }
+
+    function mostrarEstadoBancos(mensaje, esError = false) {
+        const box = document.getElementById("estadoCargaBancos");
+        if (!box) return;
+        if (!mensaje) {
+            box.classList.add("hidden");
+            box.textContent = "";
+            return;
+        }
+        box.classList.remove("hidden");
+        box.className = `text-xs font-semibold px-4 py-2.5 rounded-xl border ${
+            esError
+                ? "bg-rose-50 text-rose-800 border-rose-200"
+                : "bg-amber-50 text-amber-900 border-amber-200"
+        }`;
+        box.textContent = mensaje;
     }
 
     function obtenerSeccionesMatriz() {
@@ -16672,7 +16691,7 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
             }
         }
 
-        if (esBancos && cuentasBancariasState.length === 0) {
+        if (esBancos) {
             window.cargarCuentasBancariasSupabase(false);
         }
     };
@@ -16680,11 +16699,14 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
     window.cargarCuentasBancariasSupabase = async function (mostrarToast = false) {
         const tbody = document.getElementById("bancaTablaBody");
         if (typeof supabaseClient === "undefined" || !supabaseClient) {
+            mostrarEstadoBancos("No se detectó el cliente de Supabase en la página.", true);
             if (tbody) {
-                tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-amber-700">Cliente Supabase no disponible en esta sesión.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-rose-600">Cliente Supabase no inicializado.</td></tr>';
             }
             return;
         }
+
+        mostrarEstadoBancos("Consultando cuentas_bancarias_liquidacion_iec...");
 
         try {
             const { data, error } = await supabaseClient
@@ -16698,6 +16720,12 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
             const badge = document.getElementById("badgeTotalCuentasBancarias");
             if (badge) badge.textContent = String(cuentasBancariasState.length);
 
+            if (cuentasBancariasState.length === 0) {
+                mostrarEstadoBancos("La consulta respondió sin registros en cuentas_bancarias_liquidacion_iec (revisa filas o políticas RLS).");
+            } else {
+                mostrarEstadoBancos("");
+            }
+
             renderCuentasBancarias();
 
             if (mostrarToast && typeof mostrarNotificacion === "function") {
@@ -16705,6 +16733,7 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
             }
         } catch (err) {
             console.error("Error cargando cuentas_bancarias_liquidacion_iec:", err);
+            mostrarEstadoBancos(`Error al consultar cuentas bancarias: ${err.message || err}`, true);
             if (tbody) {
                 tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-rose-600">Error al consultar cuentas bancarias: ${err.message || err}</td></tr>`;
             }
@@ -16836,5 +16865,6 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
     });
 })();
 </script>
+    
 </body>
 </html>
