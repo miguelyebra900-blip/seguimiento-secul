@@ -563,12 +563,12 @@
     <!-- Filtros -->
     <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
         <div class="md:col-span-4">
-            <select id="bancaFiltroEstatus" onchange="renderCuentasBancarias()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
-                <option value="TODAS">Todos los estatus de cancelación</option>
-                <option value="CANCELADA">Cancelada / Cerrada</option>
-                <option value="EN_TRAMITE">En trámite / Proceso</option>
-                <option value="ACTIVA">Activa / Pendiente</option>
-            </select>
+         <select id="bancaFiltroEstatus" onchange="renderCuentasBancarias()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+    <option value="TODAS" selected>Todas las cuentas bancarias</option>
+    <option value="CANCELADA">Cancelada / Cerrada</option>
+    <option value="EN_TRAMITE">En trámite / Proceso</option>
+    <option value="ACTIVA">Activa / Pendiente</option>
+</select>
         </div>
         <div class="md:col-span-3">
             <select id="bancaFiltroDiferencia" onchange="renderCuentasBancarias()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
@@ -16773,6 +16773,12 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
             const badge = document.getElementById("badgeTotalCuentasBancarias");
             if (badge) badge.textContent = String(cuentasBancariasState.length);
 
+// Dentro de cargarCuentasBancariasSupabase (justo antes de window.renderCuentasBancarias()):
+const selEst = document.getElementById("bancaFiltroEstatus");
+const selDif = document.getElementById("bancaFiltroDiferencia");
+if (selEst && (!selEst.value || selEst.value === "CANCELADA")) selEst.value = "TODAS";
+if (selDif && !selDif.value) selDif.value = "TODAS";
+            
             window.renderCuentasBancarias();
             window.renderTablaBancosAccion0014();
 
