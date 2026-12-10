@@ -16627,11 +16627,16 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
     
 </script>
 </script>
-  <script>
-(function () {
-    let cuentasBancariasState = [];
+<script>
+(function moduloCuentasBancariasCompleto() {
+    const CLAVE_ACCION_BANCOS = "FIN_P-H-0014-A-0002";
+    const ID_MODULO_BANCOS = "modulo-bancos-" + CLAVE_ACCION_BANCOS;
 
-    function formatearMonedaMXN(valor) {
+    let cuentasBancariasState = [];
+    let balanzaReferenciaState = [];
+    let filaEditandoId = null;
+
+    function fmtMXN(valor) {
         const num = Number(valor) || 0;
         return num.toLocaleString("es-MX", {
             style: "currency",
@@ -16639,6 +16644,41 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         });
+    }
+
+    function escHTML(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    function calcularDiferencia(row) {
+        const sb = Number(row.saldo_bancario) || 0;
+        const sc = Number(row.saldo_contable) || 0;
+        if (row.diferencia_conciliacion !== null && row.diferencia_conciliacion !== undefined && row.diferencia_conciliacion !== "") {
+            return Number(row.diferencia_conciliacion) || 0;
+        }
+        return Number((sb - sc).toFixed(2));
+    }
+
+    function buscarSaldoBalanza(row) {
+        if (!Array.isArray(balanzaReferenciaState) || balanzaReferenciaState.length === 0) return null;
+        const cuenta = String(row.numero_cuenta || "").trim().toLowerCase();
+        const banco = String(row.banco || "").trim().toLowerCase();
+        const concepto = String(row.concepto_sap || "").trim().toLowerCase();
+
+        const match = balanzaReferenciaState.find((b) => {
+            const cB = String(b.concepto || "").toLowerCase();
+            const fB = String(b.folio_referencia || "").toLowerCase();
+            return (cuenta && (cB.includes(cuenta) || fB.includes(cuenta))) ||
+                   (banco && cB.includes(banco)) ||
+                   (concepto && cB.includes(concepto));
+        });
+
+        if (!match) return null;
+        return Number(match.saldo_final ?? match.saldo_contable ?? 0) || 0;
     }
 
     function obtenerSeccionesMatriz() {
@@ -16668,13 +16708,10 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
         }
 
         if (btnMatriz && btnBancos) {
-            if (esBancos) {
-                btnBancos.className = "px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition flex items-center gap-2";
-                btnMatriz.className = "px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition flex items-center gap-2";
-            } else {
-                btnMatriz.className = "px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition flex items-center gap-2";
-                btnBancos.className = "px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition flex items-center gap-2";
-            }
+            const activeCls = "px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition flex items-center gap-2";
+            const inactiveCls = "px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition flex items-center gap-2";
+            btnBancos.className = esBancos ? activeCls : inactiveCls;
+            btnMatriz.className = !esBancos ? activeCls : inactiveCls;
         }
 
         if (esBancos) {
@@ -16682,16 +16719,48 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
         }
     };
 
+    function asegurarControlesExtraEnPestanaBancos() {
+        const sec = document.getElementById("seccion-cuentas-bancarias");
+        if (!sec) return;
+        const headerBtns = sec.querySelector("div.flex.flex-wrap.items-center.gap-2");
+        if (headerBtns && !document.getElementById("btnExportarCsvBancos")) {
+            const btnCsv = document.createElement("button");
+            btnCsv.type = "button";
+            btnCsv.id = "btnExportarCsvBancos";
+            btnCsv.onclick = () => window.exportarConciliacionBancariaCSV("PESTANA");
+            btnCsv.className = "px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition flex items-center gap-1.5";
+            btnCsv.innerHTML = '<i class="fa-solid fa-file-csv"></i><span>Exportar CSV</span>';
+            headerBtns.appendChild(btnCsv);
+        }
+    }
+
+    async function cargarBalanzaReferencia() {
+        if (typeof supabaseClient === "undefined" || !supabaseClient) return;
+        try {
+            const { data, error } = await supabaseClient
+                .from("balanza_comprobacion_iec")
+                .select("id, concepto, saldo_final, folio_referencia, estatus_contable")
+                .limit(500);
+            if (!error && Array.isArray(data)) {
+                balanzaReferenciaState = data;
+            }
+        } catch (_) {}
+    }
+
     window.cargarCuentasBancariasSupabase = async function (mostrarToast = false) {
+        asegurarControlesExtraEnPestanaBancos();
         const tbody = document.getElementById("bancaTablaBody");
+
         if (typeof supabaseClient === "undefined" || !supabaseClient) {
             if (tbody) {
-                tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-amber-700">Cliente Supabase no disponible en esta sesión.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-amber-700">Cliente Supabase no disponible en esta sesión.</td></tr>';
             }
             return;
         }
 
         try {
+            await cargarBalanzaReferencia();
+
             const { data, error } = await supabaseClient
                 .from("cuentas_bancarias_liquidacion_iec")
                 .select("*")
@@ -16703,7 +16772,8 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
             const badge = document.getElementById("badgeTotalCuentasBancarias");
             if (badge) badge.textContent = String(cuentasBancariasState.length);
 
-            renderCuentasBancarias();
+            window.renderCuentasBancarias();
+            window.renderTablaBancosAccion0014();
 
             if (mostrarToast && typeof mostrarNotificacion === "function") {
                 mostrarNotificacion(`Cuentas bancarias sincronizadas (${cuentasBancariasState.length}).`, "success");
@@ -16711,7 +16781,7 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
         } catch (err) {
             console.error("Error cargando cuentas_bancarias_liquidacion_iec:", err);
             if (tbody) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-rose-600">Error al consultar cuentas bancarias: ${err.message || err}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-rose-600">Error al consultar cuentas bancarias: ${escHTML(err.message || err)}</td></tr>`;
             }
         }
     };
@@ -16722,14 +16792,9 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
         let sumaDiferencia = 0;
 
         lista.forEach((row) => {
-            const sb = Number(row.saldo_bancario) || 0;
-            const sc = Number(row.saldo_contable) || 0;
-            const dif = row.diferencia_conciliacion !== null && row.diferencia_conciliacion !== undefined
-                ? Number(row.diferencia_conciliacion) || 0
-                : Number((sb - sc).toFixed(2));
-            sumaBancario += sb;
-            sumaContable += sc;
-            sumaDiferencia += dif;
+            sumaBancario += Number(row.saldo_bancario) || 0;
+            sumaContable += Number(row.saldo_contable) || 0;
+            sumaDiferencia += calcularDiferencia(row);
         });
 
         const elSb = document.getElementById("bancaKpiSaldoBancario");
@@ -16737,110 +16802,469 @@ const ESTADOS_PUNTO_BRUJULA = ["Pendiente", "En trámite", "Aplicado"];
         const elDif = document.getElementById("bancaKpiDiferencia");
         const elCnt = document.getElementById("bancaKpiConteo");
 
-        if (elSb) elSb.textContent = formatearMonedaMXN(sumaBancario);
-        if (elSc) elSc.textContent = formatearMonedaMXN(sumaContable);
-        if (elDif) elDif.textContent = formatearMonedaMXN(sumaDiferencia);
+        if (elSb) elSb.textContent = fmtMXN(sumaBancario);
+        if (elSc) elSc.textContent = fmtMXN(sumaContable);
+        if (elDif) elDif.textContent = fmtMXN(sumaDiferencia);
         if (elCnt) elCnt.textContent = String(lista.length);
     }
 
-    window.renderCuentasBancarias = function () {
-        const tbody = document.getElementById("bancaTablaBody");
-        if (!tbody) return;
+    function filtrarCuentas(origen) {
+        const esAccion = origen === "ACCION";
+        const filtroEstatus = ((esAccion
+            ? document.getElementById("bancosAccionFiltroEstatus")?.value
+            : document.getElementById("bancaFiltroEstatus")?.value) || "TODAS").toUpperCase();
+        const filtroDif = (!esAccion ? (document.getElementById("bancaFiltroDiferencia")?.value || "TODAS").toUpperCase() : "TODAS");
+        const texto = ((esAccion
+            ? document.getElementById("bancosAccionBuscar")?.value
+            : document.getElementById("bancaBuscarInput")?.value) || "").trim().toLowerCase();
 
-        const filtroEstatus = (document.getElementById("bancaFiltroEstatus")?.value || "TODAS").toUpperCase();
-        const filtroDif = (document.getElementById("bancaFiltroDiferencia")?.value || "TODAS").toUpperCase();
-        const texto = (document.getElementById("bancaBuscarInput")?.value || "").trim().toLowerCase();
-
-        const filtradas = cuentasBancariasState.filter((row) => {
+        return cuentasBancariasState.filter((row) => {
+            if (esAccion && row.clave_accion && row.clave_accion !== CLAVE_ACCION_BANCOS) {
+                return false;
+            }
             const estatus = String(row.estatus_cancelacion || "").toUpperCase();
-            const sb = Number(row.saldo_bancario) || 0;
-            const sc = Number(row.saldo_contable) || 0;
-            const dif = row.diferencia_conciliacion !== null && row.diferencia_conciliacion !== undefined
-                ? Number(row.diferencia_conciliacion) || 0
-                : Number((sb - sc).toFixed(2));
+            const dif = calcularDiferencia(row);
 
-            if (filtroEstatus === "CANCELADA" && !estatus.includes("CANCEL")) return false;
-            if (filtroEstatus === "EN_TRAMITE" && !estatus.includes("TRAMITE") && !estatus.includes("TRÁMITE") && !estatus.includes("PROCESO")) return false;
-            if (filtroEstatus === "ACTIVA" && !estatus.includes("ACTIV") && !estatus.includes("PEND")) return false;
+            if (filtroEstatus !== "TODOS") {
+                if (filtroEstatus === "CANCELADA" && !estatus.includes("CANCEL")) return false;
+                if (filtroEstatus === "EN_TRAMITE" && !estatus.includes("TRAMITE") && !estatus.includes("TRÁMITE") && !estatus.includes("PROCESO") && !estatus.includes("REVISION") && !estatus.includes("REVISIÓN") && !estatus.includes("REINTEGRO")) return false;
+                if (filtroEstatus === "ACTIVA" && !estatus.includes("ACTIV") && !estatus.includes("PEND")) return false;
+                if (!["CANCELADA", "EN_TRAMITE", "ACTIVA"].includes(filtroEstatus) && estatus !== filtroEstatus) return false;
+            }
 
             if (filtroDif === "CON_DIFERENCIA" && Math.abs(dif) < 0.005) return false;
             if (filtroDif === "CONCILIADA" && Math.abs(dif) >= 0.005) return false;
 
             if (texto) {
                 const haystack = [
-                    row.banco,
-                    row.numero_cuenta,
-                    row.cuenta_key,
-                    row.clave_accion,
-                    row.concepto_sap,
-                    row.funcion_uso,
-                    row.estatus_cancelacion,
-                    row.folio_poliza_oficio,
-                    row.observaciones
-                ]
-                    .filter(Boolean)
-                    .join(" ")
-                    .toLowerCase();
+                    row.banco, row.numero_cuenta, row.cuenta_key, row.clave_accion,
+                    row.concepto_sap, row.funcion_uso, row.estatus_cancelacion,
+                    row.folio_poliza_oficio, row.carpeta_drive, row.observaciones
+                ].filter(Boolean).join(" ").toLowerCase();
                 if (!haystack.includes(texto)) return false;
             }
             return true;
         });
+    }
 
+    window.iniciarEdicionFilaBancaria = function (idRow, origen) {
+        filaEditandoId = Number(idRow);
+        window.renderCuentasBancarias();
+        window.renderTablaBancosAccion0014();
+        if (origen === "ACCION") window.inyectarModuloBancosEnAccion0014();
+    };
+
+    window.cancelarEdicionFilaBancaria = function () {
+        filaEditandoId = null;
+        window.renderCuentasBancarias();
+        window.renderTablaBancosAccion0014();
+    };
+
+    window.guardarEdicionFilaBancaria = async function (idRow) {
+        const numId = Number(idRow);
+        const actual = cuentasBancariasState.find((r) => Number(r.id) === numId);
+        if (!actual) return;
+
+        const sb = Number(document.getElementById(`edit_sb_${numId}`)?.value ?? actual.saldo_bancario) || 0;
+        const sc = Number(document.getElementById(`edit_sc_${numId}`)?.value ?? actual.saldo_contable) || 0;
+        const est = String(document.getElementById(`edit_est_${numId}`)?.value ?? actual.estatus_cancelacion ?? "").trim();
+        const folio = String(document.getElementById(`edit_folio_${numId}`)?.value ?? actual.folio_poliza_oficio ?? "").trim();
+        const drive = String(document.getElementById(`edit_drive_${numId}`)?.value ?? actual.carpeta_drive ?? "").trim() || "Panel F";
+        const obs = String(document.getElementById(`edit_obs_${numId}`)?.value ?? actual.observaciones ?? "").trim();
+
+        const payload = {
+            saldo_bancario: sb,
+            saldo_contable: sc,
+            estatus_cancelacion: est,
+            folio_poliza_oficio: folio,
+            carpeta_drive: drive,
+            observaciones: obs,
+            actualizado_en: new Date().toISOString()
+        };
+
+        try {
+            if (typeof supabaseClient !== "undefined" && supabaseClient) {
+                const { error } = await supabaseClient
+                    .from("cuentas_bancarias_liquidacion_iec")
+                    .update(payload)
+                    .eq("id", numId);
+                if (error) throw error;
+
+                if (typeof registrarAccionEnSupabase === "function") {
+                    await registrarAccionEnSupabase("CUENTAS_BANCARIAS", `Actualizó cuenta ${actual.cuenta_key || numId}`, payload);
+                }
+            }
+
+            Object.assign(actual, payload);
+            filaEditandoId = null;
+            window.renderCuentasBancarias();
+            window.renderTablaBancosAccion0014();
+        } catch (err) {
+            console.error("Error guardando cuenta bancaria:", err);
+            alert("No se pudo guardar en Supabase: " + (err.message || err));
+        }
+    };
+
+    window.renderCuentasBancarias = function () {
+        asegurarControlesExtraEnPestanaBancos();
+        const tbody = document.getElementById("bancaTablaBody");
+        if (!tbody) return;
+
+        const filtradas = filtrarCuentas("PESTANA");
         actualizarKpisBancarios(filtradas);
 
         if (filtradas.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">No hay cuentas bancarias que coincidan con el filtro.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400">No hay cuentas bancarias que coincidan con el filtro.</td></tr>';
             return;
         }
 
-        tbody.innerHTML = filtradas
-            .map((row) => {
-                const sb = Number(row.saldo_bancario) || 0;
-                const sc = Number(row.saldo_contable) || 0;
-                const dif = row.diferencia_conciliacion !== null && row.diferencia_conciliacion !== undefined
-                    ? Number(row.diferencia_conciliacion) || 0
-                    : Number((sb - sc).toFixed(2));
-                const tieneDif = Math.abs(dif) >= 0.005;
-                const driveLink = row.carpeta_drive
-                    ? `<a href="${String(row.carpeta_drive).replace(/"/g, "&quot;")}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-indigo-600 hover:underline font-semibold mt-1"><i class="fa-brands fa-google-drive"></i> Expediente</a>`
-                    : "";
+        tbody.innerHTML = filtradas.map((row) => {
+            const idNum = Number(row.id);
+            const sb = Number(row.saldo_bancario) || 0;
+            const sc = Number(row.saldo_contable) || 0;
+            const dif = calcularDiferencia(row);
+            const tieneDif = Math.abs(dif) >= 0.005;
+            const saldoBal = buscarSaldoBalanza(row);
+            const cruceTexto = saldoBal !== null ? fmtMXN(saldoBal) : "Sin cruce";
 
+            if (filaEditandoId === idNum) {
                 return `
-                    <tr class="hover:bg-slate-50/80 transition">
-                        <td class="py-3 px-3.5 align-top">
-                            <div class="font-extrabold text-slate-900">${row.banco || "Sin banco"}</div>
-                            <div class="font-mono-code text-[11px] text-slate-600">${row.numero_cuenta || "—"}</div>
-                            ${row.cuenta_key ? `<div class="text-[10px] font-mono-code text-slate-400">${row.cuenta_key}</div>` : ""}
+                    <tr class="bg-indigo-50/50">
+                        <td class="py-2.5 px-3 align-top">
+                            <div class="font-extrabold text-slate-900">${escHTML(row.banco || "-")}</div>
+                            <div class="font-mono-code text-[10px] text-slate-600">${escHTML(row.numero_cuenta || row.cuenta_key || "-")}</div>
                         </td>
-                        <td class="py-3 px-3.5 align-top">
-                            ${row.clave_accion ? `<span class="inline-block px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono-code text-[10px] font-bold mb-1">${row.clave_accion}</span>` : ""}
-                            <div class="font-semibold text-slate-800">${row.concepto_sap || "—"}</div>
-                            ${row.funcion_uso ? `<div class="text-[11px] text-slate-500">${row.funcion_uso}</div>` : ""}
+                        <td class="py-2.5 px-3 align-top">
+                            <div class="font-mono-code text-[10px] text-indigo-700 font-bold">${escHTML(row.clave_accion || CLAVE_ACCION_BANCOS)}</div>
+                            <div class="text-[11px] text-slate-800">${escHTML(row.concepto_sap || row.funcion_uso || "-")}</div>
                         </td>
-                        <td class="py-3 px-3.5 align-top text-right font-mono-code font-semibold text-slate-800">${formatearMonedaMXN(sb)}</td>
-                        <td class="py-3 px-3.5 align-top text-right font-mono-code font-semibold text-slate-800">${formatearMonedaMXN(sc)}</td>
-                        <td class="py-3 px-3.5 align-top text-right font-mono-code font-bold ${tieneDif ? "text-rose-600" : "text-emerald-700"}">${formatearMonedaMXN(dif)}</td>
-                        <td class="py-3 px-3.5 align-top">
-                            <span class="inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold ${tieneDif ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"}">${row.estatus_cancelacion || "Sin estatus"}</span>
-                            ${row.observaciones ? `<div class="text-[11px] text-slate-500 mt-1 max-w-xs">${row.observaciones}</div>` : ""}
+                        <td class="py-2.5 px-3 align-top">
+                            <input id="edit_sb_${idNum}" type="number" step="0.01" value="${sb}" class="w-28 px-2 py-1 border border-slate-300 rounded-lg text-right font-mono-code text-xs bg-white">
                         </td>
-                        <td class="py-3 px-3.5 align-top">
-                            <div class="font-mono-code text-[11px] text-slate-700">${row.folio_poliza_oficio || "—"}</div>
-                            ${driveLink}
+                        <td class="py-2.5 px-3 align-top">
+                            <input id="edit_sc_${idNum}" type="number" step="0.01" value="${sc}" class="w-28 px-2 py-1 border border-slate-300 rounded-lg text-right font-mono-code text-xs bg-white">
+                        </td>
+                        <td class="py-2.5 px-3 align-top text-right font-mono-code text-[11px] text-slate-600">${cruceTexto}</td>
+                        <td class="py-2.5 px-3 align-top space-y-1.5">
+                            <input id="edit_est_${idNum}" type="text" value="${escHTML(row.estatus_cancelacion || "")}" placeholder="Estatus" class="w-full px-2 py-1 border border-slate-300 rounded-lg text-[11px] bg-white">
+                            <input id="edit_obs_${idNum}" type="text" value="${escHTML(row.observaciones || "")}" placeholder="Observaciones" class="w-full px-2 py-1 border border-slate-300 rounded-lg text-[11px] bg-white">
+                        </td>
+                        <td class="py-2.5 px-3 align-top space-y-1.5">
+                            <input id="edit_folio_${idNum}" type="text" value="${escHTML(row.folio_poliza_oficio || "")}" placeholder="Folio póliza/oficio" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono-code text-[11px] bg-white">
+                            <input id="edit_drive_${idNum}" type="text" value="${escHTML(row.carpeta_drive || "Panel F")}" placeholder="Carpeta / URL Drive" class="w-full px-2 py-1 border border-slate-300 rounded-lg text-[11px] bg-white">
+                        </td>
+                        <td class="py-2.5 px-3 align-top text-right whitespace-nowrap space-x-1">
+                            <button type="button" onclick="window.guardarEdicionFilaBancaria(${idNum})" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">Guardar</button>
+                            <button type="button" onclick="window.cancelarEdicionFilaBancaria()" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-[11px]">Cancelar</button>
                         </td>
                     </tr>
                 `;
+            }
+
+            const driveVal = String(row.carpeta_drive || "");
+            const driveHTML = driveVal.startsWith("http")
+                ? `<a href="${escHTML(driveVal)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-indigo-600 hover:underline font-semibold mt-0.5"><i class="fa-brands fa-google-drive"></i> Expediente</a>`
+                : `<span class="text-[10px] text-slate-500 block">${escHTML(driveVal || "Panel F")}</span>`;
+
+            return `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3 px-3.5 align-top">
+                        <div class="font-extrabold text-slate-900">${escHTML(row.banco || "Sin banco")}</div>
+                        <div class="font-mono-code text-[11px] text-slate-600">${escHTML(row.numero_cuenta || "—")}</div>
+                        ${row.cuenta_key ? `<div class="text-[10px] font-mono-code text-slate-400">${escHTML(row.cuenta_key)}</div>` : ""}
+                    </td>
+                    <td class="py-3 px-3.5 align-top">
+                        <span class="inline-block px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono-code text-[10px] font-bold mb-1">${escHTML(row.clave_accion || CLAVE_ACCION_BANCOS)}</span>
+                        <div class="font-semibold text-slate-800">${escHTML(row.concepto_sap || "—")}</div>
+                        ${row.funcion_uso ? `<div class="text-[11px] text-slate-500">${escHTML(row.funcion_uso)}</div>` : ""}
+                    </td>
+                    <td class="py-3 px-3.5 align-top text-right font-mono-code font-semibold text-slate-800">${fmtMXN(sb)}</td>
+                    <td class="py-3 px-3.5 align-top text-right font-mono-code font-semibold text-slate-800">${fmtMXN(sc)}</td>
+                    <td class="py-3 px-3.5 align-top text-right font-mono-code font-bold ${tieneDif ? "text-rose-600" : "text-emerald-700"}">
+                        <div>${fmtMXN(dif)}</div>
+                        <div class="text-[10px] font-normal text-slate-400">Balanza: ${cruceTexto}</div>
+                    </td>
+                    <td class="py-3 px-3.5 align-top">
+                        <span class="inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold ${tieneDif ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}">${escHTML(row.estatus_cancelacion || "Sin estatus")}</span>
+                        ${row.observaciones ? `<div class="text-[11px] text-slate-500 mt-1 max-w-xs">${escHTML(row.observaciones)}</div>` : ""}
+                    </td>
+                    <td class="py-3 px-3.5 align-top">
+                        <div class="font-mono-code text-[11px] text-slate-700">${escHTML(row.folio_poliza_oficio || "—")}</div>
+                        ${driveHTML}
+                    </td>
+                    <td class="py-3 px-3.5 align-top text-right whitespace-nowrap">
+                        <button type="button" onclick="window.iniciarEdicionFilaBancaria(${idNum}, 'PESTANA')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 font-bold text-[11px] transition">
+                            Editar
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    };
+
+    function encontrarTarjetaAccion(contBD, clave) {
+        const nodos = contBD.querySelectorAll("*");
+        for (const el of nodos) {
+            if (el.children.length === 0 && el.textContent && el.textContent.trim() === clave) {
+                let cur = el.parentElement;
+                while (cur && cur !== contBD) {
+                    const cls = typeof cur.className === "string" ? cur.className : "";
+                    if (cls.includes("rounded-2xl") || cls.includes("rounded-3xl") || cls.includes("shadow")) {
+                        return cur;
+                    }
+                    cur = cur.parentElement;
+                }
+                return el.parentElement;
+            }
+        }
+        return null;
+    }
+
+    function construirHTMLModuloBancario() {
+        return `
+        <div id="${ID_MODULO_BANCOS}" class="w-full col-span-full mt-4 p-4 rounded-2xl bg-slate-50 border border-indigo-200 space-y-3.5 min-w-0">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                <div>
+                    <span class="text-[10px] font-mono-code font-extrabold uppercase text-indigo-700 block">
+                        CONCILIACIÓN BANCARIA Y CANCELACIÓN · ACCIÓN ${CLAVE_ACCION_BANCOS}
+                    </span>
+                    <h5 class="text-xs sm:text-sm font-extrabold text-slate-900">
+                        Cuentas Bancarias de Liquidación (Corte 30/Nov/2026)
+                    </h5>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                    <select id="bancosAccionFiltroEstatus" onchange="window.renderTablaBancosAccion0014()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800">
+                        <option value="TODOS">Estatus: Todos</option>
+                        <option value="PENDIENTE_CANCELACION">Pendiente cancelación</option>
+                        <option value="EN_REVISION_CONCILIACION">En revisión conciliación</option>
+                        <option value="PENDIENTE_TRASPASO_FIARCA">Pendiente traspaso FIARCA</option>
+                        <option value="PENDIENTE_REINTEGRO_CANCELACION">Pendiente reintegro/cancelación</option>
+                        <option value="POR_CANCELAR">Por cancelar</option>
+                    </select>
+                    <input id="bancosAccionBuscar" type="text" oninput="window.renderTablaBancosAccion0014()" placeholder="Buscar banco o cuenta..." class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-800">
+                    <button type="button" onclick="window.cargarCuentasBancariasSupabase(true)" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] flex items-center gap-1">
+                        <i class="fa-solid fa-rotate"></i> Sincronizar
+                    </button>
+                    <button type="button" onclick="window.exportarConciliacionBancariaCSV('ACCION')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-[11px] flex items-center gap-1">
+                        <i class="fa-solid fa-file-csv"></i> CSV
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
+                <div class="p-3 rounded-xl bg-slate-900 text-white">
+                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Saldo Bancario</span>
+                    <strong id="bancosAccionKpiBancario" class="text-sm font-black font-mono-code text-amber-300">$0.00</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-sky-200">
+                    <span class="text-[10px] uppercase font-bold text-sky-700 block">Saldo Contable</span>
+                    <strong id="bancosAccionKpiContable" class="text-sm font-black font-mono-code text-slate-900">$0.00</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-amber-200">
+                    <span class="text-[10px] uppercase font-bold text-amber-800 block">Diferencia Conciliación</span>
+                    <strong id="bancosAccionKpiDiferencia" class="text-sm font-black font-mono-code text-rose-700">$0.00</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-indigo-200">
+                    <span class="text-[10px] uppercase font-bold text-indigo-700 block">Cuentas</span>
+                    <strong id="bancosAccionKpiConteo" class="text-sm font-black font-mono-code text-slate-900">0</strong>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                <table class="w-full text-left border-collapse text-[11px]">
+                    <thead class="bg-slate-800 text-white text-[10px] uppercase">
+                        <tr>
+                            <th class="py-2.5 px-3">Banco / Cuenta</th>
+                            <th class="py-2.5 px-3">Función / Uso</th>
+                            <th class="py-2.5 px-3 text-right">Saldo Bancario</th>
+                            <th class="py-2.5 px-3 text-right">Saldo Contable</th>
+                            <th class="py-2.5 px-3 text-right">Diferencia / Balanza</th>
+                            <th class="py-2.5 px-3">Estatus / Folio / Drive</th>
+                            <th class="py-2.5 px-3 text-right">Gestión</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bancosAccionTbody" class="divide-y divide-slate-100">
+                        <tr><td colspan="7" class="py-5 text-center text-slate-400">Cargando cuentas de ${CLAVE_ACCION_BANCOS}...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>`;
+    }
+
+    window.renderTablaBancosAccion0014 = function () {
+        const tbody = document.getElementById("bancosAccionTbody");
+        if (!tbody) return;
+
+        const lista = filtrarCuentas("ACCION");
+        let sumB = 0, sumC = 0, sumD = 0;
+
+        lista.forEach((r) => {
+            sumB += Number(r.saldo_bancario) || 0;
+            sumC += Number(r.saldo_contable) || 0;
+            sumD += calcularDiferencia(r);
+        });
+
+        const elB = document.getElementById("bancosAccionKpiBancario");
+        const elC = document.getElementById("bancosAccionKpiContable");
+        const elD = document.getElementById("bancosAccionKpiDiferencia");
+        const elN = document.getElementById("bancosAccionKpiConteo");
+        if (elB) elB.textContent = fmtMXN(sumB);
+        if (elC) elC.textContent = fmtMXN(sumC);
+        if (elD) elD.textContent = fmtMXN(sumD);
+        if (elN) elN.textContent = String(lista.length);
+
+        if (!lista.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="py-5 text-center text-slate-400">Sin cuentas para el filtro seleccionado.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = lista.map((r) => {
+            const idNum = Number(r.id);
+            const sb = Number(r.saldo_bancario) || 0;
+            const sc = Number(r.saldo_contable) || 0;
+            const dif = calcularDiferencia(r);
+            const hayDif = Math.abs(dif) >= 0.005;
+            const saldoBal = buscarSaldoBalanza(r);
+            const cruceTexto = saldoBal !== null ? fmtMXN(saldoBal) : "Sin cruce";
+
+            if (filaEditandoId === idNum) {
+                return `
+                    <tr class="bg-indigo-50/50">
+                        <td class="py-2 px-3 align-top">
+                            <div class="font-extrabold text-slate-900">${escHTML(r.banco || "-")}</div>
+                            <div class="font-mono-code text-[10px] text-slate-600">${escHTML(r.numero_cuenta || r.cuenta_key || "-")}</div>
+                        </td>
+                        <td class="py-2 px-3 align-top">
+                            <input id="edit_obs_${idNum}" type="text" value="${escHTML(r.observaciones || "")}" class="w-full px-2 py-1 border border-slate-300 rounded-lg text-[10px] bg-white">
+                        </td>
+                        <td class="py-2 px-3 align-top">
+                            <input id="edit_sb_${idNum}" type="number" step="0.01" value="${sb}" class="w-24 px-2 py-1 border border-slate-300 rounded-lg text-right font-mono-code text-[10px] bg-white">
+                        </td>
+                        <td class="py-2 px-3 align-top">
+                            <input id="edit_sc_${idNum}" type="number" step="0.01" value="${sc}" class="w-24 px-2 py-1 border border-slate-300 rounded-lg text-right font-mono-code text-[10px] bg-white">
+                        </td>
+                        <td class="py-2 px-3 align-top text-right font-mono-code text-[10px]">${cruceTexto}</td>
+                        <td class="py-2 px-3 align-top space-y-1">
+                            <input id="edit_est_${idNum}" type="text" value="${escHTML(r.estatus_cancelacion || "")}" class="w-full px-2 py-1 border border-slate-300 rounded-lg text-[10px] bg-white">
+                            <input id="edit_folio_${idNum}" type="text" value="${escHTML(r.folio_poliza_oficio || "")}" placeholder="Folio" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono-code text-[10px] bg-white">
+                            <input id="edit_drive_${idNum}" type="text" value="${escHTML(r.carpeta_drive || "Panel F")}" placeholder="Drive" class="w-full px-2 py-1 border border-slate-300 rounded-lg text-[10px] bg-white">
+                        </td>
+                        <td class="py-2 px-3 align-top text-right whitespace-nowrap space-x-1">
+                            <button type="button" onclick="window.guardarEdicionFilaBancaria(${idNum})" class="px-2 py-1 rounded bg-emerald-600 text-white font-bold text-[10px]">Guardar</button>
+                            <button type="button" onclick="window.cancelarEdicionFilaBancaria()" class="px-2 py-1 rounded bg-slate-200 text-slate-700 font-bold text-[10px]">X</button>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            return `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 align-top">
+                        <div class="font-extrabold text-slate-900">${escHTML(r.banco || "-")}</div>
+                        <div class="font-mono-code text-[10px] text-slate-600">${escHTML(r.numero_cuenta || r.cuenta_key || "-")}</div>
+                    </td>
+                    <td class="py-2.5 px-3 align-top text-slate-700">
+                        <div>${escHTML(r.funcion_uso || r.concepto_sap || "-")}</div>
+                        ${r.observaciones ? `<div class="text-[10px] text-slate-500 mt-0.5">${escHTML(r.observaciones)}</div>` : ""}
+                    </td>
+                    <td class="py-2.5 px-3 align-top text-right font-mono-code font-semibold">${fmtMXN(sb)}</td>
+                    <td class="py-2.5 px-3 align-top text-right font-mono-code font-semibold">${fmtMXN(sc)}</td>
+                    <td class="py-2.5 px-3 align-top text-right font-mono-code font-bold ${hayDif ? "text-rose-600" : "text-emerald-700"}">
+                        <div>${fmtMXN(dif)}</div>
+                        <div class="text-[10px] font-normal text-slate-400">Balanza: ${cruceTexto}</div>
+                    </td>
+                    <td class="py-2.5 px-3 align-top">
+                        <span class="inline-block px-2 py-0.5 rounded-full text-[9px] font-bold ${hayDif ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}">${escHTML(r.estatus_cancelacion || "-")}</span>
+                        <div class="font-mono-code text-[10px] text-slate-600 mt-0.5">Folio: ${escHTML(r.folio_poliza_oficio || "—")} · ${escHTML(r.carpeta_drive || "Panel F")}</div>
+                    </td>
+                    <td class="py-2.5 px-3 align-top text-right">
+                        <button type="button" onclick="window.iniciarEdicionFilaBancaria(${idNum}, 'ACCION')" class="px-2 py-1 rounded bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 font-bold text-[10px]">
+                            Editar
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    };
+
+    window.exportarConciliacionBancariaCSV = function (origen = "PESTANA") {
+        const filas = filtrarCuentas(origen);
+        const encabezados = [
+            "id", "clave_accion", "cuenta_key", "banco", "numero_cuenta",
+            "concepto_sap", "funcion_uso", "saldo_bancario", "saldo_contable",
+            "diferencia_conciliacion", "saldo_balanza_cruce", "estatus_cancelacion",
+            "folio_poliza_oficio", "carpeta_drive", "observaciones"
+        ];
+
+        const escaparCSV = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const lineas = [
+            encabezados.join(","),
+            ...filas.map((r) => {
+                const balCruce = buscarSaldoBalanza(r);
+                return [
+                    r.id,
+                    r.clave_accion || CLAVE_ACCION_BANCOS,
+                    r.cuenta_key,
+                    r.banco,
+                    r.numero_cuenta,
+                    r.concepto_sap,
+                    r.funcion_uso,
+                    Number(r.saldo_bancario) || 0,
+                    Number(r.saldo_contable) || 0,
+                    calcularDiferencia(r),
+                    balCruce !== null ? balCruce : "",
+                    r.estatus_cancelacion,
+                    r.folio_poliza_oficio,
+                    r.carpeta_drive,
+                    r.observaciones
+                ].map(escaparCSV).join(",");
             })
-            .join("");
+        ];
+
+        const blob = new Blob(["\uFEFF" + lineas.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `conciliacion_bancaria_${CLAVE_ACCION_BANCOS}_2026-11-30.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
+
+    window.inyectarModuloBancosEnAccion0014 = function () {
+        const contBD = document.getElementById("contenedorHitosBaseDatosGeneral");
+        if (!contBD) return;
+        const tarjeta = encontrarTarjetaAccion(contBD, CLAVE_ACCION_BANCOS);
+        if (!tarjeta) return;
+
+        if (!tarjeta.querySelector("#" + ID_MODULO_BANCOS)) {
+            tarjeta.insertAdjacentHTML("beforeend", construirHTMLModuloBancario());
+        }
+        if (cuentasBancariasState.length === 0) {
+            window.cargarCuentasBancariasSupabase(false);
+        } else {
+            window.renderTablaBancosAccion0014();
+        }
     };
 
     document.addEventListener("DOMContentLoaded", () => {
         setTimeout(() => {
             window.cargarCuentasBancariasSupabase(false);
         }, 250);
+
+        const contBD = document.getElementById("contenedorHitosBaseDatosGeneral");
+        if (!contBD) return;
+        const obs = new MutationObserver(() => {
+            if (contBD.textContent.includes(CLAVE_ACCION_BANCOS) && !contBD.querySelector("#" + ID_MODULO_BANCOS)) {
+                window.inyectarModuloBancosEnAccion0014();
+            }
+        });
+        obs.observe(contBD, { childList: true, subtree: true });
     });
 })();
 </script>
+
     
 <script>
 (function integrarModuloCuentasEnAccion0014() {
