@@ -13827,5 +13827,916 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
 })();
 </script>
 </script>
+
+    <!-- ========================================================================= -->
+<!-- MODAL DE ANÁLISIS GRÁFICO DE BALANZA — FÓRUM (CNT_F-H-0005-A-0002)        -->
+<!-- ========================================================================= -->
+<div id="modal-analisis-balanza-forum" class="fixed inset-0 z-[70] hidden modal-glass items-center justify-center p-3 sm:p-5">
+    <div class="bg-slate-50 rounded-3xl max-w-6xl w-full shadow-2xl border border-slate-300 overflow-hidden flex flex-col max-h-[92vh]">
+        <div class="bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-900 px-6 py-4 text-white flex items-center justify-between shrink-0">
+            <div>
+                <span class="text-[10px] font-mono-code font-bold uppercase tracking-wider text-amber-300 block">
+                    TABLERO CONTABLE-JURÍDICO · CNT_F-H-0005-A-0002 · LGCG / LINEAMIENTOS FÓRUM (ARTS. 5, 6, 10, 16, 17, 19 Y 20)
+                </span>
+                <h3 class="text-base sm:text-lg font-extrabold text-white mt-0.5">
+                    Análisis Gráfico, Diagnóstico de Cierre y Ruta a Ceros de la Balanza (Corte 30/11/2026)
+                </h3>
+            </div>
+            <button type="button" onclick="cerrarModalAnalisisBalanzaForum()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div id="cuerpoModalAnalisisBalanzaForum" class="p-5 sm:p-6 overflow-y-auto space-y-5 text-xs flex-1"></div>
+
+        <div class="px-6 py-3 bg-white border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500 shrink-0">
+            <span>Sustento: LGCG arts. 16, 23–28, 34–49 · Postulados CONAC · Lineamientos Fórum arts. 5, 6, 10, 15, 16, 17, 19, 20 y 21.</span>
+            <button type="button" onclick="cerrarModalAnalisisBalanzaForum()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+                Cerrar Análisis
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    const CLAVE_ACCION_BALANZA_FORUM = 'CNT_F-H-0005-A-0002';
+    const STORAGE_KEY_BALANZA = 'secul_balanza_forum_cnt_f_h_0005_a_0002_v1';
+    const STORAGE_KEY_BANCOS = 'secul_bancos_forum_v1';
+
+    const BALANZA_FORUM_INICIAL = [
+        {
+            numeral: 1,
+            cuenta: '1112060010',
+            concepto: 'BAJÍO 2707800 ESTATAL',
+            subtitulo: 'Disponibilidad bancaria de ministraciones estatales (Corte 30/11/2026)',
+            naturaleza: 'Deudor',
+            estatus: 'En conciliación',
+            monto: 262164.37,
+            ejercicios_fondo: '2026 · Recurso Estatal (Transferencias GEG)',
+            tratamiento: 'Reintegro a SF',
+            soporte: 'Estado de cuenta Bajío nov-2026 / Conciliación bancaria',
+            observacion: 'Saldo inicial $278,436.58; cargos $516,354.56 y abonos $532,626.77. Disponibilidad estatal sujeta a pago de compromisos de cierre y reintegro de economías.',
+            archivos: [],
+            carpetas: []
+        },
+        {
+            numeral: 2,
+            cuenta: '1112060020',
+            concepto: 'BAJÍO 2708626 PROPIO',
+            subtitulo: 'Disponibilidad bancaria de ingresos propios y remanentes (Corte 30/11/2026)',
+            naturaleza: 'Deudor',
+            estatus: 'En conciliación',
+            monto: 10493877.58,
+            ejercicios_fondo: '2026 (y remanentes) · Ingresos Propios',
+            tratamiento: 'Traslado a Cuenta Liquidadora (Art. 19)',
+            soporte: 'Estado de cuenta Bajío nov-2026 / Conciliación bancaria',
+            observacion: 'Saldo inicial $10,292,277.70; cargos $206,928.92 y abonos $5,329.04. Disponibilidad de recursos propios para cubrir obligaciones de liquidación y traslado final.',
+            archivos: [],
+            carpetas: []
+        },
+        {
+            numeral: 3,
+            cuenta: '1123102001',
+            concepto: 'FUNCIONARIOS Y EMPLEADOS',
+            subtitulo: 'Deudores diversos por gastos a comprobar o anticipos pendientes',
+            naturaleza: 'Deudor',
+            estatus: 'Pendiente',
+            monto: 1156.96,
+            ejercicios_fondo: '2026 (y arrastre previo) · Por identificar (Estatal / Propio)',
+            tratamiento: 'Depuración contable',
+            soporte: 'Auxiliar contable / Relación de deudores',
+            observacion: 'Saldo inicial $2,415.44; abonos en el periodo por $1,258.48. Pendiente recuperar o comprobar saldo remanente antes del cierre.',
+            archivos: [],
+            carpetas: []
+        },
+        {
+            numeral: 4,
+            cuenta: '1273034500 / 1273134500',
+            concepto: 'SEGURO DE BIENES PATRIMONIALES (NETO DIFERIDO)',
+            subtitulo: 'Activo diferido neto ($2,996,648.67 cargo menos -$2,977,966.93 consumo)',
+            naturaleza: 'Deudor',
+            estatus: 'En conciliación',
+            monto: 18681.74,
+            ejercicios_fondo: '2026 · Recurso Estatal / Propio',
+            tratamiento: 'Depuración contable',
+            soporte: 'Póliza de seguro patrimonial / Cédula de amortización',
+            observacion: 'Integrado por 1273034500 ($2,996,648.67) menos 1273134500 Consumo (-$2,977,966.93), sin movimientos en noviembre. Verificar devengo de diciembre o ajuste de cancelación.',
+            archivos: [],
+            carpetas: []
+        },
+        {
+            numeral: 5,
+            cuenta: '2111401002',
+            concepto: 'APORTACIÓN PATRONAL',
+            subtitulo: 'Provisión patronal de seguridad social / ahorro pendiente de entero',
+            naturaleza: 'Acreedor',
+            estatus: 'Pendiente',
+            monto: 739.74,
+            ejercicios_fondo: '2026 · Recurso Estatal (Gasto Operativo)',
+            tratamiento: 'Depuración contable',
+            soporte: 'Nómina nov-2026 / Póliza de provisión',
+            observacion: 'Saldo inicial $615.74; cargos $9,202.16 y abonos $9,326.16. Corresponde a provisión patronal de seguridad social/ahorro pendiente de entero.',
+            archivos: [],
+            carpetas: []
+        },
+        {
+            numeral: 6,
+            cuenta: '2117101001',
+            concepto: 'ISR NÓMINA',
+            subtitulo: 'Retenciones de ISR por salarios devengadas en noviembre 2026',
+            naturaleza: 'Acreedor',
+            estatus: 'Pendiente',
+            monto: 4734.50,
+            ejercicios_fondo: '2026 · Recurso Estatal / Propio',
+            tratamiento: 'Depuración contable',
+            soporte: 'Acuse SAT / Línea de captura / Nómina nov-2026',
+            observacion: 'Saldo inicial $27,971.47; enteros por $80,853.26 y retenciones del mes por $57,616.29. Retención de noviembre pendiente de entero al SAT en diciembre.',
+            archivos: [],
+            carpetas: []
+        },
+        {
+            numeral: 7,
+            cuenta: '2117202003',
+            concepto: 'APORTACIÓN TRABAJADOR',
+            subtitulo: 'Retenciones a trabajadores pendientes de entero',
+            naturaleza: 'Acreedor',
+            estatus: 'Pendiente',
+            monto: 306.08,
+            ejercicios_fondo: '2026 · Recurso Estatal',
+            tratamiento: 'Depuración contable',
+            soporte: 'Nómina nov-2026 / Comprobante de entero',
+            observacion: 'Saldo inicial $254.78; cargos $3,807.90 y abonos $3,859.20. Retención al trabajador pendiente de entero institucional.',
+            archivos: [],
+            carpetas: []
+        },
+        {
+            numeral: 8,
+            cuenta: '2117502101',
+            concepto: 'IMPUESTO SOBRE NÓMINAS',
+            subtitulo: 'ISN estatal devengado en noviembre pendiente de entero a SFIyA',
+            naturaleza: 'Acreedor',
+            estatus: 'Pendiente',
+            monto: 992.88,
+            ejercicios_fondo: '2026 · Recurso Estatal',
+            tratamiento: 'Depuración contable',
+            soporte: 'Declaración ISN SFIyA / Línea de captura',
+            observacion: 'Saldo inicial $4,344.47; enteros $15,086.78 y causación $11,735.19. ISN devengado en noviembre pendiente de pago ante SFIyA en diciembre.',
+            archivos: [],
+            carpetas: []
+        },
+        {
+            numeral: 9,
+            cuenta: '2191002001',
+            concepto: 'INGRESOS PENDIENTES DE CLASIFICAR ODES',
+            subtitulo: 'Depósito bancario sin identificar arrastrado sin movimiento en noviembre',
+            naturaleza: 'Acreedor',
+            estatus: 'En conciliación',
+            monto: 1316.34,
+            ejercicios_fondo: '2026 (o anterior sin movimiento) · Ingresos Propios / Por identificar',
+            tratamiento: 'Depuración contable',
+            soporte: 'Estado de cuenta bancario / Ficha de depósito',
+            observacion: 'Sin movimientos en el periodo (SI = SF = $1,316.34). Depósito bancario no identificado pendiente de reclasificar al ingreso o reintegrar.',
+            archivos: [],
+            carpetas: []
+        }
+    ];
+
+    const BANCOS_FORUM_INICIAL = [
+        {
+            cuenta_key: 'BAJIO-2707800-ESTATAL',
+            banco: 'Banco del Bajío',
+            numero_cuenta: '2707800',
+            clave_accion: 'FIN_F-H-0004-A-0001',
+            concepto_sap: '1112060010 BAJIO 2707800 ESTATAL',
+            uso_recurso: 'Ministraciones Estatales (Transferencias GEG)',
+            saldo_bancario: 262164.37,
+            saldo_contable: 262164.37,
+            estatus_cancelacion: 'EN_TRAMITE',
+            observaciones: 'Saldo inicial $278,436.58; cargos $516,354.56 y abonos $532,626.77. Sujeta a pago de obligaciones de cierre y reintegro a SF.',
+            folio_soporte: 'EDO-CTA-NOV2026-2707800',
+            drive_url: ''
+        },
+        {
+            cuenta_key: 'BAJIO-2708626-PROPIO',
+            banco: 'Banco del Bajío',
+            numero_cuenta: '2708626',
+            clave_accion: 'FIN_F-H-0004-A-0001',
+            concepto_sap: '1112060020 BAJIO 2708626 PROPIO',
+            uso_recurso: 'Ingresos Propios y Remanentes Ejercicios Anteriores',
+            saldo_bancario: 10493877.58,
+            saldo_contable: 10493877.58,
+            estatus_cancelacion: 'EN_TRAMITE',
+            observaciones: 'Saldo inicial $10,292,277.70; cargos $206,928.92 y abonos $5,329.04. Destinada a traslado hacia Cuenta Liquidadora (Art. 19).',
+            folio_soporte: 'EDO-CTA-NOV2026-2708626',
+            drive_url: ''
+        }
+    ];
+
+    let partidasBalanzaForum = JSON.parse(localStorage.getItem(STORAGE_KEY_BALANZA)) || BALANZA_FORUM_INICIAL;
+    let cuentasBancariasForum = JSON.parse(localStorage.getItem(STORAGE_KEY_BANCOS)) || BANCOS_FORUM_INICIAL;
+    let filtroNatBalanza = 'TODAS';
+    let filtroEstBalanza = 'TODOS';
+    let estadoSyncBalanza = 'Local listo';
+
+    function fmtMXN(num) {
+        return '$' + Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // =========================================================================
+    // 1. SINCRONIZACIÓN BIDIRECCIONAL CON SUPABASE (BALANZA)
+    // =========================================================================
+    window.sincronizarBalanzaForumSupabase = async function(mostrarAlerta = false) {
+        localStorage.setItem(STORAGE_KEY_BALANZA, JSON.stringify(partidasBalanzaForum));
+        if (typeof supabaseClient === 'undefined' || !supabaseClient) {
+            estadoSyncBalanza = 'Solo local (sin conexión Supabase)';
+            return;
+        }
+        try {
+            estadoSyncBalanza = 'Sincronizando...';
+            const filas = partidasBalanzaForum.map(p => ({
+                clave_accion: CLAVE_ACCION_BALANZA_FORUM,
+                numeral: Number(p.numeral),
+                cuenta: String(p.cuenta),
+                concepto: String(p.concepto),
+                subtitulo: p.subtitulo || '',
+                naturaleza: p.naturaleza === 'Deudor' ? 'Deudor' : 'Acreedor',
+                estatus: p.estatus || 'Pendiente',
+                monto: Number(p.monto || 0),
+                ejercicios_fondo: p.ejercicios_fondo || '',
+                tratamiento: p.tratamiento || '',
+                soporte: p.soporte || '',
+                observacion: p.observacion || '',
+                fecha_corte: '2026-11-30',
+                archivos: p.archivos || [],
+                carpetas: p.carpetas || [],
+                updated_at: new Date().toISOString()
+            }));
+
+            const { error } = await supabaseClient
+                .from('balanza_comprobacion_forum')
+                .upsert(filas, { onConflict: 'clave_accion,numeral' });
+
+            if (error) throw error;
+            estadoSyncBalanza = 'Sincronizado con Supabase';
+            if (typeof registrarAccionEnSupabase === 'function') {
+                registrarAccionEnSupabase('BALANZA_FORUM', `Sincronizadas ${filas.length} partidas en ${CLAVE_ACCION_BALANZA_FORUM}`, { total: filas.length });
+            }
+            if (mostrarAlerta) alert(`✅ ${filas.length} partidas sincronizadas correctamente con Supabase.`);
+        } catch (err) {
+            console.warn('Sync balanza Supabase:', err.message);
+            estadoSyncBalanza = 'Respaldo local activo';
+            if (mostrarAlerta) alert('⚠️ Guardado en respaldo local. Verifica que la tabla balanza_comprobacion_forum exista en Supabase: ' + err.message);
+        }
+    };
+
+    window.cargarBalanzaForumDesdeSupabase = async function() {
+        if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+        try {
+            const { data, error } = await supabaseClient
+                .from('balanza_comprobacion_forum')
+                .select('*')
+                .eq('clave_accion', CLAVE_ACCION_BALANZA_FORUM)
+                .order('numeral', { ascending: true });
+
+            if (!error && Array.isArray(data) && data.length > 0) {
+                partidasBalanzaForum = data.map(r => ({
+                    numeral: r.numeral,
+                    cuenta: r.cuenta,
+                    concepto: r.concepto,
+                    subtitulo: r.subtitulo || '',
+                    naturaleza: r.naturaleza,
+                    estatus: r.estatus,
+                    monto: Number(r.monto || 0),
+                    ejercicios_fondo: r.ejercicios_fondo || '',
+                    tratamiento: r.tratamiento || '',
+                    soporte: r.soporte || '',
+                    observacion: r.observacion || '',
+                    archivos: r.archivos || [],
+                    carpetas: r.carpetas || []
+                }));
+                localStorage.setItem(STORAGE_KEY_BALANZA, JSON.stringify(partidasBalanzaForum));
+                estadoSyncBalanza = 'Conectado a Supabase';
+                renderModuloBalanzaForum();
+            } else if (!error && Array.isArray(data) && data.length === 0) {
+                // Primera vez: sembrar los 9 numerales en Supabase
+                await sincronizarBalanzaForumSupabase(false);
+            }
+        } catch (e) {
+            console.warn('No se pudo leer balanza_comprobacion_forum:', e.message);
+        }
+    };
+
+    // =========================================================================
+    // 2. IMPORTAR DESDE EXCEL (.XLSX / .CSV) DIRECTO AL MÓDULO Y SUPABASE
+    // =========================================================================
+    window.importarBalanzaDesdeExcelForum = function(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        if (typeof XLSX === 'undefined') {
+            alert('⚠️ La librería XLSX no está cargada. Agrega el script de SheetJS en el <head>.');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = async function(e) {
+            try {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const sheetName = workbook.SheetNames.find(s => s.toLowerCase().includes('pendiente')) || workbook.SheetNames[0];
+                const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1, defval: '' });
+
+                // Buscar fila de encabezados ("Concepto (Balanza)")
+                let headerIdx = rows.findIndex(r => r.some(c => String(c).toLowerCase().includes('concepto')));
+                if (headerIdx === -1) headerIdx = 5;
+
+                const nuevasPartidas = [];
+                for (let i = headerIdx + 1; i < rows.length; i++) {
+                    const r = rows[i];
+                    const concepto = String(r[1] || '').trim();
+                    if (!concepto || concepto.toUpperCase().includes('TOTAL SALDOS')) continue;
+
+                    const saldoRaw = typeof r[2] === 'number' ? r[2] : parseFloat(String(r[2]).replace(/[^0-9.-]/g, '')) || 0;
+                    const cuenta = String(r[3] || '').trim() || 'S/C';
+                    const naturaleza = String(r[4] || '').trim().toLowerCase().startsWith('d') ? 'Deudor' : 'Acreedor';
+                    const ejercicios = String(r[5] || '').trim();
+                    const fondo = String(r[6] || '').trim();
+                    const tratamiento = String(r[7] || '').trim() || 'Depuración contable';
+                    const estatus = String(r[8] || '').trim() || 'Pendiente';
+                    const soporte = String(r[9] || '').trim();
+                    const observacion = String(r[10] || '').trim();
+
+                    nuevasPartidas.push({
+                        numeral: nuevasPartidas.length + 1,
+                        cuenta,
+                        concepto,
+                        subtitulo: `Importado de ${file.name} (${sheetName})`,
+                        naturaleza,
+                        estatus,
+                        monto: saldoRaw,
+                        ejercicios_fondo: [ejercicios, fondo].filter(Boolean).join(' · ') || '2026',
+                        tratamiento,
+                        soporte,
+                        observacion,
+                        archivos: [],
+                        carpetas: []
+                    });
+                }
+
+                if (nuevasPartidas.length === 0) {
+                    alert('No se encontraron filas válidas en la hoja seleccionada del Excel.');
+                    return;
+                }
+
+                partidasBalanzaForum = nuevasPartidas;
+                renderModuloBalanzaForum();
+                await sincronizarBalanzaForumSupabase(false);
+                alert(`✅ Se importaron ${nuevasPartidas.length} partidas desde "${file.name}" por un total de ${fmtMXN(nuevasPartidas.reduce((a, b) => a + b.monto, 0))} y se sincronizaron con Supabase.`);
+            } catch (err) {
+                console.error(err);
+                alert('Error al leer el archivo Excel: ' + err.message);
+            } finally {
+                event.target.value = '';
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    };
+
+    // =========================================================================
+    // 3. RENDER DEL MÓDULO DE BALANZA DENTRO DE CNT_F-H-0005-A-0002
+    // =========================================================================
+    window.renderModuloBalanzaForum = function() {
+        const host = document.getElementById('contenedor-balanza-forum');
+        if (!host) return;
+
+        const totalGeneral = partidasBalanzaForum.reduce((acc, p) => acc + Number(p.monto || 0), 0);
+        const totalDeudor = partidasBalanzaForum.filter(p => p.naturaleza === 'Deudor').reduce((acc, p) => acc + Number(p.monto || 0), 0);
+        const totalAcreedor = partidasBalanzaForum.filter(p => p.naturaleza === 'Acreedor').reduce((acc, p) => acc + Number(p.monto || 0), 0);
+
+        const filtradas = partidasBalanzaForum.filter(p => {
+            if (filtroNatBalanza !== 'TODAS' && p.naturaleza !== filtroNatBalanza) return false;
+            if (filtroEstBalanza !== 'TODOS' && p.estatus !== filtroEstBalanza) return false;
+            return true;
+        });
+
+        host.innerHTML = `
+            <div class="mt-4 p-4 sm:p-5 rounded-2xl bg-slate-50/90 border border-slate-200 space-y-4">
+                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-mono-code font-extrabold uppercase tracking-wider text-indigo-700">
+                                INTEGRACIÓN CONTABLE DE BALANZA · ACCIÓN ${CLAVE_ACCION_BALANZA_FORUM} (CORTE 30/11/2026)
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                <i class="fa-solid fa-cloud-check mr-1"></i>${estadoSyncBalanza}
+                            </span>
+                        </div>
+                        <h4 class="text-sm sm:text-base font-black text-slate-900 mt-0.5">
+                            Saldos Pendientes y Disponibilidades por Numeral (${partidasBalanzaForum.length} Conceptos)
+                        </h4>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="abrirModalAnalisisBalanzaForum()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-indigo-950 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition">
+                            <i class="fa-solid fa-chart-column text-amber-400"></i> Análisis Gráfico
+                        </button>
+                        <label class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer transition">
+                            <i class="fa-solid fa-file-excel"></i> Importar Excel
+                            <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importarBalanzaDesdeExcelForum(event)">
+                        </label>
+                        <button type="button" onclick="sincronizarBalanzaForumSupabase(true)" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs flex items-center gap-1.5 transition" title="Guardar en Supabase">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Sync DB
+                        </button>
+                        <select onchange="cambiarFiltroBalanzaForum('NAT', this.value)" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
+                            <option value="TODAS" ${filtroNatBalanza === 'TODAS' ? 'selected' : ''}>Naturaleza: Todas</option>
+                            <option value="Deudor" ${filtroNatBalanza === 'Deudor' ? 'selected' : ''}>Deudor</option>
+                            <option value="Acreedor" ${filtroNatBalanza === 'Acreedor' ? 'selected' : ''}>Acreedor</option>
+                        </select>
+                        <select onchange="cambiarFiltroBalanzaForum('EST', this.value)" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
+                            <option value="TODOS" ${filtroEstBalanza === 'TODOS' ? 'selected' : ''}>Estatus: Todos</option>
+                            <option value="Pendiente" ${filtroEstBalanza === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                            <option value="En conciliación" ${filtroEstBalanza === 'En conciliación' ? 'selected' : ''}>En conciliación</option>
+                            <option value="Depurado / Concluido" ${filtroEstBalanza === 'Depurado / Concluido' ? 'selected' : ''}>Depurado / Concluido</option>
+                        </select>
+                        <button type="button" onclick="agregarPartidaBalanzaForum()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition">
+                            <i class="fa-solid fa-plus"></i> Agregar partida
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3 Tarjetas KPI -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="p-4 rounded-2xl bg-slate-950 text-white shadow-sm">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">TOTAL BALANZA INTEGRADA</span>
+                        <span class="text-xl sm:text-2xl font-mono-code font-black text-amber-400 mt-1 block">${fmtMXN(totalGeneral)}</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 block">TOTAL DEUDOR (BANCOS / EXIGIBLE / DIFERIDO)</span>
+                        <span class="text-xl sm:text-2xl font-mono-code font-black text-slate-900 mt-1 block">${fmtMXN(totalDeudor)}</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-purple-600 block">TOTAL ACREEDOR (PASIVOS POR ENTERAR)</span>
+                        <span class="text-xl sm:text-2xl font-mono-code font-black text-slate-900 mt-1 block">${fmtMXN(totalAcreedor)}</span>
+                    </div>
+                </div>
+
+                <!-- Lista de Numerales -->
+                <div class="space-y-3">
+                    ${filtradas.map(item => `
+                        <div class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 transition shadow-2xs space-y-3">
+                            <div class="flex flex-col md:flex-row md:items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                        <span class="px-2 py-0.5 rounded-md bg-slate-900 text-amber-300 font-mono-code font-extrabold text-[10px]">
+                                            NUMERAL #${item.numeral}
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono-code font-bold text-[10px] border border-slate-200">
+                                            CTA ${item.cuenta}
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${item.naturaleza === 'Deudor' ? 'bg-sky-50 text-sky-700 border border-sky-200' : 'bg-purple-50 text-purple-700 border border-purple-200'}">
+                                            ${item.naturaleza}
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${item.estatus === 'Depurado / Concluido' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+                                            ${item.estatus}
+                                        </span>
+                                    </div>
+                                    <h5 class="text-sm font-extrabold text-slate-900">${item.numeral}. ${item.concepto}</h5>
+                                    <p class="text-[11px] text-slate-500">${item.subtitulo}</p>
+                                </div>
+                                <div class="flex flex-col md:items-end gap-2 shrink-0">
+                                    <span class="text-base sm:text-lg font-mono-code font-black text-slate-900">${fmtMXN(item.monto)}</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" onclick="if(typeof abrirModalSubidaRapida==='function'){abrirModalSubidaRapida('${CLAVE_ACCION_BALANZA_FORUM}');}else{cargarAccionEnBuzonDirecto('${CLAVE_ACCION_BALANZA_FORUM}');}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] flex items-center gap-1 transition">
+                                            <i class="fa-solid fa-cloud-arrow-up"></i> Subir
+                                        </button>
+                                        <button type="button" onclick="crearSubcarpetaNumeralForum(${item.numeral})" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-[11px] flex items-center gap-1 transition">
+                                            <i class="fa-solid fa-folder-plus"></i> Crear carpeta
+                                        </button>
+                                        <button type="button" onclick="editarPartidaBalanzaForum(${item.numeral})" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] flex items-center gap-1 transition">
+                                            <i class="fa-solid fa-pen"></i> Editar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2.5 border-t border-slate-100 text-[11px]">
+                                <div>
+                                    <span class="text-[9px] font-extrabold uppercase text-slate-400 block">EJERCICIOS / FONDO:</span>
+                                    <strong class="text-slate-800">${item.ejercicios_fondo}</strong>
+                                </div>
+                                <div>
+                                    <span class="text-[9px] font-extrabold uppercase text-slate-400 block">TRATAMIENTO DE CIERRE:</span>
+                                    <strong class="text-slate-800">${item.tratamiento}</strong>
+                                </div>
+                                <div>
+                                    <span class="text-[9px] font-extrabold uppercase text-slate-400 block">SOPORTE DOCUMENTAL:</span>
+                                    <strong class="text-slate-800">${item.soporte}</strong>
+                                </div>
+                            </div>
+
+                            <div class="text-[11px] text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                                <strong>Pendiente / Observación:</strong> ${item.observacion}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    };
+
+    window.cambiarFiltroBalanzaForum = function(tipo, val) {
+        if (tipo === 'NAT') filtroNatBalanza = val;
+        if (tipo === 'EST') filtroEstBalanza = val;
+        renderModuloBalanzaForum();
+    };
+
+    window.editarPartidaBalanzaForum = async function(numeral) {
+        const item = partidasBalanzaForum.find(p => p.numeral === numeral);
+        if (!item) return;
+        const nuevoMonto = prompt(`Monto actual de #${numeral} (${item.concepto}):`, item.monto);
+        if (nuevoMonto === null) return;
+        const nuevoEst = prompt(`Estatus (Pendiente / En conciliación / Depurado / Concluido):`, item.estatus);
+        const nuevaObs = prompt(`Observación contable:`, item.observacion);
+        item.monto = parseFloat(nuevoMonto) || 0;
+        if (nuevoEst) item.estatus = nuevoEst.trim();
+        if (nuevaObs !== null) item.observacion = nuevaObs.trim();
+        renderModuloBalanzaForum();
+        await sincronizarBalanzaForumSupabase(false);
+    };
+
+    window.agregarPartidaBalanzaForum = async function() {
+        const cuenta = prompt('Cuenta Contable Oficial (ej. 2112101001):');
+        if (!cuenta) return;
+        const concepto = prompt('Concepto en Balanza:');
+        if (!concepto) return;
+        const monto = parseFloat(prompt('Saldo en MXN:', '0')) || 0;
+        const naturaleza = prompt('Naturaleza (Deudor / Acreedor):', 'Acreedor') || 'Acreedor';
+        partidasBalanzaForum.push({
+            numeral: partidasBalanzaForum.length + 1,
+            cuenta: cuenta.trim(),
+            concepto: concepto.trim().toUpperCase(),
+            subtitulo: 'Partida agregada manualmente al corte de liquidación',
+            naturaleza: naturaleza.trim().toLowerCase().startsWith('d') ? 'Deudor' : 'Acreedor',
+            estatus: 'Pendiente',
+            monto,
+            ejercicios_fondo: '2026 · Por clasificar',
+            tratamiento: 'Depuración contable',
+            soporte: 'Auxiliar contable y póliza',
+            observacion: 'Pendiente de integración documental.',
+            archivos: [],
+            carpetas: []
+        });
+        renderModuloBalanzaForum();
+        await sincronizarBalanzaForumSupabase(false);
+    };
+
+    window.crearSubcarpetaNumeralForum = async function(numeral) {
+        const item = partidasBalanzaForum.find(p => p.numeral === numeral);
+        if (!item) return;
+        const nombreCarpeta = prompt(`Nombre de subcarpeta en Drive Panel F para Numeral #${numeral} (${item.cuenta}):`, `${item.cuenta}_${item.concepto.slice(0, 20)}`);
+        if (!nombreCarpeta) return;
+        item.carpetas = item.carpetas || [];
+        item.carpetas.push(nombreCarpeta.trim());
+        await sincronizarBalanzaForumSupabase(false);
+        alert(`✅ Subcarpeta "${nombreCarpeta}" vinculada al Numeral #${numeral}.`);
+    };
+
+    // =========================================================================
+    // 4. MODAL DE ANÁLISIS GRÁFICO Y RUTA A CEROS
+    // =========================================================================
+    window.abrirModalAnalisisBalanzaForum = function() {
+        const totalGeneral = partidasBalanzaForum.reduce((acc, p) => acc + Number(p.monto || 0), 0);
+        const deudoras = partidasBalanzaForum.filter(p => p.naturaleza === 'Deudor');
+        const acreedoras = partidasBalanzaForum.filter(p => p.naturaleza === 'Acreedor');
+        const totalDeudor = deudoras.reduce((acc, p) => acc + Number(p.monto || 0), 0);
+        const totalAcreedor = acreedoras.reduce((acc, p) => acc + Number(p.monto || 0), 0);
+        const brecha = Math.abs(totalDeudor - totalAcreedor);
+
+        const cuerpo = document.getElementById('cuerpoModalAnalisisBalanzaForum');
+        if (cuerpo) {
+            cuerpo.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <div class="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                        <span class="text-[9px] font-extrabold uppercase text-slate-400 block">SUMA DE SALDOS</span>
+                        <strong class="text-base sm:text-lg font-mono-code font-black text-slate-900 block mt-0.5">${fmtMXN(totalGeneral)}</strong>
+                        <span class="text-[10px] text-indigo-600 font-semibold block mt-1">${partidasBalanzaForum.length} numerales activos</span>
+                        <p class="text-[10px] text-slate-500 mt-1 leading-snug">Monto total entre disponibilidades bancarias, diferido y pasivos pendientes de cierre.</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                        <span class="text-[9px] font-extrabold uppercase text-sky-600 block">NATURALEZA DEUDORA</span>
+                        <strong class="text-base sm:text-lg font-mono-code font-black text-slate-900 block mt-0.5">${fmtMXN(totalDeudor)}</strong>
+                        <span class="text-[10px] text-slate-500 font-semibold block mt-1">${deudoras.length} numerales deudores</span>
+                        <p class="text-[10px] text-slate-500 mt-1 leading-snug">Bancos Bajío ($10.75M), deudores empleados ($1,156.96) y seguro diferido neto ($18,681.74).</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                        <span class="text-[9px] font-extrabold uppercase text-purple-600 block">NATURALEZA ACREEDORA</span>
+                        <strong class="text-base sm:text-lg font-mono-code font-black text-slate-900 block mt-0.5">${fmtMXN(totalAcreedor)}</strong>
+                        <span class="text-[10px] text-slate-500 font-semibold block mt-1">${acreedoras.length} numerales acreedores</span>
+                        <p class="text-[10px] text-slate-500 mt-1 leading-snug">Retenciones ISR, ISN, aportaciones de noviembre e ingresos ODES por clasificar.</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 shadow-2xs">
+                        <span class="text-[9px] font-extrabold uppercase text-amber-800 block">BRECHA DEUDOR VS. ACREEDOR</span>
+                        <strong class="text-base sm:text-lg font-mono-code font-black text-amber-950 block mt-0.5">${fmtMXN(brecha)}</strong>
+                        <span class="text-[10px] text-amber-700 font-semibold block mt-1">Mayor saldo deudor</span>
+                        <p class="text-[10px] text-amber-900/80 mt-1 leading-snug">Superávit de liquidez bancaria para cubrir el 100% de pasivos circulantes y reintegrar.</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 shadow-2xs">
+                        <span class="text-[9px] font-extrabold uppercase text-emerald-800 block">SOPORTE DOCUMENTAL</span>
+                        <strong class="text-base sm:text-lg font-mono-code font-black text-emerald-950 block mt-0.5">Panel F · Drive</strong>
+                        <span class="text-[10px] text-emerald-700 font-semibold block mt-1">Corte 30/11/2026</span>
+                        <p class="text-[10px] text-emerald-900/80 mt-1 leading-snug">Respaldo de conciliaciones, declaraciones y pólizas de cierre ante revisión ASEG.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-2xs">
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300 font-extrabold text-[10px] uppercase inline-block">1. DÓNDE ESTAMOS PARADOS</span>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                            <div class="flex items-center gap-1.5 text-[10px] font-bold">
+                                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">• En trámite</span>
+                                <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800">Corte 30/11/2026</span>
+                            </div>
+                            <p class="text-slate-700 leading-relaxed">
+                                1. Saldos vigentes por <strong>${fmtMXN(totalGeneral)}</strong> (${fmtMXN(totalDeudor)} deudores y ${fmtMXN(totalAcreedor)} acreedores) bajo postulados de devengo contable y revelación suficiente (LGCG arts. 16, 22 y 34).
+                            </p>
+                            <div class="pl-3 border-l-2 border-emerald-500 text-emerald-900 font-semibold">
+                                Hoy tenemos liquidez bancaria en Bajío ($10.75M), un diferido de seguros ($18,681.74) y pasivos corrientes mínimos ($8,089.54) listos para depuración de cierre.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-2xs">
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-extrabold text-[10px] uppercase inline-block">2. A DÓNDE VAMOS</span>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                            <div class="flex items-center gap-1.5 text-[10px] font-bold">
+                                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">• En trámite</span>
+                                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">Cierre Art. 16 y 19</span>
+                            </div>
+                            <p class="text-slate-700 leading-relaxed">
+                                1. Depurar activo, pasivo y patrimonio, saldar cuentas de resultados y trasladar remanentes a la Cuenta Liquidadora para dejar la balanza del Fórum en ceros operativos (Arts. 16 y 19).
+                            </p>
+                            <div class="pl-3 border-l-2 border-emerald-500 text-emerald-900 font-semibold">
+                                La meta es enterar impuestos de noviembre en diciembre, amortizar/ajustar el seguro diferido, reintegrar recurso estatal a SF y cancelar cuentas Bajío.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-2xs">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-extrabold text-[10px] uppercase inline-block">3. QUÉ HAY QUE HACER PARA LLEGAR</span>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                            <div class="flex items-center gap-1.5 text-[10px] font-bold">
+                                <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800">• Pendiente</span>
+                                <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800">SAT / SFIyA / DGCG-SF</span>
+                            </div>
+                            <p class="text-slate-700 leading-relaxed">
+                                1. Enterar ISR ($4,734.50), ISN ($992.88) y aportaciones ($1,045.82); recuperar deudores ($1,156.96); aclarar ingreso ODES ($1,316.34) y oficiar a DGCG-SF para cancelar cuentas Bajío (Art. 10).
+                            </p>
+                            <div class="pl-3 border-l-2 border-emerald-500 text-emerald-900 font-semibold">
+                                Ejecutar enteros fiscales en diciembre, transferir remanentes e intereses a Finanzas y solicitar la cancelación formal de cuentas bancarias en ceros.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        openModal('modal-analisis-balanza-forum');
+    };
+
+    window.cerrarModalAnalisisBalanzaForum = function() {
+        closeModal('modal-analisis-balanza-forum');
+    };
+
+    // =========================================================================
+    // 5. PESTAÑA CUENTAS BANCARIAS + SUPABASE (cuentas_bancarias_liquidacion_forum)
+    // =========================================================================
+    window.cambiarVistaTableroForum = function(vista) {
+        const secMatriz = document.getElementById('seccion-explorador-matriz-forum');
+        const secBancos = document.getElementById('seccion-cuentas-bancarias-forum');
+        const btnMatriz = document.getElementById('tabBtnMatrizGeneralForum');
+        const btnBancos = document.getElementById('tabBtnCuentasBancariasForum');
+
+        const activo = "px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition flex items-center gap-2 shadow-2xs";
+        const inactivo = "px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition flex items-center gap-2";
+
+        if (vista === 'BANCOS') {
+            if (secMatriz) secMatriz.classList.add('hidden');
+            if (secBancos) secBancos.classList.remove('hidden');
+            if (btnMatriz) btnMatriz.className = inactivo;
+            if (btnBancos) btnBancos.className = activo;
+            renderCuentasBancariasForum();
+            cargarCuentasBancariasForumSupabase(false);
+        } else {
+            if (secBancos) secBancos.classList.add('hidden');
+            if (secMatriz) secMatriz.classList.remove('hidden');
+            if (btnMatriz) btnMatriz.className = activo;
+            if (btnBancos) btnBancos.className = inactivo;
+        }
+    };
+
+    window.cargarCuentasBancariasForumSupabase = async function(mostrarAviso = false) {
+        const banner = document.getElementById('estadoCargaBancosForum');
+        if (typeof supabaseClient === 'undefined' || !supabaseClient) {
+            renderCuentasBancariasForum();
+            return;
+        }
+        try {
+            if (banner && mostrarAviso) {
+                banner.textContent = 'Sincronizando cuentas_bancarias_liquidacion_forum con Supabase...';
+                banner.classList.remove('hidden');
+            }
+            const { data, error } = await supabaseClient
+                .from('cuentas_bancarias_liquidacion_forum')
+                .select('*')
+                .order('numero_cuenta', { ascending: true });
+
+            if (!error && Array.isArray(data) && data.length > 0) {
+                cuentasBancariasForum = data;
+                localStorage.setItem(STORAGE_KEY_BANCOS, JSON.stringify(cuentasBancariasForum));
+            }
+            renderCuentasBancariasForum();
+            if (banner && mostrarAviso) {
+                banner.textContent = `✅ Sincronizado: ${cuentasBancariasForum.length} cuentas bancarias actualizadas.`;
+                setTimeout(() => banner.classList.add('hidden'), 3000);
+            }
+        } catch (err) {
+            console.warn('Error bancos forum:', err.message);
+            if (banner) banner.classList.add('hidden');
+        }
+    };
+
+    window.renderCuentasBancariasForum = function() {
+        const tbody = document.getElementById('bancaForumTablaBody');
+        if (!tbody) return;
+
+        const estFiltro = document.getElementById('bancaForumFiltroEstatus')?.value || 'TODAS';
+        const difFiltro = document.getElementById('bancaForumFiltroDiferencia')?.value || 'TODAS';
+        const q = (document.getElementById('bancaForumBuscarInput')?.value || '').toLowerCase().trim();
+
+        const filtradas = cuentasBancariasForum.filter(c => {
+            const dif = Number(c.saldo_bancario || 0) - Number(c.saldo_contable || 0);
+            if (estFiltro !== 'TODAS' && c.estatus_cancelacion !== estFiltro) return false;
+            if (difFiltro === 'CON_DIFERENCIA' && Math.abs(dif) < 0.01) return false;
+            if (difFiltro === 'CONCILIADA' && Math.abs(dif) >= 0.01) return false;
+            if (q) {
+                const blob = `${c.banco} ${c.numero_cuenta} ${c.cuenta_key} ${c.concepto_sap} ${c.uso_recurso} ${c.folio_soporte}`.toLowerCase();
+                if (!blob.includes(q)) return false;
+            }
+            return true;
+        });
+
+        const sumBan = cuentasBancariasForum.reduce((a, b) => a + Number(b.saldo_bancario || 0), 0);
+        const sumCon = cuentasBancariasForum.reduce((a, b) => a + Number(b.saldo_contable || 0), 0);
+        const sumDif = sumBan - sumCon;
+
+        const elB = document.getElementById('bancaForumKpiSaldoBancario');
+        const elC = document.getElementById('bancaForumKpiSaldoContable');
+        const elD = document.getElementById('bancaForumKpiDiferencia');
+        const elN = document.getElementById('bancaForumKpiConteo');
+        const elBadge = document.getElementById('badgeTotalCuentasBancariasForum');
+
+        if (elB) elB.textContent = fmtMXN(sumBan);
+        if (elC) elC.textContent = fmtMXN(sumCon);
+        if (elD) elD.textContent = fmtMXN(sumDif);
+        if (elN) elN.textContent = String(cuentasBancariasForum.length);
+        if (elBadge) elBadge.textContent = String(cuentasBancariasForum.length);
+
+        tbody.innerHTML = filtradas.map(c => {
+            const dif = Number(c.saldo_bancario || 0) - Number(c.saldo_contable || 0);
+            const badgeEst = c.estatus_cancelacion === 'CANCELADA'
+                ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                : (c.estatus_cancelacion === 'EN_TRAMITE' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-sky-100 text-sky-800 border-sky-200');
+
+            return `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3 px-3.5">
+                        <strong class="text-slate-900 block">${c.banco} · ${c.numero_cuenta}</strong>
+                        <span class="font-mono-code text-[10px] text-slate-400">${c.cuenta_key}</span>
+                    </td>
+                    <td class="py-3 px-3.5">
+                        <span class="font-mono-code text-[10px] font-bold text-indigo-700 block">${c.clave_accion}</span>
+                        <strong class="text-slate-800 block">${c.concepto_sap || ''}</strong>
+                        <span class="text-[11px] text-slate-500">${c.uso_recurso || ''}</span>
+                    </td>
+                    <td class="py-3 px-3.5 text-right font-mono-code font-bold text-slate-900">${fmtMXN(c.saldo_bancario)}</td>
+                    <td class="py-3 px-3.5 text-right font-mono-code font-bold text-slate-900">${fmtMXN(c.saldo_contable)}</td>
+                    <td class="py-3 px-3.5 text-right font-mono-code font-extrabold ${Math.abs(dif) < 0.01 ? 'text-emerald-700' : 'text-rose-700'}">${fmtMXN(dif)}</td>
+                    <td class="py-3 px-3.5">
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${badgeEst}">${c.estatus_cancelacion}</span>
+                        <p class="text-[11px] text-slate-500 mt-1 max-w-xs">${c.observaciones || ''}</p>
+                    </td>
+                    <td class="py-3 px-3.5 font-mono-code text-[11px] text-slate-700">
+                        ${c.folio_soporte || 'Sin folio'}
+                    </td>
+                    <td class="py-3 px-3.5 text-right">
+                        <button type="button" onclick="editarCuentaBancariaForum('${c.cuenta_key}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px]">
+                            Editar
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    };
+
+    window.editarCuentaBancariaForum = async function(cuentaKey) {
+        const cta = cuentasBancariasForum.find(c => c.cuenta_key === cuentaKey);
+        if (!cta) return;
+        const nuevoBan = prompt(`Saldo Bancario (${cta.numero_cuenta}):`, cta.saldo_bancario);
+        if (nuevoBan === null) return;
+        const nuevoCon = prompt(`Saldo Contable (${cta.numero_cuenta}):`, cta.saldo_contable);
+        if (nuevoCon === null) return;
+        const nuevoEst = prompt(`Estatus (ACTIVA / EN_TRAMITE / CANCELADA):`, cta.estatus_cancelacion);
+        const nuevoFol = prompt(`Folio de Póliza / Oficio de Cancelación:`, cta.folio_soporte || '');
+
+        cta.saldo_bancario = parseFloat(nuevoBan) || 0;
+        cta.saldo_contable = parseFloat(nuevoCon) || 0;
+        if (nuevoEst) cta.estatus_cancelacion = nuevoEst.trim().toUpperCase();
+        if (nuevoFol !== null) cta.folio_soporte = nuevoFol.trim();
+
+        localStorage.setItem(STORAGE_KEY_BANCOS, JSON.stringify(cuentasBancariasForum));
+        renderCuentasBancariasForum();
+
+        if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+            await supabaseClient.from('cuentas_bancarias_liquidacion_forum').upsert([{
+                cuenta_key: cta.cuenta_key,
+                banco: cta.banco,
+                numero_cuenta: cta.numero_cuenta,
+                clave_accion: cta.clave_accion,
+                concepto_sap: cta.concepto_sap,
+                uso_recurso: cta.uso_recurso,
+                saldo_bancario: cta.saldo_bancario,
+                saldo_contable: cta.saldo_contable,
+                estatus_cancelacion: cta.estatus_cancelacion,
+                observaciones: cta.observaciones,
+                folio_soporte: cta.folio_soporte,
+                updated_at: new Date().toISOString()
+            }], { onConflict: 'cuenta_key' });
+        }
+    };
+
+    window.agregarCuentaBancariaForum = async function() {
+        const numero = prompt('Número de cuenta bancaria:');
+        if (!numero) return;
+        const banco = prompt('Institución Bancaria:', 'Banco del Bajío') || 'Banco del Bajío';
+        const concepto = prompt('Concepto Contable SAP:', `1112060000 BAJIO ${numero}`);
+        const uso = prompt('Fuente / Uso del recurso:', 'Recurso Estatal / Propio');
+        const saldo = parseFloat(prompt('Saldo al corte (MXN):', '0')) || 0;
+        const key = `${banco.toUpperCase().replace(/\s+/g, '-')}-${numero.trim()}`;
+
+        const nueva = {
+            cuenta_key: key,
+            banco: banco.trim(),
+            numero_cuenta: numero.trim(),
+            clave_accion: 'FIN_F-H-0004-A-0001',
+            concepto_sap: concepto || '',
+            uso_recurso: uso || '',
+            saldo_bancario: saldo,
+            saldo_contable: saldo,
+            estatus_cancelacion: 'ACTIVA',
+            observaciones: 'Cuenta registrada desde Panel Fórum Pro.',
+            folio_soporte: ''
+        };
+
+        cuentasBancariasForum.push(nueva);
+        localStorage.setItem(STORAGE_KEY_BANCOS, JSON.stringify(cuentasBancariasForum));
+        renderCuentasBancariasForum();
+
+        if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+            await supabaseClient.from('cuentas_bancarias_liquidacion_forum').upsert([nueva], { onConflict: 'cuenta_key' });
+        }
+    };
+
+    // =========================================================================
+    // 6. OBSERVADOR AUTOMÁTICO PARA INYECTAR BALANZA EN CNT_F-H-0005-A-0002
+    // =========================================================================
+    const observadorBD = new MutationObserver(() => {
+        const contenedor = document.getElementById('contenedorHitosBaseDatosGeneral');
+        if (!contenedor) return;
+        if (contenedor.innerHTML.includes(CLAVE_ACCION_BALANZA_FORUM) && !document.getElementById('contenedor-balanza-forum')) {
+            const nodos = contenedor.querySelectorAll('*');
+            for (let el of nodos) {
+                if (el.children.length === 0 && el.textContent && el.textContent.includes(CLAVE_ACCION_BALANZA_FORUM)) {
+                    const tarjetaAccion = el.closest('.bg-white, .rounded-2xl, .border');
+                    if (tarjetaAccion && !tarjetaAccion.querySelector('#contenedor-balanza-forum')) {
+                        const divBalanza = document.createElement('div');
+                        divBalanza.id = 'contenedor-balanza-forum';
+                        tarjetaAccion.appendChild(divBalanza);
+                        renderModuloBalanzaForum();
+                        break;
+                    }
+                }
+            }
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const contenedor = document.getElementById('contenedorHitosBaseDatosGeneral');
+        if (contenedor) {
+            observadorBD.observe(contenedor, { childList: true, subtree: true });
+        }
+        cargarBalanzaForumDesdeSupabase();
+        renderCuentasBancariasForum();
+    });
+})();
+</script>
+    
 </body>
 </html>
