@@ -14127,9 +14127,6 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
         }
     }
 
-    // =========================================================================
-    // SINCRONIZACIÓN SUPABASE + IMPORTACIÓN EXCEL
-    // =========================================================================
     window.sincronizarBalanzaForumSupabase = async function(mostrarAlerta = false) {
         localStorage.setItem(STORAGE_KEY_BALANZA, JSON.stringify(partidasBalanzaForum));
         if (typeof supabaseClient === 'undefined' || !supabaseClient) {
@@ -14264,9 +14261,6 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
         reader.readAsArrayBuffer(file);
     };
 
-    // =========================================================================
-    // RENDER DEL MÓDULO DE BALANZA EN CNT_F-H-0005-A-0002 (ANCHO COMPLETO)
-    // =========================================================================
     window.renderModuloBalanzaForum = function() {
         const host = document.getElementById('contenedor-balanza-forum');
         if (!host) return;
@@ -14283,46 +14277,45 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
 
         host.innerHTML = `
             <div class="w-full mt-4 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
-                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
                     <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-[10px] font-mono-code font-extrabold uppercase tracking-wider text-indigo-700">
-                                INTEGRACIÓN CONTABLE DE BALANZA · ACCIÓN ${CLAVE_ACCION_BALANZA_FORUM}
-                            </span>
-                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                ${estadoSyncBalanza}
-                            </span>
-                        </div>
-                        <h4 class="text-sm sm:text-base font-black text-slate-900 mt-0.5">
+                        <span class="text-[10px] font-mono-code font-extrabold uppercase tracking-wider text-indigo-700 block">
+                            INTEGRACIÓN CONTABLE DE BALANZA · ACCIÓN ${CLAVE_ACCION_BALANZA_FORUM}
+                        </span>
+                        <h4 class="text-sm sm:text-base font-black text-slate-900">
                             Saldos Pendientes y Disponibilidades por Numeral (${partidasBalanzaForum.length} Conceptos · Corte 30/11/2026)
                         </h4>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="abrirModalAnalisisBalanzaForum()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-indigo-950 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition">
-                            <i class="fa-solid fa-chart-column text-amber-400"></i> Análisis Gráfico
-                        </button>
-                        <label class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer transition">
-                            <i class="fa-solid fa-file-excel"></i> Importar Excel
-                            <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importarBalanzaDesdeExcelForum(event)">
-                        </label>
-                        <button type="button" onclick="sincronizarBalanzaForumSupabase(true)" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs flex items-center gap-1.5 transition">
-                            <i class="fa-solid fa-cloud-arrow-up"></i> Sync DB
-                        </button>
-                        <select onchange="cambiarFiltroBalanzaForum('NAT', this.value)" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
-                            <option value="TODAS" ${filtroNatBalanza === 'TODAS' ? 'selected' : ''}>Naturaleza: Todas</option>
-                            <option value="Deudor" ${filtroNatBalanza === 'Deudor' ? 'selected' : ''}>Deudor</option>
-                            <option value="Acreedor" ${filtroNatBalanza === 'Acreedor' ? 'selected' : ''}>Acreedor</option>
-                        </select>
-                        <select onchange="cambiarFiltroBalanzaForum('EST', this.value)" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
-                            <option value="TODOS" ${filtroEstBalanza === 'TODOS' ? 'selected' : ''}>Estatus: Todos</option>
-                            <option value="Pendiente" ${filtroEstBalanza === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
-                            <option value="En conciliación" ${filtroEstBalanza === 'En conciliación' ? 'selected' : ''}>En conciliación</option>
-                            <option value="Depurado / Concluido" ${filtroEstBalanza === 'Depurado / Concluido' ? 'selected' : ''}>Depurado / Concluido</option>
-                        </select>
-                        <button type="button" onclick="agregarPartidaBalanzaForum()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition">
-                            <i class="fa-solid fa-plus"></i> Agregar partida
-                        </button>
-                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+                        ${estadoSyncBalanza}
+                    </span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="abrirModalAnalisisBalanzaForum()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-indigo-950 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition">
+                        <i class="fa-solid fa-chart-column text-amber-400"></i> Análisis Gráfico
+                    </button>
+                    <label class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer transition">
+                        <i class="fa-solid fa-file-excel"></i> Importar Excel
+                        <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importarBalanzaDesdeExcelForum(event)">
+                    </label>
+                    <button type="button" onclick="sincronizarBalanzaForumSupabase(true)" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Sync DB
+                    </button>
+                    <select onchange="cambiarFiltroBalanzaForum('NAT', this.value)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
+                        <option value="TODAS" ${filtroNatBalanza === 'TODAS' ? 'selected' : ''}>Naturaleza: Todas</option>
+                        <option value="Deudor" ${filtroNatBalanza === 'Deudor' ? 'selected' : ''}>Deudor</option>
+                        <option value="Acreedor" ${filtroNatBalanza === 'Acreedor' ? 'selected' : ''}>Acreedor</option>
+                    </select>
+                    <select onchange="cambiarFiltroBalanzaForum('EST', this.value)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
+                        <option value="TODOS" ${filtroEstBalanza === 'TODOS' ? 'selected' : ''}>Estatus: Todos</option>
+                        <option value="Pendiente" ${filtroEstBalanza === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                        <option value="En conciliación" ${filtroEstBalanza === 'En conciliación' ? 'selected' : ''}>En conciliación</option>
+                        <option value="Depurado / Concluido" ${filtroEstBalanza === 'Depurado / Concluido' ? 'selected' : ''}>Depurado / Concluido</option>
+                    </select>
+                    <button type="button" onclick="agregarPartidaBalanzaForum()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition">
+                        <i class="fa-solid fa-plus"></i> Agregar partida
+                    </button>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -14465,9 +14458,6 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
         alert(`✅ Subcarpeta "${nombreCarpeta}" vinculada al Numeral #${numeral}.`);
     };
 
-    // =========================================================================
-    // MODAL DE ANÁLISIS GRÁFICO + DIAGNÓSTICO EDITABLE + RUTA A CEROS
-    // =========================================================================
     window.abrirModalAnalisisBalanzaForum = function() {
         const totalGeneral = partidasBalanzaForum.reduce((acc, p) => acc + Number(p.monto || 0), 0);
         const deudoras = partidasBalanzaForum.filter(p => p.naturaleza === 'Deudor');
@@ -14483,7 +14473,6 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
         const cuerpo = document.getElementById('cuerpoModalAnalisisBalanzaForum');
         if (cuerpo) {
             cuerpo.innerHTML = `
-                <!-- 5 Tarjetas KPI -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     <div class="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
                         <span class="text-[9px] font-extrabold uppercase text-slate-400 block">SUMA DE SALDOS</span>
@@ -14517,7 +14506,6 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
                     </div>
                 </div>
 
-                <!-- 2 Gráficas: Barras por Numeral + Dona por Estatus -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                     <div class="lg:col-span-7 p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
                         <div class="flex items-center justify-between">
@@ -14546,14 +14534,12 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
                     </div>
                 </div>
 
-                <!-- 3 Columnas Editables: 1. Dónde estamos parados / 2. A dónde vamos / 3. Qué hay que hacer -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                     ${renderColumnaDiagForum('col1', '1. DÓNDE ESTAMOS PARADOS', 'bg-slate-900 text-amber-300', diagForum.col1)}
                     ${renderColumnaDiagForum('col2', '2. A DÓNDE VAMOS', 'bg-indigo-600 text-white', diagForum.col2)}
                     ${renderColumnaDiagForum('col3', '3. QUÉ HAY QUE HACER PARA LLEGAR', 'bg-emerald-600 text-white', diagForum.col3)}
                 </div>
 
-                <!-- Participación Porcentual de Saldos por Numeral -->
                 <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3.5">
                     <div>
                         <h4 class="text-sm font-extrabold text-slate-900">Participación Porcentual de Saldos por Numeral</h4>
@@ -14577,7 +14563,6 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
                     </div>
                 </div>
 
-                <!-- Plan de Cierre a Ceros por Numeral -->
                 <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
                     <div class="flex items-center justify-between">
                         <div>
@@ -14656,7 +14641,7 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
         if (!card) return;
         const nuevoEstado = prompt('Estatus (En trámite / Pendiente / Concluido):', card.estado);
         if (nuevoEstado === null) return;
-        const nuevaEtiqueta = prompt('Etiqueta breve (ej. Corte 30/11/2026):', card.etiqueta);
+        const nuevaEtiqueta = prompt('Etiqueta breve:', card.etiqueta);
         if (nuevaEtiqueta === null) return;
         const nuevoTexto = prompt('Texto técnico-jurídico:', card.texto);
         if (nuevoTexto === null) return;
@@ -14757,9 +14742,6 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
         closeModal('modal-analisis-balanza-forum');
     };
 
-    // =========================================================================
-    // PESTAÑA CUENTAS BANCARIAS + SUPABASE (cuentas_bancarias_liquidacion_forum)
-    // =========================================================================
     window.cambiarVistaTableroForum = function(vista) {
         const secMatriz = document.getElementById('seccion-explorador-matriz-forum');
         const secBancos = document.getElementById('seccion-cuentas-bancarias-forum');
@@ -14955,9 +14937,21 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
         }
     };
 
-    // =========================================================================
-    // INYECCIÓN DE ANCHO COMPLETO PARA NO COMPRIMIR EL TÍTULO DE LA ACCIÓN
-    // =========================================================================
+    // Busca la tarjeta/bloque general de la acción sin caer en contenedores flex estrechos
+    function encontrarContenedorGeneralAccion(elClave) {
+        let actual = elClave.parentElement;
+        while (actual && actual.id !== 'contenedorHitosBaseDatosGeneral') {
+            const texto = actual.innerText || '';
+            const tieneTituloAccion = texto.includes('Depuración contable de los libros de contabilidad');
+            const noEsFilaFlexAngosta = !actual.className.includes('flex-row') && !actual.className.includes('items-start');
+            if (tieneTituloAccion && actual.className.includes('rounded') && noEsFilaFlexAngosta) {
+                return actual;
+            }
+            actual = actual.parentElement;
+        }
+        return elClave.closest('[class*="rounded-2xl"], [class*="rounded-3xl"]');
+    }
+
     const observadorBD = new MutationObserver(() => {
         const contenedor = document.getElementById('contenedorHitosBaseDatosGeneral');
         if (!contenedor) return;
@@ -14965,17 +14959,12 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
             const nodos = contenedor.querySelectorAll('*');
             for (let el of nodos) {
                 if (el.children.length === 0 && el.textContent && el.textContent.trim() === CLAVE_ACCION_BALANZA_FORUM) {
-                    const tarjeta = el.closest('.bg-white, .rounded-2xl, .rounded-3xl, .border');
-                    if (tarjeta && !tarjeta.querySelector('#contenedor-balanza-forum')) {
+                    const tarjetaGeneral = encontrarContenedorGeneralAccion(el);
+                    if (tarjetaGeneral && !tarjetaGeneral.querySelector('#contenedor-balanza-forum')) {
                         const divBalanza = document.createElement('div');
                         divBalanza.id = 'contenedor-balanza-forum';
-                        divBalanza.className = 'w-full clear-both';
-                        // Insertar DESPUÉS de la tarjeta de la acción para no aplastar su cabecera
-                        if (tarjeta.parentElement) {
-                            tarjeta.parentElement.insertBefore(divBalanza, tarjeta.nextSibling);
-                        } else {
-                            tarjeta.appendChild(divBalanza);
-                        }
+                        divBalanza.className = 'w-full block clear-both';
+                        tarjetaGeneral.appendChild(divBalanza);
                         renderModuloBalanzaForum();
                         break;
                     }
