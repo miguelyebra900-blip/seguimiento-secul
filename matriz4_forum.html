@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matriz de 4 Pilares Mandatorios • Fórum Cultural Guanajuato (Sincronizada con Panel Fórum Pro)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fffbeb',
+              500: '#d97706',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 20px;
+      width: 20px;
+      border-radius: 9999px;
+      background: #f59e0b;
+      cursor: pointer;
+      margin-top: -6px;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+      border: 2px solid #ffffff;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 8px;
+      cursor: pointer;
+      background: #334155;
+      border-radius: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      header, #filter-toolbar, #block-modal, #config-modal, #pending-modal {
+        display: none !important;
+      }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .print-card {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      .max-h-\[28rem\] {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-full flex flex-col font-sans selection:bg-amber-500 selection:text-white">
+
+  <!-- BARRA DE CONFIGURACIÓN Y ESTADO DE SUPABASE -->
+  <header class="bg-slate-900 border-b border-slate-800 px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-semibold bg-emerald-950 text-emerald-400 border border-emerald-800" id="db-status-badge">
+        <span class="w-2 h-2 mr-1.5 bg-emerald-400 rounded-full animate-pulse"></span>
+        <span id="db-status-text">Conectando a Supabase (Fórum)...</span>
+      </span>
+      <span class="text-slate-400 hidden md:inline">
+        Tablas Fórum: <code class="text-amber-400 font-mono">public.acciones_transicion_forum</code> + <code class="text-emerald-400 font-mono">evidencias_expedientes_forum</code>
+      </span>
+    </div>
+
+    <div class="flex items-center space-x-2">
+      <button onclick="window.print()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 flex items-center gap-1.5 transition" title="Imprimir o guardar resumen en PDF">
+        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+        <span class="hidden sm:inline">Imprimir</span>
+      </button>
+      <button onclick="toggleConfigModal()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700 flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        <span class="hidden sm:inline">Credenciales Supabase</span>
+      </button>
+      <button onclick="syncDataFromSupabase(true)" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded font-medium flex items-center gap-1 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+        <span>Sincronizar</span>
+      </button>
+      <button type="button" onclick="openPendingModal()" class="px-2.5 py-1 bg-amber-950/70 hover:bg-amber-900 text-amber-300 rounded border border-amber-700/70 flex items-center gap-1.5 font-semibold transition" title="Ver resumen ejecutivo de qué falta para el 100%">
+        <span>📋 Pendientes 100%</span>
+      </button>
+      <a
+        href="https://seguimiento-secul.pages.dev/panel_forum_pro"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="px-2.5 py-1 bg-cyan-950/80 hover:bg-cyan-900 text-cyan-300 rounded border border-cyan-700/70 flex items-center gap-1.5 font-semibold transition"
+        title="Abrir Panel Fórum Pro"
+      >
+        <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+        </svg>
+        <span>Panel Fórum Pro</span>
+      </a>
+      <a
+        href="https://seguimiento-secul.pages.dev/matriz4"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="px-2.5 py-1 bg-indigo-950/80 hover:bg-indigo-900 text-indigo-300 rounded border border-indigo-700/70 flex items-center gap-1.5 font-semibold transition"
+        title="Abrir Matriz IECG (4 Pilares)"
+      >
+        <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+        </svg>
+        <span>Matriz IECG</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL: DASHBOARD DE LOS 4 PILARES DEL FÓRUM -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 flex flex-col space-y-5">
+
+    <!-- ENCABEZADO GERENCIAL + INDICADORES EJECUTIVOS -->
+    <div class="print-card bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div class="space-y-2 z-10 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-block text-[11px] font-bold tracking-wider text-amber-400 uppercase bg-amber-950/80 px-2.5 py-0.5 rounded border border-amber-800">
+            FICHA DE DECISIÓN DIRECTIVA • DECRETO 345 • FÓRUM CULTURAL GUANAJUATO
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-300 bg-amber-950/60 px-2.5 py-0.5 rounded border border-amber-800/70" id="kpi-art6-badge">
+            ⚖️ 0 Terceros (Art. 6)
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-cyan-300 bg-cyan-950/60 px-2.5 py-0.5 rounded border border-cyan-800/70" id="kpi-drive-badge">
+            📁 0 con Soporte Drive
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-rose-300 bg-rose-950/60 px-2.5 py-0.5 rounded border border-rose-800/70" id="kpi-pendientes-badge">
+            ⏳ 0 Pendientes (&lt;100%)
+          </span>
+        </div>
+        <h1 class="text-xl md:text-2xl font-black text-white tracking-tight" id="main-matrix-title">
+          Matriz de 4 Pilares Mandatorios (Fórum) • Cómputo Real de Acciones
+        </h1>
+        <p class="text-xs md:text-sm text-slate-400">
+          Sincronizado con <code class="text-amber-400">acciones_transicion_forum</code> y <code class="text-emerald-400">evidencias_expedientes_forum</code>. Haz clic en un bloque o acción para auditar, editar o agregar expedientes.
+        </p>
+      </div>
+
+      <!-- Medidor Global -->
+      <div class="z-10 flex items-center justify-between lg:justify-end space-x-5 bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 shrink-0">
+        <div class="text-left lg:text-right">
+          <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Avance Global Fórum</div>
+          <div class="text-2xl font-black text-emerald-400" id="global-pct">0.0%</div>
+          <div class="text-[11px] text-slate-400" id="global-solventadas">(0 de 0 Solventadas)</div>
+        </div>
+        <div class="w-14 h-14 relative flex items-center justify-center">
+          <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+            <path class="text-slate-800" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            <path id="global-circle" class="text-emerald-500 transition-all duration-700 ease-out" stroke-dasharray="0, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- BARRA DE BÚSQUEDA Y FILTROS RÁPIDOS -->
+    <div id="filter-toolbar" class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+      <div class="relative flex-1 min-w-[220px]">
+        <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <input
+          type="text"
+          id="search-input"
+          oninput="setSearchQuery(this.value)"
+          placeholder="Buscar por clave (ej. FIN_P, JUR_C), nombre de acción, panel o artículo..."
+          class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-lg pl-9 pr-8 py-2 text-slate-100 placeholder-slate-500 outline-none transition"
+        >
+        <button id="clear-search-btn" onclick="clearFilters()" class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="setQuickFilter('ALL')" id="qf-ALL" class="px-2.5 py-1.5 rounded-lg font-bold bg-amber-600 text-white transition">
+          Todas
+        </button>
+        <button onclick="setQuickFilter('CONCLUIDAS')" id="qf-CONCLUIDAS" class="px-2.5 py-1.5 rounded-lg font-semibold bg-slate-950 text-slate-300 border border-slate-700 hover:border-emerald-500/50 transition">
+          🟢 100% Concluidas
+        </button>
+        <button onclick="setQuickFilter('PENDIENTES')" id="qf-PENDIENTES" class="px-2.5 py-1.5 rounded-lg font-semibold bg-slate-950 text-slate-300 border border-slate-700 hover:border-rose-500/50 transition">
+          ⏳ Pendientes (&lt;100%)
+        </button>
+        <button onclick="setQuickFilter('ART6')" id="qf-ART6" class="px-2.5 py-1.5 rounded-lg font-semibold bg-slate-950 text-slate-300 border border-slate-700 hover:border-amber-500/50 transition">
+          ⚖️ Art. 6 Terceros
+        </button>
+        <button onclick="setQuickFilter('CON_DRIVE')" id="qf-CON_DRIVE" class="px-2.5 py-1.5 rounded-lg font-semibold bg-slate-950 text-slate-300 border border-slate-700 hover:border-cyan-500/50 transition">
+          📁 Con Drive
+        </button>
+        <button onclick="setQuickFilter('SIN_DRIVE')" id="qf-SIN_DRIVE" class="px-2.5 py-1.5 rounded-lg font-semibold bg-slate-950 text-slate-300 border border-slate-700 hover:border-slate-500 transition">
+          ⚠️ Sin Drive
+        </button>
+      </div>
+    </div>
+
+    <!-- LEYENDA DE ICONOS Y CONTEO -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 px-1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Concluido (100%)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-purple-400"></span> Validación (75–99%)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-400"></span> En Proceso</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Terceros Art. 6</span>
+      </div>
+      <div id="filter-status-summary" class="text-slate-400 font-medium">
+        Mostrando todas las acciones
+      </div>
+    </div>
+
+    <!-- REJILLA DE LOS 4 BLOQUES DEL FÓRUM -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+
+      <!-- BLOQUE 1: PATRIMONIO Y ARCHIVO -->
+      <div class="print-card bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-lg hover:border-blue-500/50 transition">
+        <div class="bg-blue-600 px-4 py-3 text-white text-center shadow-md cursor-pointer hover:bg-blue-500 transition" onclick="openBlockModal(1)">
+          <div class="text-[11px] font-black uppercase tracking-wider">BLOQUE 1</div>
+          <div class="text-sm font-bold leading-tight">PATRIMONIO Y ARCHIVO</div>
+          <div class="text-[10px] text-blue-100 mt-0.5">Paneles A, E, H • Arts. 5, 7, 15, 16, 18, 30–37</div>
+        </div>
+        <div class="p-3 bg-slate-950/60 border-b border-slate-800 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xl font-black text-blue-400" id="b1-pct">0%</span>
+              <span class="text-slate-400 ml-1" id="b1-concluidas">0 de 0 Concluidas</span>
+            </div>
+            <button onclick="openBlockModal(1)" class="text-blue-400 hover:text-blue-300 font-semibold underline text-[11px]">Ver Ley y Plazos →</button>
+          </div>
+          <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+            <div id="b1-bar" class="bg-blue-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="p-2 space-y-1.5 flex-1 overflow-y-auto max-h-[28rem] custom-scroll" id="b1-list"></div>
+      </div>
+
+      <!-- BLOQUE 2: FISCAL, CONTABLE Y ASEG -->
+      <div class="print-card bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-lg hover:border-amber-500/50 transition">
+        <div class="bg-amber-600 px-4 py-3 text-white text-center shadow-md cursor-pointer hover:bg-amber-500 transition" onclick="openBlockModal(2)">
+          <div class="text-[11px] font-black uppercase tracking-wider">BLOQUE 2</div>
+          <div class="text-sm font-bold leading-tight">FISCAL, CONTABLE Y ASEG</div>
+          <div class="text-[10px] text-amber-100 mt-0.5">Paneles F, I • Arts. 5, 9, 10, 12–14, 16, 17, 19–29</div>
+        </div>
+        <div class="p-3 bg-slate-950/60 border-b border-slate-800 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xl font-black text-amber-400" id="b2-pct">0%</span>
+              <span class="text-slate-400 ml-1" id="b2-concluidas">0 de 0 Concluidas</span>
+            </div>
+            <button onclick="openBlockModal(2)" class="text-amber-400 hover:text-amber-300 font-semibold underline text-[11px]">Ver Ley y Plazos →</button>
+          </div>
+          <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+            <div id="b2-bar" class="bg-amber-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="p-2 space-y-1.5 flex-1 overflow-y-auto max-h-[28rem] custom-scroll" id="b2-list"></div>
+      </div>
+
+      <!-- BLOQUE 3: CONTENCIOSO Y ART. 6 -->
+      <div class="print-card bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-lg hover:border-purple-500/50 transition">
+        <div class="bg-purple-600 px-4 py-3 text-white text-center shadow-md cursor-pointer hover:bg-purple-500 transition" onclick="openBlockModal(3)">
+          <div class="text-[11px] font-black uppercase tracking-wider">BLOQUE 3</div>
+          <div class="text-sm font-bold leading-tight">CONTENCIOSO Y ART. 6</div>
+          <div class="text-[10px] text-purple-100 mt-0.5">Paneles B (Jur.), C, A/F (Art. 6) • Dec. 345 Art. 5° y 6°</div>
+        </div>
+        <div class="p-3 bg-slate-950/60 border-b border-slate-800 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xl font-black text-purple-400" id="b3-pct">0%</span>
+              <span class="text-slate-400 ml-1" id="b3-concluidas">0 de 0 Concluidas</span>
+            </div>
+            <button onclick="openBlockModal(3)" class="text-purple-400 hover:text-purple-300 font-semibold underline text-[11px]">Ver Ley y Plazos →</button>
+          </div>
+          <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+            <div id="b3-bar" class="bg-purple-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="p-2 space-y-1.5 flex-1 overflow-y-auto max-h-[28rem] custom-scroll" id="b3-list"></div>
+      </div>
+
+      <!-- BLOQUE 4: GOBERNANZA Y TI -->
+      <div class="print-card bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col overflow-hidden shadow-lg hover:border-emerald-500/50 transition">
+        <div class="bg-emerald-600 px-4 py-3 text-white text-center shadow-md cursor-pointer hover:bg-emerald-500 transition" onclick="openBlockModal(4)">
+          <div class="text-[11px] font-black uppercase tracking-wider">BLOQUE 4</div>
+          <div class="text-sm font-bold leading-tight">GOBERNANZA Y TI</div>
+          <div class="text-[10px] text-emerald-100 mt-0.5">Paneles B, G • Lineamientos Comités • Arts. 3, 5, 11, 29, 34</div>
+        </div>
+        <div class="p-3 bg-slate-950/60 border-b border-slate-800 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xl font-black text-emerald-400" id="b4-pct">0%</span>
+              <span class="text-slate-400 ml-1" id="b4-concluidas">0 de 0 Concluidas</span>
+            </div>
+            <button onclick="openBlockModal(4)" class="text-emerald-400 hover:text-emerald-300 font-semibold underline text-[11px]">Ver Ley y Plazos →</button>
+          </div>
+          <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+            <div id="b4-bar" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="p-2 space-y-1.5 flex-1 overflow-y-auto max-h-[28rem] custom-scroll" id="b4-list"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- MODAL EJECUTIVO: QUÉ FALTA PARA LLEGAR AL 100% -->
+  <div id="pending-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 bg-slate-950 flex items-center justify-between">
+        <div>
+          <span class="px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-amber-950 text-amber-300 border border-amber-700">
+            REPORTE EJECUTIVO FÓRUM • DIRECCIÓN GENERAL
+          </span>
+          <h2 class="text-lg font-bold text-white mt-1">¿Qué falta para llegar al 100% en Bloques y Acciones del Fórum?</h2>
+        </div>
+        <button type="button" onclick="closePendingModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div id="pending-modal-summary" class="px-6 py-3 bg-slate-950/60 border-b border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs"></div>
+
+      <div class="p-6 overflow-y-auto space-y-3 flex-1 custom-scroll" id="pending-modal-list"></div>
+
+      <div class="px-6 py-3 border-t border-slate-800 bg-slate-950 flex items-center justify-between text-xs">
+        <span class="text-slate-400">Haz clic en cualquier acción para abrir su bloque y actualizar avance o evidencia.</span>
+        <button type="button" onclick="closePendingModal()" class="px-5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg font-bold transition">
+          Cerrar Reporte
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- MODAL DE AUDITORÍA Y EDICIÓN TOTAL DE ACCIONES -->
+  <div id="block-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-5xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+
+      <div class="px-6 py-4 border-b border-slate-800 bg-slate-950 flex items-center justify-between">
+        <div>
+          <span id="modal-block-badge" class="px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-blue-900/60 text-blue-400 border border-blue-700">
+            BLOQUE 1
+          </span>
+          <h2 id="modal-block-title" class="text-lg font-bold text-white mt-1">PATRIMONIO Y ARCHIVO</h2>
+        </div>
+        <div class="flex items-center space-x-2">
+          <span id="modal-block-counter" class="text-xs font-semibold px-2.5 py-1 rounded bg-slate-800 text-slate-300">
+            0 de 0 Concluidas (0%)
+          </span>
+          <button onclick="closeBlockModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="px-6 py-2.5 bg-amber-950/40 border-b border-slate-800 text-xs flex flex-wrap items-center justify-between gap-2 text-amber-300">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span><strong>Sincronización Fórum Activa:</strong> Los cambios se guardan en <code class="text-amber-300">acciones_transicion_forum</code> y <code class="text-emerald-300">evidencias_expedientes_forum</code>.</span>
+        </div>
+        <span id="modal-save-indicator" class="text-[11px] text-emerald-400 font-semibold">● Listo</span>
+      </div>
+
+      <div class="px-6 py-3 bg-slate-800/30 border-b border-slate-800 text-xs text-slate-300 space-y-1">
+        <p><strong>¿Qué dice el Marco Legal?</strong> <span id="modal-legal-desc"></span></p>
+        <p class="text-amber-400 font-medium">⏳ <strong>Plazo Rector y Salvedad Art. 6:</strong> 15 meses de liquidación con salvedad para obligaciones que dependan de terceros o autoridades de otros órdenes de gobierno.</p>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6 flex-1 custom-scroll" id="modal-actions-container"></div>
+
+      <div class="px-6 py-3 border-t border-slate-800 bg-slate-950 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center space-x-2 text-slate-400">
+          <button onclick="addNewCustomAction()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-400 rounded border border-slate-700 font-medium flex items-center gap-1 transition">
+            + Agregar Acción Fórum a este Bloque
+          </button>
+          <span class="text-slate-500 hidden sm:inline">• Cambios guardados en Supabase (Fórum)</span>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button onclick="closeBlockModal()" class="px-5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg font-bold shadow-lg shadow-amber-600/30 transition">
+            Cerrar Ficha
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIGURACIÓN DE CREDENCIALES SUPABASE -->
+  <div id="config-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span class="w-3 h-3 bg-emerald-500 rounded-full"></span>
+          Conexión a Supabase (acciones_transicion_forum)
+        </h3>
+        <button onclick="toggleConfigModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-400">
+        Configura tu URL y la clave pública (anon key) de Supabase. Al guardar, se leerán las acciones y evidencias reales de <code class="text-amber-400">acciones_transicion_forum</code>.
+      </p>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Project URL (Supabase)</label>
+          <input type="text" id="cfg-url" placeholder="https://tu-proyecto.supabase.co" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white font-mono focus:border-amber-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Anon / Public API Key</label>
+          <input type="password" id="cfg-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white font-mono focus:border-amber-500 outline-none">
+        </div>
+      </div>
+
+      <div class="pt-2 flex flex-wrap justify-between gap-2">
+        <button onclick="seedInitialDataToSupabase()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded font-medium text-xs">
+          Sembrar Catálogo Base Fórum (20 Acciones)
+        </button>
+        <div class="flex gap-2">
+          <button onclick="toggleConfigModal()" class="px-3 py-1.5 bg-slate-800 text-slate-300 rounded text-xs">Cancelar</button>
+          <button onclick="saveSupabaseConfig()" class="px-4 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded font-bold text-xs">Guardar y Conectar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_SUPABASE_URL = "https://ubfjuydblmntbkbzutvl.supabase.co";
+    const DEFAULT_SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InViZmp1eWRibG1udGJrYnp1dHZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNTMyNDEsImV4cCI6MjEwMjgyOTI0MX0.uIuq0FuhnBhWgZpuMaaCQD__lls28MwjpRijA5K6bCY";
+
+    // Tablas dedicadas para Fórum Cultural Guanajuato
+    const TABLE_ACCIONES = 'acciones_transicion_forum';
+    const TABLE_EVIDENCIAS = 'evidencias_expedientes_forum';
+    const TABLE_AUDITORIA = 'auditoria_trazabilidad_forum';
+    const LOCAL_CACHE_KEY = 'panel_forum_pro_cached_data_v2';
+
+    const GOOGLE_DRIVE_PARENTS_FORUM = {
+      "GENERAL": "1mUFs_lZvM8sndqbh5wV7OaZM5UV40LHP",
+      "A": "141ND05zMzxXTGFG6DNbkDhxBiLOpm7QA",
+      "B": "1kb6Et43Q3DaJBCTBvTZzeVCSqa7N6nas",
+      "C": "175HlCsI3a7UpGLZT2eyoKEfPYN8Edb8l",
+      "E": "1mXRkPTOEom5gQH1_r2sNUmI6y1-lYFs8",
+      "F": "1g920TIAvEnLUMtLK7Dv-A7kxJbSCW0EL",
+      "G": "1mgAyvyAcYRcv-tv-uW9T39FZloigGS3S",
+      "H": "1VkJ97bZJTc1hmPZjtFT1P0LfixM9LQ3h",
+      "I": "1hQlXnDTvZVF3GazHPDXXvRWCEmfECcW9"
+    };
+
+    const PREFIJO_A_PANEL_V2 = {
+      'RH_E': 'A', 'ASI_P': 'B', 'JUR_C': 'C', 'PTR_I': 'E',
+      'PTR_M': 'E', 'FIN_P': 'F', 'TIT_S': 'G',
+      'TIC_S': 'G', 'ACH_D': 'H', 'AUD_F': 'I'
+    };
+
+    // Catálogo base consolidado de 20 acciones del Fórum Cultural Guanajuato distribuidas en los 4 Bloques del Marco Jurídico:
+    // B1: Patrimonio y Archivo | B2: Fiscal, Contable y ASEG | B3: Contencioso y Art. 6 | B4: Gobernanza y TI
+    const ACCIONES_INICIALES_FORUM = [
+      // --- BLOQUE 1: PATRIMONIO Y ARCHIVO ---
+      {
+        no: 1, id: "RH_E-H-0001-A-0001", clave_accion: "RH_E-H-0001-A-0001", clave_hito: "RH_E-H-0001", consecutivo_num: 1,
+        panel: "A", block_id: 1, area: "Recursos Humanos & Estructura",
+        hito: "TRANSFERENCIA DE PERSONAL Y EXPEDIENTES LABORALES",
+        name: "Entrega-Recepción ante DGRH y traspaso de expedientes laborales del personal del Fórum Cultural Guanajuato a la Secretaría de Cultura.",
+        accion_especifica: "Entrega-Recepción ante DGRH y traspaso de expedientes laborales del personal del Fórum Cultural Guanajuato a la Secretaría de Cultura.",
+        responsable: "Panel A - Recursos Humanos & Estructura - CRH-SECUL",
+        status: "Validación", pct: 90,
+        legal: "Decreto Legislativo No. 345, Art. Quinto Transitorio; Lineamientos de Liquidación, Art. 5.",
+        task: "Concluir foliado y entrega del 100% de expedientes laborales con acuse de recepción de la Secretaría de Cultura.",
+        law_term: "N/A — Trámite interno ante DGRH",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+      {
+        no: 2, id: "PTR_M-H-0001-A-0001", clave_accion: "PTR_M-H-0001-A-0001", clave_hito: "PTR_M-H-0001", consecutivo_num: 1,
+        panel: "E", block_id: 1, area: "Control Patrimonial & Bienes Muebles",
+        hito: "DEPURACIÓN, CAPITALIZACIÓN Y TRANSFERENCIA DE BIENES MUEBLES",
+        name: "Conciliación física-contable, depuración de inventario, acervo museográfico/escénico y transferencia de bienes muebles y parque vehicular a SCUL.",
+        accion_especifica: "Conciliación física-contable, depuración de inventario, acervo museográfico/escénico y transferencia de bienes muebles y parque vehicular a SCUL.",
+        responsable: "Panel E - Control Patrimonial & Bienes Muebles - CCPSECUL",
+        status: "Validación", pct: 80,
+        legal: "Lineamientos de Liquidación, Art. 7, Art. 15, Art. 16 y Art. 18.",
+        task: "Cruzar cédulas de bienes muebles y acervos con registros contables antes del cierre de Cuenta Liquidadora.",
+        law_term: "N/A — Conciliación interna contable-patrimonial",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+      {
+        no: 3, id: "PTR_M-H-0002-A-0003", clave_accion: "PTR_M-H-0002-A-0003", clave_hito: "PTR_M-H-0002", consecutivo_num: 3,
+        panel: "E", block_id: 1, area: "Control Patrimonial & Bienes Muebles",
+        hito: "DEPURACIÓN, CAPITALIZACIÓN Y TRANSFERENCIA DE BIENES MUEBLES",
+        name: "Capitalización y alta contable-patrimonial de equipamiento escénico, museográfico y bienes muebles pendientes de registro.",
+        accion_especifica: "Capitalización y alta contable-patrimonial de equipamiento escénico, museográfico y bienes muebles pendientes de registro.",
+        responsable: "Panel E - Control Patrimonial & Bienes Muebles - CCPSECUL",
+        status: "Validación", pct: 75,
+        legal: "Lineamientos de Liquidación, Art. 7, Art. 16 y Art. 18.",
+        task: "Conciliar cédula de capitalización con libros contables depurados previo al cierre de Cuenta Liquidadora.",
+        law_term: "N/A — Conciliación interna contable-patrimonial",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+      {
+        no: 4, id: "ACH_D-H-0001-A-0001", clave_accion: "ACH_D-H-0001-A-0001", clave_hito: "ACH_D-H-0001", consecutivo_num: 1,
+        panel: "H", block_id: 1, area: "Archivo & Gestión Documental",
+        hito: "ENTREGA-RECEPCIÓN Y TRANSFERENCIA DOCUMENTAL (ARCHIVO)",
+        name: "Generación de inventarios documentales de archivo de trámite, concentración e histórico del Fórum y entrega formal a SCUL y AGEG.",
+        accion_especifica: "Generación de inventarios documentales de archivo de trámite, concentración e histórico del Fórum y entrega formal a SCUL y AGEG.",
+        responsable: "Panel H - Archivo & Gestión Documental – LIQ-FORUM",
+        status: "Concluido (100%)", pct: 100,
+        legal: "Lineamientos de Liquidación, Arts. 30–33; Ley de Archivos del Estado de Guanajuato.",
+        task: "Suscribir actas de transferencia documental con SCUL y AGEG, y presentar reporte al Comité.",
+        law_term: "N/A — Entrega directa a SCUL y AGEG",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+      {
+        no: 5, id: "ASI_P-H-0005-A-0001", clave_accion: "ASI_P-H-0005-A-0001", clave_hito: "ASI_P-H-0005", consecutivo_num: 1,
+        panel: "H", block_id: 1, area: "Archivo & Gestión Documental",
+        hito: "ENTREGA-RECEPCIÓN EXTRAORDINARIA DE PATRIMONIO Y BIENES",
+        name: "Formalización del Acta de Entrega-Recepción Extraordinaria de bienes, archivos, equipo y asuntos jurídicos del Fórum Cultural Guanajuato.",
+        accion_especifica: "Formalización del Acta de Entrega-Recepción Extraordinaria de bienes, archivos, equipo y asuntos jurídicos del Fórum Cultural Guanajuato.",
+        responsable: "Panel H - Archivo & Gestión Documental – LIQ-FORUM",
+        status: "Validación", pct: 75,
+        legal: "Decreto Legislativo No. 345, Art. Quinto Transitorio; Lineamientos, Arts. 15, 21, 36 y 37.",
+        task: "Integrar los 8 rubros del Art. 15 en formatos reglamentarios con intervención de la Secretaría de la Honestidad.",
+        law_term: "N/A — Liquidador, SCUL y Secretaría de la Honestidad",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+
+      // --- BLOQUE 2: FISCAL, CONTABLE Y ASEG ---
+      {
+        no: 6, id: "FIN_P-H-0001-A-0001", clave_accion: "FIN_P-H-0001-A-0001", clave_hito: "FIN_P-H-0001", consecutivo_num: 1,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "RECURSOS FINANCIEROS Y REINTEGROS ESTATALES",
+        name: "Reintegros oficiales de remanentes presupuestales estatales, rendimientos e intereses generados a la Secretaría de Finanzas.",
+        accion_especifica: "Reintegros oficiales de remanentes presupuestales estatales, rendimientos e intereses generados a la Secretaría de Finanzas.",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal - CRF-SECUL",
+        status: "Concluido (100%)", pct: 100,
+        legal: "Lineamientos de Liquidación, Art. 10 (párrafos primero y segundo) y Art. 23.",
+        task: "Archivar comprobantes SPEI y recibos oficiales de reintegro expedidos por la SF.",
+        law_term: "N/A — Transferencia bancaria directa",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+      {
+        no: 7, id: "FIN_P-H-0002-A-0001", clave_accion: "FIN_P-H-0002-A-0001", clave_hito: "FIN_P-H-0002", consecutivo_num: 1,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "CONTABILIDAD Y BALANZA DEL PROCESO DE LIQUIDACIÓN",
+        name: "Depuración de libros contables, balanza de comprobación en ceros, saldo de cuentas de resultados y cierre de Cuenta Liquidadora ante SF.",
+        accion_especifica: "Depuración de libros contables, balanza de comprobación en ceros, saldo de cuentas de resultados y cierre de Cuenta Liquidadora ante SF.",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal - CRF-SECUL",
+        status: "Validación", pct: 80,
+        legal: "Lineamientos de Liquidación, Arts. 5, 16, 17, 19 y 20.",
+        task: "Emitir balanza depurada y conciliar pólizas de traspaso de Cuenta Liquidadora con Contabilidad Gubernamental (SF).",
+        law_term: "N/A — Registro contable coordinado con SF",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+      {
+        no: 8, id: "FIN_P-H-0003-A-0001", clave_accion: "FIN_P-H-0003-A-0001", clave_hito: "FIN_P-H-0003", consecutivo_num: 1,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "ADECUACIONES PRESUPUESTALES Y CIERRE PbR-SED",
+        name: "Gestión ante SF de adecuaciones presupuestales en ingreso/egreso, cierre programático PbR-SED y Cédula de Recursos de Inversión.",
+        accion_especifica: "Gestión ante SF de adecuaciones presupuestales en ingreso/egreso, cierre programático PbR-SED y Cédula de Recursos de Inversión.",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal - CRF-SECUL",
+        status: "Validación", pct: 75,
+        legal: "Lineamientos de Liquidación, Arts. 9, 12, 13, 25, 26 y 27.",
+        task: "Integrar folios de adecuaciones presupuestales, acuses PbR-SED y cédula de inversión validada por SF.",
+        law_term: "Secretaría de Finanzas",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+      {
+        no: 9, id: "FIN_P-H-0004-A-0001", clave_accion: "FIN_P-H-0004-A-0001", clave_hito: "FIN_P-H-0004", consecutivo_num: 1,
+        panel: "F", block_id: 2, area: "Financiero, Presupuestal & Fiscal",
+        hito: "RECURSOS FEDERALES Y CANCELACIÓN DE CUENTAS BANCARIAS",
+        name: "Conciliación y reintegro de recursos federales no devengados a TESOFE (en su caso) y cancelación de cuentas bancarias productivas/operativas en $0.00.",
+        accion_especifica: "Conciliación y reintegro de recursos federales no devengados a TESOFE (en su caso) y cancelación de cuentas bancarias productivas/operativas en $0.00.",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal - CRF-SECUL",
+        status: "Validación", pct: 75,
+        legal: "Lineamientos de Liquidación, Arts. 10, 28 y 29.",
+        task: "Resguardar estados de cuenta en $0.00, acuses de cancelación bancaria y comprobantes TESOFE si aplica.",
+        law_term: "Instituciones Bancarias / DGCG-SF",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+      {
+        no: 10, id: "AUD_F-H-0001-A-0001", clave_accion: "AUD_F-H-0001-A-0001", clave_hito: "AUD_F-H-0001", consecutivo_num: 1,
+        panel: "I", block_id: 2, area: "Fiscalización & Auditorías (ASEG)",
+        hito: "ATENCIÓN A AUDITORÍAS Y EVALUACIONES DE DESEMPEÑO",
+        name: "Seguimiento a pliegos de observaciones ASEG (Cuenta Pública 2025/2026), informe de evaluaciones y transferencia de expedientes de fiscalización a SCUL.",
+        accion_especifica: "Seguimiento a pliegos de observaciones ASEG (Cuenta Pública 2025/2026), informe de evaluaciones y transferencia de expedientes de fiscalización a SCUL.",
+        responsable: "Panel I - Fiscalización & Auditorías - LPS-SECUL",
+        status: "Validación", pct: 80,
+        legal: "Lineamientos de Liquidación, Art. 14; Decreto 345, Art. 24 LOPE.",
+        task: "Integrar matriz de solventación ASEG, informes al Comité y acta de entrega de expedientes de auditoría a SCUL.",
+        law_term: "Auditoría Superior del Estado de Guanajuato (ASEG)",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+
+      // --- BLOQUE 3: CONTENCIOSO Y ART. 6 ---
+      {
+        no: 11, id: "JUR_C-H-0002-A-0001", clave_accion: "JUR_C-H-0002-A-0001", clave_hito: "JUR_C-H-0002", consecutivo_num: 1,
+        panel: "C", block_id: 3, area: "Contencioso, Litigios & Salvedades Art. 6",
+        hito: "SUSTITUCIÓN PROCESAL Y ASUNCIÓN DE JUICIOS EN TRÁMITE",
+        name: "Sustitución procesal y asunción legal de la Secretaría de Cultura en litigios y procedimientos activos del Fórum Cultural Guanajuato.",
+        accion_especifica: "Sustitución procesal y asunción legal de la Secretaría de Cultura en litigios y procedimientos activos del Fórum Cultural Guanajuato.",
+        responsable: "Panel C - Patrimonio Inmobiliario & Juicios - CCPSECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 80,
+        legal: "Lineamientos de Liquidación, Art. 6 y Art. 7; Decreto 345, Art. Quinto Transitorio.",
+        task: "Entregar relación detallada de juicios (Art. 15 fracc. VI) y acuses de promoción de sustitución procesal.",
+        law_term: "Órganos Jurisdiccionales y Secretaría de Cultura",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+      {
+        no: 12, id: "RH_E-H-0003-A-0001", clave_accion: "RH_E-H-0003-A-0001", clave_hito: "RH_E-H-0003", consecutivo_num: 1,
+        panel: "A", block_id: 3, area: "Contencioso, Litigios & Salvedades Art. 6",
+        hito: "CONVENIOS LABORALES ANTE TRIBUNAL (ART. 6)",
+        name: "Ratificación de convenios de terminación laboral y dispersión de finiquitos/indemnizaciones pendientes del Fórum ante autoridad laboral.",
+        accion_especifica: "Ratificación de convenios de terminación laboral y dispersión de finiquitos/indemnizaciones pendientes del Fórum ante autoridad laboral.",
+        responsable: "Panel A - Recursos Humanos & Estructura - CRH-SECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 85,
+        legal: "Lineamientos de Liquidación, Art. 5, Art. 6 y Art. 17.",
+        task: "Acreditar suficiencia presupuestal y documentar citas ante el Tribunal de Conciliación y Arbitraje bajo salvedad Art. 6.",
+        law_term: "Tribunal de Conciliación y Arbitraje",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+      {
+        no: 13, id: "PTR_I-H-0002-A-0001", clave_accion: "PTR_I-H-0002-A-0001", clave_hito: "PTR_I-H-0002", consecutivo_num: 1,
+        panel: "E", block_id: 3, area: "Contencioso, Litigios & Salvedades Art. 6",
+        hito: "ACUERDOS DE DESTINO INMOBILIARIO CON TERCEROS (ART. 6)",
+        name: "Formalización y actualización de Acuerdos de Destino del conjunto cultural Fórum (Teatro Bicentenario, Museo de Arte e Historia, Calzada).",
+        accion_especifica: "Formalización y actualización de Acuerdos de Destino del conjunto cultural Fórum (Teatro Bicentenario, Museo de Arte e Historia, Calzada).",
+        responsable: "Panel E - Control Patrimonial & Bienes Muebles - CCPSECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 75,
+        legal: "Lineamientos de Liquidación, Art. 6 y Art. 18.",
+        task: "Entregar expedientes inmobiliarios completos a SF y Dirección General Jurídica de SCUL bajo salvedad Art. 6.",
+        law_term: "Consejería Jurídica del Ejecutivo y SF",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+      {
+        no: 14, id: "FIN_P-H-0005-A-0001", clave_accion: "FIN_P-H-0005-A-0001", clave_hito: "FIN_P-H-0005", consecutivo_num: 1,
+        panel: "F", block_id: 3, area: "Contencioso, Litigios & Salvedades Art. 6",
+        hito: "CANCELACIÓN DE CFDI Y BAJA DE RFC ANTE SAT (ART. 6)",
+        name: "Cancelación de CFDI, declaraciones finales y cancelación definitiva del RFC del Fórum Cultural Guanajuato ante el SAT (Salvedad Art. 6).",
+        accion_especifica: "Cancelación de CFDI, declaraciones finales y cancelación definitiva del RFC del Fórum Cultural Guanajuato ante el SAT (Salvedad Art. 6).",
+        responsable: "Panel F - Financiero, Presupuestal & Fiscal - CRF-SECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 80,
+        legal: "Lineamientos de Liquidación, Art. 5 (párrafo tercero), Art. 6, Art. 21 y Art. 22.",
+        task: "Integrar opinión positiva, acuses de cancelación CFDI y aviso/acuse definitivo de baja de RFC ante el SAT.",
+        law_term: "Servicio de Administración Tributaria (SAT) y SF",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+      {
+        no: 15, id: "ASI_P-H-0007-A-0001", clave_accion: "ASI_P-H-0007-A-0001", clave_hito: "ASI_P-H-0007", consecutivo_num: 1,
+        panel: "B", block_id: 3, area: "Contencioso, Litigios & Salvedades Art. 6",
+        hito: "ACTA DE SALVEDADES ART. 6 Y TRASLADO AL ENTE RECEPTOR",
+        name: "Suscripción del Acta de Salvedades del Art. 6 para transferir formalmente a SCUL los asuntos dependientes de terceros sin impedir el cierre.",
+        accion_especifica: "Suscripción del Acta de Salvedades del Art. 6 para transferir formalmente a SCUL los asuntos dependientes de terceros sin impedir el cierre.",
+        responsable: "Panel B - Asuntos Jurídicos & Contencioso - CJU-SECUL",
+        status: "En Espera Tercero (Art. 6)", pct: 80,
+        legal: "Lineamientos de Liquidación, Art. 5, Art. 6, Art. 7, Art. 18 y Art. 19.",
+        task: "Incorporar tabla de acciones Art. 6 en el Acta del Comité y en el Informe Final como asuntos transferidos al Ente Receptor.",
+        law_term: "Comité de Extinción, Secretaría de la Honestidad y SCUL",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+
+      // --- BLOQUE 4: GOBERNANZA Y TI ---
+      {
+        no: 16, id: "ASI_P-H-0002-A-0001", clave_accion: "ASI_P-H-0002-A-0001", clave_hito: "ASI_P-H-0002", consecutivo_num: 1,
+        panel: "B", block_id: 4, area: "Gobernanza & Tecnologías de la Información",
+        hito: "CRONOGRAMA Y VÍNCULO OPERATIVO DE LIQUIDACIÓN",
+        name: "Actualización del Cronograma rector de liquidación del Fórum y coordinación operativa permanente con el Despacho de la Secretaría de Cultura.",
+        accion_especifica: "Actualización del Cronograma rector de liquidación del Fórum y coordinación operativa permanente con el Despacho de la Secretaría de Cultura.",
+        responsable: "Panel B - Asuntos Jurídicos & Contencioso - CJU-SECUL",
+        status: "Validación", pct: 90,
+        legal: "Lineamientos de Liquidación, Art. 2 y Art. 3; Lineamientos de Comités, Art. 7.",
+        task: "Mantener alineadas las fechas del Cronograma con los acuerdos del Comité de Extinción.",
+        law_term: "N/A — Gobernanza interna",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+      {
+        no: 17, id: "ASI_P-H-0003-A-0001", clave_accion: "ASI_P-H-0003-A-0001", clave_hito: "ASI_P-H-0003", consecutivo_num: 1,
+        panel: "B", block_id: 4, area: "Gobernanza & Tecnologías de la Información",
+        hito: "SESIONES Y ACUERDOS DEL COMITÉ DE EXTINCIÓN",
+        name: "Formalización de actas, minutas y acuerdos del Comité de Extinción del Fórum (incluyendo protocolización y firmas autógrafas).",
+        accion_especifica: "Formalización de actas, minutas y acuerdos del Comité de Extinción del Fórum (incluyendo protocolización y firmas autógrafas).",
+        responsable: "Panel B - Asuntos Jurídicos & Contencioso - CJU-SECUL",
+        status: "Validación", pct: 85,
+        legal: "Lineamientos de los Comités de Extinción, Arts. 3, 4, 6, 9 y 10; Lineamientos, Arts. 4 y 6.",
+        task: "Recabar el 100% de firmas autógrafas en las Actas del Comité y asentar acuerdos conclusivos.",
+        law_term: "Comité de Extinción (SF, SH, Consejería Jurídica, SCUL)",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+      {
+        no: 18, id: "ASI_P-H-0004-A-0001", clave_accion: "ASI_P-H-0004-A-0001", clave_hito: "ASI_P-H-0004", consecutivo_num: 1,
+        panel: "B", block_id: 4, area: "Gobernanza & Tecnologías de la Información",
+        hito: "INFORMES PERIÓDICOS E INFORME FINAL AL COMITÉ",
+        name: "Presentación de informes mensuales/periódicos e Informe Final de liquidación del Fórum ante el Comité de Extinción para cese de funciones.",
+        accion_especifica: "Presentación de informes mensuales/periódicos e Informe Final de liquidación del Fórum ante el Comité de Extinción para cese de funciones.",
+        responsable: "Panel B - Asuntos Jurídicos & Contencioso - CJU-SECUL",
+        status: "Validación", pct: 85,
+        legal: "Decreto Legislativo No. 345, Art. Quinto Transitorio; Lineamientos, Art. 34; Lineamientos Comités, Art. 9.",
+        task: "Integrar expediente cronológico con acuses de informes periódicos y aprobación del Informe Final.",
+        law_term: "N/A — Reporte al Comité de Extinción",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+      {
+        no: 19, id: "TIT_S-H-0001-A-0001", clave_accion: "TIT_S-H-0001-A-0001", clave_hito: "TIT_S-H-0001", consecutivo_num: 1,
+        panel: "G", block_id: 4, area: "Gobernanza & Tecnologías de la Información",
+        hito: "BAJA DE USUARIOS Y SERVICIOS DIGITALES",
+        name: "Notificación y trámite de baja de usuarios de servicios digitales del Fórum ante DGTIT-SF (SAP, correo institucional, firma electrónica y portales).",
+        accion_especifica: "Notificación y trámite de baja de usuarios de servicios digitales del Fórum ante DGTIT-SF (SAP, correo institucional, firma electrónica y portales).",
+        responsable: "Panel G - Tecnologías de la Información (TI) - CTI-SECUL",
+        status: "Validación", pct: 80,
+        legal: "Lineamientos de Liquidación, Art. 6, Art. 11 y Art. 29.",
+        task: "Conservar acuses de solicitud y baja de cuentas ante DGTIT y Secretaría de Finanzas.",
+        law_term: "DGTIT de la Secretaría de Finanzas",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      },
+      {
+        no: 20, id: "TIT_S-H-0002-A-0001", clave_accion: "TIT_S-H-0002-A-0001", clave_hito: "TIT_S-H-0002", consecutivo_num: 1,
+        panel: "G", block_id: 4, area: "Gobernanza & Tecnologías de la Información",
+        hito: "ENTREGA DE LICENCIAMIENTO Y RESPALDOS DIGITALES",
+        name: "Inventario y entrega formal de licenciamiento de software, sistemas de taquilla/operación, respaldos de bases de datos y credenciales del Fórum a SCUL.",
+        accion_especifica: "Inventario y entrega formal de licenciamiento de software, sistemas de taquilla/operación, respaldos de bases de datos y credenciales del Fórum a SCUL.",
+        responsable: "Panel G - Tecnologías de la Información (TI) - CTI-SECUL",
+        status: "Concluido (100%)", pct: 100,
+        legal: "Lineamientos de Liquidación, Art. 11 (parte final) y Art. 37.",
+        task: "Incluir anexo técnico de licencias, claves y respaldos en el Acta de Entrega-Recepción Extraordinaria.",
+        law_term: "N/A — Entrega directa a Secretaría de Cultura",
+        docs: [], justification: "", audited_by: "Liquidador Fórum"
+      }
+    ];
+
+    let supabaseClient = null;
+    let actionsData = [];
+    let currentOpenBlock = 1;
+    let activeQuickFilter = 'ALL';
+    let searchQuery = '';
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadSavedConfig();
+      initSupabase();
+      await syncDataFromSupabase();
+    });
+
+    function loadSavedConfig() {
+      const url = localStorage.getItem('sb_matriz_url') || DEFAULT_SUPABASE_URL;
+      const key = localStorage.getItem('sb_matriz_key') || DEFAULT_SUPABASE_KEY;
+      document.getElementById('cfg-url').value = url;
+      document.getElementById('cfg-key').value = key;
+    }
+
+    function initSupabase() {
+      const url = (localStorage.getItem('sb_matriz_url') || DEFAULT_SUPABASE_URL).trim();
+      const key = (localStorage.getItem('sb_matriz_key') || DEFAULT_SUPABASE_KEY).trim();
+      const statusBadge = document.getElementById('db-status-badge');
+      const statusText = document.getElementById('db-status-text');
+
+      if (url && key && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(url, key);
+          statusBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full font-semibold bg-emerald-950 text-emerald-400 border border-emerald-800";
+          statusText.textContent = "Supabase Fórum Conectado";
+          listenToRealtime();
+        } catch (e) {
+          console.error("Error al inicializar Supabase:", e);
+          statusBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full font-semibold bg-amber-950 text-amber-400 border border-amber-800";
+          statusText.textContent = "Error de Conexión (Modo Local)";
+        }
+      } else {
+        statusBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-300 border border-slate-700";
+        statusText.textContent = "Modo Local";
+      }
+    }
+
+    function resolverPanelYBloque(row) {
+      const clave = String(row.clave_accion || row.id || '').trim();
+      const hitoClave = String(row.clave_hito || clave.split('-A-')[0] || '').trim();
+      const prefijo = clave.split('-')[0] || hitoClave.split('-')[0] || 'RH_E';
+      const panel = String(row.panel || PREFIJO_A_PANEL_V2[prefijo] || 'A').toUpperCase();
+
+      const bloqueTexto = String(row.bloque_estrategico || '').toLowerCase();
+      const esArt6 = String(row.vinculo_art6 || '').toUpperCase().startsWith('SÍ') ||
+                     row.estatus === 'En Espera Tercero (Art. 6)' ||
+                     row.status === 'En Espera Tercero (Art. 6)';
+
+      let blockId = 1;
+      if (bloqueTexto.includes('bloque 3') || bloqueTexto.includes('contencioso') || bloqueTexto.includes('art. 6') || panel === 'C' || esArt6) {
+        blockId = 3;
+      } else if (bloqueTexto.includes('bloque 2') || bloqueTexto.includes('fiscal') || ['F', 'I'].includes(panel)) {
+        blockId = 2;
+      } else if (bloqueTexto.includes('bloque 4') || bloqueTexto.includes('gobernanza') || ['B', 'G'].includes(panel)) {
+        blockId = 4;
+      } else if (bloqueTexto.includes('bloque 1') || bloqueTexto.includes('patrimonio') || ['A', 'E', 'H'].includes(panel)) {
+        blockId = 1;
+      }
+
+      return { panel, blockId, clave, hitoClave };
+    }
+
+    function normalizarEstatusMatriz(pct, estatusRaw, row = {}) {
+      const nPct = Number(pct || 0);
+      if (nPct === 100) return 'Concluido (100%)';
+      const esArt6 = String(row.vinculo_art6 || '').toUpperCase().startsWith('SÍ') ||
+                     estatusRaw === 'En Espera Tercero (Art. 6)';
+      if (esArt6) return 'En Espera Tercero (Art. 6)';
+      if (estatusRaw === 'Validación' || nPct >= 75) return 'Validación';
+      return 'En Proceso';
+    }
+
+    function mapearEstatusAQuorumV2(statusMatriz, pct) {
+      const nPct = Number(pct || 0);
+      if (nPct === 100 || statusMatriz === 'Concluido (100%)') return 'Concluido';
+      if (statusMatriz === 'Validación' || nPct >= 75) return 'Validación';
+      return 'En Proceso';
+    }
+
+    function mapearFilaAObjetoMatriz(row, idx, mapaEvidencias) {
+      const { panel, blockId, clave, hitoClave } = resolverPanelYBloque(row);
+      const pct = Number(
+        row.avance_porcentaje !== undefined && row.avance_porcentaje !== null
+          ? row.avance_porcentaje
+          : (row.avance ?? row.pct ?? 0)
+      );
+
+      const docsJson = Array.isArray(row.archivos_drive)
+        ? row.archivos_drive.map(d => ({
+            name: d.nombre || d.name || 'Evidencia Drive',
+            url: d.url || d.drive_url || '',
+            subcarpeta: d.subcarpeta || ''
+          }))
+        : (Array.isArray(row.docs) ? row.docs : []);
+
+      const docsTabla = (mapaEvidencias && mapaEvidencias[clave]) ? mapaEvidencias[clave] : [];
+      const docsMap = new Map();
+      [...docsJson, ...docsTabla].forEach(d => {
+        const k = `${d.name}::${d.url}`;
+        if (!docsMap.has(k)) docsMap.set(k, d);
+      });
+
+      const docsFinales = Array.from(docsMap.values());
+      if (docsFinales.length === 0 && row.drive_url) {
+        docsFinales.push({ name: 'Soporte_Drive', url: row.drive_url, subcarpeta: '' });
+      }
+
+      const esArt6 = String(row.vinculo_art6 || '').toUpperCase().startsWith('SÍ') ||
+                     row.estatus === 'En Espera Tercero (Art. 6)' ||
+                     row.status === 'En Espera Tercero (Art. 6)' ||
+                     Number(row.block_id || blockId) === 3;
+
+      return {
+        id: clave,
+        clave_accion: clave,
+        clave_hito: hitoClave,
+        consecutivo_num: row.consecutivo_num ?? row.no ?? (idx + 1),
+        panel,
+        area: row.area || '',
+        hito: row.hito || '',
+        block_id: Number(row.block_id || blockId),
+        num: row.consecutivo_num ?? row.no ?? (idx + 1),
+        name: row.accion_especifica || row.accion || row.name || row.hito || clave,
+        legal: row.fundamento_juridico || row.legal || '',
+        task: row.sugerencia_expediente_tecnico || row.docRequerido || row.task || row.accion_especifica || row.hito || '',
+        law_term: row.tercero_externo || row.terceroNombre || row.etiqueta_tramite || row.law_term || 'Plazo de liquidación',
+        status: normalizarEstatusMatriz(pct, row.estatus || row.status, row),
+        pct,
+        es_art6: esArt6,
+        docs: docsFinales,
+        justification: row.nota_auditoria || row.cita_textual_literal || row.justification || '',
+        audited_by: row.instancia_responsable || row.responsable || row.audited_by || 'Liquidador Fórum',
+        _raw: row
+      };
+    }
+
+    async function syncDataFromSupabase(isManualAlert = false) {
+      if (!supabaseClient) {
+        loadFromLocalBackup();
+        renderDashboard();
+        return;
+      }
+
+      try {
+        const [resAcciones, resEvidencias] = await Promise.all([
+          supabaseClient.from(TABLE_ACCIONES).select('*'),
+          supabaseClient.from(TABLE_EVIDENCIAS).select('*').order('created_at', { ascending: true })
+        ]);
+
+        if (resAcciones.error) throw resAcciones.error;
+
+        const mapaEvidencias = {};
+        (resEvidencias.data || []).forEach(ev => {
+          const cAcc = String(ev.clave_accion || '').trim();
+          if (!cAcc) return;
+          if (!mapaEvidencias[cAcc]) mapaEvidencias[cAcc] = [];
+          mapaEvidencias[cAcc].push({
+            id: ev.id,
+            name: ev.nombre_archivo || 'Evidencia Drive',
+            url: ev.drive_url || '',
+            subcarpeta: ev.subcarpeta || ''
+          });
+        });
+
+        const rows = resAcciones.data || [];
+        if (rows.length > 0) {
+          actionsData = rows
+            .map((row, idx) => mapearFilaAObjetoMatriz(row, idx, mapaEvidencias))
+            .filter(item => item.panel !== 'D');
+          actionsData.sort((a, b) => Number(a.num || 0) - Number(b.num || 0));
+          localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(actionsData));
+          if (isManualAlert) {
+            alert(`Sincronización exitosa: ${actionsData.length} acciones del Fórum cargadas desde ${TABLE_ACCIONES}.`);
+          }
+        } else {
+          loadFromLocalBackup();
+          if (isManualAlert) {
+            alert(`Aviso: ${TABLE_ACCIONES} no devolvió filas; se cargó el catálogo base local de 20 acciones del Fórum en 4 bloques.`);
+          }
+        }
+      } catch (err) {
+        console.warn(`Error leyendo ${TABLE_ACCIONES}, usando respaldo local:`, err);
+        loadFromLocalBackup();
+        if (isManualAlert) {
+          alert(`Aviso: No se pudo consultar ${TABLE_ACCIONES}. Se cargó el respaldo local del Fórum.`);
+        }
+      }
+
+      renderDashboard();
+      if (!document.getElementById('block-modal').classList.contains('hidden')) {
+        renderModalActions(currentOpenBlock);
+      }
+    }
+
+    function loadFromLocalBackup() {
+      const cached = localStorage.getItem(LOCAL_CACHE_KEY);
+      const source = cached ? JSON.parse(cached) : ACCIONES_INICIALES_FORUM;
+      actionsData = source
+        .map((row, idx) => mapearFilaAObjetoMatriz(row, idx, {}))
+        .filter(item => item.panel !== 'D');
+      if (!cached) {
+        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(actionsData));
+      }
+    }
+
+    async function seedInitialDataToSupabase() {
+      if (!supabaseClient) {
+        alert("Por favor ingresa tu URL y Clave de Supabase en 'Credenciales Supabase'.");
+        return;
+      }
+      try {
+        const rowsSeed = ACCIONES_INICIALES_FORUM.map(item => ({
+          clave_accion: item.clave_accion,
+          clave_hito: item.clave_hito,
+          consecutivo_num: item.consecutivo_num,
+          panel: item.panel,
+          hito: item.hito,
+          accion_especifica: item.accion_especifica,
+          instancia_responsable: item.responsable,
+          estatus: mapearEstatusAQuorumV2(item.status, item.pct),
+          avance_porcentaje: item.pct,
+          avance: item.pct,
+          fundamento_juridico: item.legal,
+          sugerencia_expediente_tecnico: item.task,
+          tercero_externo: item.law_term
+        }));
+
+        const { error } = await supabaseClient
+          .from(TABLE_ACCIONES)
+          .upsert(rowsSeed, { onConflict: 'clave_accion' });
+
+        if (error) throw error;
+        alert(`¡Las ${rowsSeed.length} acciones base del Fórum (4 Bloques) fueron sincronizadas en ${TABLE_ACCIONES}!`);
+        await syncDataFromSupabase();
+      } catch (e) {
+        alert("Error al sembrar en Supabase (Fórum): " + e.message);
+      }
+    }
+
+    function listenToRealtime() {
+      if (!supabaseClient) return;
+      supabaseClient
+        .channel('matriz_forum_4bloques_realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: TABLE_ACCIONES }, () => {
+          syncDataFromSupabase();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: TABLE_EVIDENCIAS }, () => {
+          syncDataFromSupabase();
+        })
+        .subscribe();
+    }
+
+    function setSearchQuery(val) {
+      searchQuery = String(val || '').trim().toLowerCase();
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !searchQuery && activeQuickFilter === 'ALL');
+      renderDashboard();
+    }
+
+    function setQuickFilter(filterName) {
+      activeQuickFilter = filterName;
+      ['ALL', 'CONCLUIDAS', 'PENDIENTES', 'ART6', 'CON_DRIVE', 'SIN_DRIVE'].forEach(key => {
+        const btn = document.getElementById(`qf-${key}`);
+        if (!btn) return;
+        if (key === filterName) {
+          btn.className = "px-2.5 py-1.5 rounded-lg font-bold bg-amber-600 text-white transition";
+        } else {
+          btn.className = "px-2.5 py-1.5 rounded-lg font-semibold bg-slate-950 text-slate-300 border border-slate-700 hover:border-slate-500 transition";
+        }
+      });
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !searchQuery && activeQuickFilter === 'ALL');
+      renderDashboard();
+    }
+
+    function clearFilters() {
+      searchQuery = '';
+      const input = document.getElementById('search-input');
+      if (input) input.value = '';
+      setQuickFilter('ALL');
+    }
+
+    function matchesFilters(item) {
+      const hasDrive = Array.isArray(item.docs) && item.docs.some(d => d && (d.url || d.name));
+      if (activeQuickFilter === 'CONCLUIDAS' && Number(item.pct) < 100) return false;
+      if (activeQuickFilter === 'PENDIENTES' && Number(item.pct) >= 100) return false;
+      if (activeQuickFilter === 'ART6' && !item.es_art6 && item.status !== 'En Espera Tercero (Art. 6)') return false;
+      if (activeQuickFilter === 'CON_DRIVE' && !hasDrive) return false;
+      if (activeQuickFilter === 'SIN_DRIVE' && hasDrive) return false;
+
+      if (!searchQuery) return true;
+      const haystack = [
+        item.id, item.name, item.hito, item.panel, item.legal, item.law_term, item.justification
+      ].join(' ').toLowerCase();
+      return haystack.includes(searchQuery);
+    }
+
+    function renderDashboard() {
+      let totalSolved = 0;
+      let totalPctSum = 0;
+      let totalArt6 = 0;
+      let totalConDrive = 0;
+      let totalVisible = 0;
+      const count = actionsData.length;
+
+      actionsData.forEach(item => {
+        if (item.es_art6 || item.status === 'En Espera Tercero (Art. 6)') totalArt6++;
+        if (Array.isArray(item.docs) && item.docs.some(d => d && (d.url || d.name))) totalConDrive++;
+      });
+
+      const titleEl = document.getElementById('main-matrix-title');
+      if (titleEl) {
+        titleEl.textContent = `Matriz de 4 Pilares Mandatorios (Fórum) • Cómputo Real de ${count} Acciones`;
+      }
+
+      const art6Badge = document.getElementById('kpi-art6-badge');
+      if (art6Badge) art6Badge.textContent = `⚖️ ${totalArt6} Terceros (Art. 6)`;
+
+      const driveBadge = document.getElementById('kpi-drive-badge');
+      if (driveBadge) driveBadge.textContent = `📁 ${totalConDrive} con Soporte Drive`;
+
+      for (let b = 1; b <= 4; b++) {
+        const allBlockItems = actionsData.filter(i => i.block_id === b);
+        const visibleBlockItems = allBlockItems.filter(matchesFilters);
+        totalVisible += visibleBlockItems.length;
+
+        const bCount = allBlockItems.length;
+        const bSolved = allBlockItems.filter(i => i.status === 'Concluido (100%)' || Number(i.pct) === 100).length;
+        const bPctAvg = bCount > 0 ? (allBlockItems.reduce((acc, curr) => acc + (Number(curr.pct) || 0), 0) / bCount) : 0;
+
+        totalSolved += bSolved;
+        totalPctSum += allBlockItems.reduce((acc, curr) => acc + (Number(curr.pct) || 0), 0);
+
+        const pctEl = document.getElementById(`b${b}-pct`);
+        const concluidasEl = document.getElementById(`b${b}-concluidas`);
+        const barEl = document.getElementById(`b${b}-bar`);
+        const listEl = document.getElementById(`b${b}-list`);
+
+        if (pctEl) pctEl.textContent = `${Math.round(bPctAvg)}%`;
+        if (concluidasEl) concluidasEl.textContent = `${bSolved} de ${bCount} Concluidas`;
+        if (barEl) barEl.style.width = `${Math.round(bPctAvg)}%`;
+
+        if (listEl) {
+          if (visibleBlockItems.length === 0) {
+            listEl.innerHTML = `<div class="p-4 text-center text-[11px] text-slate-500 italic">Sin coincidencias con el filtro actual.</div>`;
+          } else {
+            listEl.innerHTML = visibleBlockItems.map(item => {
+              const hasDrive = Array.isArray(item.docs) && item.docs.some(d => d && (d.url || d.name));
+              const isArt6 = item.es_art6 || item.status === 'En Espera Tercero (Art. 6)';
+
+              return `
+              <div onclick="openBlockModal(${b}, '${escapeHtml(item.id)}')" title="[${escapeHtml(item.id)}] ${escapeHtml(item.name)}" class="p-2.5 rounded-lg bg-slate-950/90 border border-slate-800 hover:border-amber-500/50 flex flex-col gap-1.5 text-xs cursor-pointer group transition">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-start space-x-2 min-w-0">
+                    <span class="w-2 h-2 mt-1.5 rounded-full ${getStatusDotColor(item.status)} flex-shrink-0"></span>
+                    <span class="text-slate-200 font-medium line-clamp-2 leading-snug group-hover:text-white">${escapeHtml(item.name)}</span>
+                  </div>
+                  <span class="font-mono text-[11px] font-bold shrink-0 ${getPctTextColor(item.pct)}">${item.pct}%</span>
+                </div>
+                <div class="flex items-center justify-between pl-4 text-[10px]">
+                  <span class="font-mono text-slate-500 truncate">${escapeHtml(item.id)}</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    ${isArt6 ? `<span class="px-1.5 py-0.2 rounded bg-amber-950 text-amber-300 border border-amber-800/80 font-bold">Art. 6</span>` : ''}
+                    ${hasDrive
+                      ? `<span class="px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-300 border border-cyan-800/80 font-semibold">📁 ${item.docs.length}</span>`
+                      : `<span class="px-1.5 py-0.2 rounded bg-slate-900 text-slate-500 border border-slate-800">Sin doc</span>`
+                    }
+                  </div>
+                </div>
+              </div>
+              `;
+            }).join('');
+          }
+        }
+      }
+
+      const globalAvg = count > 0 ? (totalPctSum / count) : 0;
+      const pendientesCount = Math.max(0, count - totalSolved);
+      document.getElementById('global-pct').textContent = `${globalAvg.toFixed(1)}%`;
+      document.getElementById('global-solventadas').textContent = `(${totalSolved} de ${count} Solventadas)`;
+
+      const pendBadge = document.getElementById('kpi-pendientes-badge');
+      if (pendBadge) pendBadge.textContent = `⏳ ${pendientesCount} Pendientes (<100%)`;
+
+      const filterSummary = document.getElementById('filter-status-summary');
+      if (filterSummary) {
+        filterSummary.textContent = (activeQuickFilter === 'ALL' && !searchQuery)
+          ? `Mostrando las ${count} acciones del Fórum`
+          : `Mostrando ${totalVisible} de ${count} acciones filtradas`;
+      }
+
+      const circle = document.getElementById('global-circle');
+      if (circle) {
+        circle.setAttribute('stroke-dasharray', `${globalAvg.toFixed(1)}, 100`);
+      }
+    }
+
+    function getStatusDotColor(status) {
+      if (status === 'Concluido (100%)') return 'bg-emerald-400';
+      if (status === 'En Proceso') return 'bg-blue-400';
+      if (status === 'Validación') return 'bg-purple-400';
+      return 'bg-amber-400';
+    }
+
+    function getPctTextColor(pct) {
+      if (pct >= 100) return 'text-emerald-400';
+      if (pct >= 70) return 'text-blue-400';
+      if (pct >= 50) return 'text-purple-400';
+      return 'text-amber-400';
+    }
+
+    function openBlockModal(blockId, focusActionId = null) {
+      currentOpenBlock = blockId;
+      const modal = document.getElementById('block-modal');
+      const badge = document.getElementById('modal-block-badge');
+      const title = document.getElementById('modal-block-title');
+
+      const config = {
+        1: { name: "PATRIMONIO Y ARCHIVO", desc: "Sustitución de funciones del Fórum Cultural Guanajuato hacia la Secretaría de Cultura, traspaso laboral de expedientes, control patrimonial de muebles/acervos y transferencia documental al AGEG." },
+        2: { name: "FISCAL, CONTABLE Y ASEG", desc: "Depuración contable, Cuenta Liquidadora, reintegros estatales/federales, cancelación de cuentas bancarias, cierre PbR-SED y atención a fiscalización ASEG." },
+        3: { name: "CONTENCIOSO Y ART. 6", desc: "Sustitución procesal en juicios activos, ratificación de convenios laborales ante Tribunal, Acuerdos de Destino inmobiliario, baja de RFC ante SAT y Acta de Salvedades del Art. 6." },
+        4: { name: "GOBERNANZA Y TI", desc: "Cronograma rector, actas y reportes del Comité de Extinción, Informe Final del liquidador, baja de usuarios/SAP ante DGTIT-SF y entrega de licenciamiento y respaldos TI." }
+      }[blockId];
+
+      badge.textContent = `BLOQUE ${blockId}`;
+      title.textContent = config.name;
+      document.getElementById('modal-legal-desc').textContent = config.desc;
+
+      renderModalActions(blockId);
+      modal.classList.remove('hidden');
+
+      if (focusActionId) {
+        setTimeout(() => {
+          const cardEl = document.getElementById(`card-${focusActionId}`);
+          if (cardEl) {
+            cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            cardEl.classList.add('ring-2', 'ring-amber-500');
+            setTimeout(() => cardEl.classList.remove('ring-2', 'ring-amber-500'), 1800);
+          }
+        }, 60);
+      }
+    }
+
+    function closeBlockModal() {
+      document.getElementById('block-modal').classList.add('hidden');
+    }
+
+    function getDriveFolderUrl(panel) {
+      const idFolder = GOOGLE_DRIVE_PARENTS_FORUM[(panel || 'A').toUpperCase()] || GOOGLE_DRIVE_PARENTS_FORUM["GENERAL"];
+      return `https://drive.google.com/drive/folders/${idFolder}`;
+    }
+
+    function setSaveStatus(text, isError = false) {
+      const el = document.getElementById('modal-save-indicator');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isError
+        ? "text-[11px] text-rose-400 font-semibold"
+        : "text-[11px] text-emerald-400 font-semibold";
+    }
+
+    function renderModalActions(blockId) {
+      const container = document.getElementById('modal-actions-container');
+      const items = actionsData.filter(i => i.block_id === blockId);
+
+      const bSolved = items.filter(i => i.status === 'Concluido (100%)' || Number(i.pct) === 100).length;
+      const bPct = items.length > 0 ? Math.round(items.reduce((a, c) => a + (Number(c.pct) || 0), 0) / items.length) : 0;
+      document.getElementById('modal-block-counter').textContent = `${bSolved} de ${items.length} Concluidas (${bPct}%)`;
+
+      container.innerHTML = items.map((item, index) => {
+        const docsArray = Array.isArray(item.docs) ? item.docs : [];
+        const driveFolderUrl = getDriveFolderUrl(item.panel);
+
+        return `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 space-y-4 hover:border-slate-700 transition" id="card-${escapeHtml(item.id)}">
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div class="flex items-center space-x-3 flex-1">
+              <span class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 font-bold flex items-center justify-center text-xs border border-slate-700 flex-shrink-0">
+                ${item.num || index + 1}
+              </span>
+              <div class="flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[11px] font-mono text-amber-400 font-semibold">[${escapeHtml(item.id)}] • Panel ${escapeHtml(item.panel || 'A')}</span>
+                  ${item.es_art6 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800">⚖️ Protegida Art. 6</span>` : ''}
+                </div>
+                <input type="text" value="${escapeHtml(item.name)}"
+                  onchange="updateActionField('${escapeHtml(item.id)}', 'name', this.value)"
+                  class="w-full mt-1 bg-slate-900 border border-transparent hover:border-slate-700 focus:border-amber-500 rounded px-2 py-1 text-sm font-bold text-white outline-none transition"
+                  title="Clic para editar el título de la acción"
+                >
+              </div>
+            </div>
+            <div class="flex items-center space-x-2">
+              <span class="px-2.5 py-0.5 rounded text-xs font-mono font-bold ${Number(item.pct) === 100 ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-slate-800 text-slate-300'}" id="badge-pct-${escapeHtml(item.id)}">
+                ${item.pct}%
+              </span>
+              <button onclick="deleteAction('${escapeHtml(item.id)}')" title="Eliminar de Supabase" class="text-rose-400 hover:text-rose-300 p-1.5 rounded hover:bg-slate-800 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="bg-slate-900/90 p-3 rounded-lg border border-slate-800 flex flex-col justify-between">
+              <label class="text-[10px] uppercase font-bold text-amber-400 mb-1">⚖️ Fundamento Legal Específico:</label>
+              <textarea rows="2"
+                onchange="updateActionField('${escapeHtml(item.id)}', 'legal', this.value)"
+                class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-slate-300 text-xs focus:border-amber-500 outline-none resize-none">${escapeHtml(item.legal || '')}</textarea>
+            </div>
+
+            <div class="bg-slate-900/90 p-3 rounded-lg border border-slate-800 flex flex-col justify-between">
+              <label class="text-[10px] uppercase font-bold text-cyan-400 mb-1">📋 Criterio / Entregable Requerido:</label>
+              <textarea rows="2"
+                onchange="updateActionField('${escapeHtml(item.id)}', 'task', this.value)"
+                class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-slate-300 text-xs focus:border-amber-500 outline-none resize-none">${escapeHtml(item.task || '')}</textarea>
+            </div>
+
+            <div class="bg-slate-900/90 p-3 rounded-lg border border-slate-800 flex flex-col justify-between">
+              <label class="text-[10px] uppercase font-bold text-emerald-400 mb-1">⏳ Tercero / Plazo / Salvedad Art. 6:</label>
+              <textarea rows="2"
+                onchange="updateActionField('${escapeHtml(item.id)}', 'law_term', this.value)"
+                class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-slate-300 text-xs focus:border-amber-500 outline-none resize-none">${escapeHtml(item.law_term || '')}</textarea>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Estatus Normativo:</label>
+              <select onchange="updateActionStatus('${escapeHtml(item.id)}', this.value)" class="w-full bg-slate-950 border border-slate-700 text-slate-100 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-amber-500 outline-none cursor-pointer">
+                <option value="Concluido (100%)" ${item.status === 'Concluido (100%)' ? 'selected' : ''}>🟢 Concluido (100%)</option>
+                <option value="En Proceso" ${item.status === 'En Proceso' ? 'selected' : ''}>🔵 En Proceso</option>
+                <option value="Validación" ${item.status === 'Validación' ? 'selected' : ''}>🟣 Validación</option>
+                <option value="En Espera Tercero (Art. 6)" ${item.status === 'En Espera Tercero (Art. 6)' ? 'selected' : ''}>🟡 En Espera Tercero (Art. 6)</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label class="text-xs font-semibold text-slate-300">Porcentaje de Avance Acreditado:</label>
+                <span class="text-sm font-black text-amber-400 font-mono" id="val-pct-${escapeHtml(item.id)}">${item.pct}%</span>
+              </div>
+              <input type="range" min="0" max="100" step="5" value="${item.pct}"
+                oninput="onSliderInput('${escapeHtml(item.id)}', this.value)"
+                onchange="updateActionPct('${escapeHtml(item.id)}', this.value)"
+                class="w-full"
+              >
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-300 flex items-center gap-1.5">
+                  📁 Expediente / Soporte Documental (Drive):
+                </span>
+                <a href="${driveFolderUrl}" target="_blank" class="text-amber-400 hover:text-amber-300 text-[11px] flex items-center gap-1 font-semibold">
+                  Carpeta Panel ${escapeHtml(item.panel || 'A')} ↗
+                </a>
+              </div>
+
+              <div class="space-y-1.5 pt-1" id="doc-list-${escapeHtml(item.id)}">
+                ${docsArray.length > 0 ? docsArray.map((doc, dIdx) => `
+                  <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded p-1.5 text-[11px]">
+                    <div class="flex items-center space-x-2 truncate pr-2">
+                      <svg class="w-3.5 h-3.5 text-amber-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"/></svg>
+                      ${doc.url
+                        ? `<a href="${escapeHtml(doc.url)}" target="_blank" class="text-cyan-300 hover:underline truncate">${escapeHtml(doc.name || 'documento.pdf')}</a>`
+                        : `<span class="text-slate-300 truncate">${escapeHtml(doc.name || 'documento.pdf')}</span>`
+                      }
+                    </div>
+                    <button onclick="removeDocFromAction('${escapeHtml(item.id)}', ${dIdx})" class="text-slate-500 hover:text-rose-400 transition ml-2">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                  </div>
+                `).join('') : `<p class="text-[11px] text-slate-500 italic">Sin archivos registrados aún en ${TABLE_EVIDENCIAS}.</p>`}
+              </div>
+
+              <button onclick="addDocToAction('${escapeHtml(item.id)}')" class="w-full mt-2 py-1 px-2 border border-dashed border-slate-700 hover:border-amber-500 text-slate-400 hover:text-amber-300 rounded text-[11px] flex items-center justify-center gap-1 transition">
+                + Agregar documento / enlace Drive
+              </button>
+            </div>
+
+            <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-800 flex flex-col justify-between">
+              <label class="font-bold text-slate-300 block mb-1">
+                BITÁCORA / NOTA DE AUDITORÍA (FÓRUM):
+              </label>
+              <textarea rows="4"
+                onchange="updateActionField('${escapeHtml(item.id)}', 'justification', this.value)"
+                placeholder="Escribe aquí las observaciones del avance auditado, cotejo contra ASEG o notas..."
+                class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-slate-200 text-xs focus:border-amber-500 outline-none resize-none flex-1">${escapeHtml(item.justification || '')}</textarea>
+              <div class="flex items-center justify-between text-[10px] text-slate-500 mt-2">
+                <span>* Sincroniza con ${TABLE_ACCIONES}</span>
+                <span>Responsable: <strong class="text-slate-400">${escapeHtml(item.audited_by || 'Liquidador Fórum')}</strong></span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        `;
+      }).join('');
+    }
+
+    function onSliderInput(id, value) {
+      document.getElementById(`val-pct-${id}`).textContent = `${value}%`;
+      const badge = document.getElementById(`badge-pct-${id}`);
+      if (badge) badge.textContent = `${value}%`;
+    }
+
+    async function updateActionPct(id, newPct) {
+      newPct = parseInt(newPct, 10);
+      const item = actionsData.find(i => i.id === id);
+      if (!item) return;
+
+      item.pct = newPct;
+      if (newPct === 100) {
+        item.status = 'Concluido (100%)';
+      } else if (item.status === 'Concluido (100%)' && newPct < 100) {
+        item.status = 'En Proceso';
+      }
+
+      await saveActionToSupabase(item);
+      renderDashboard();
+      renderModalActions(currentOpenBlock);
+    }
+
+    async function updateActionStatus(id, newStatus) {
+      const item = actionsData.find(i => i.id === id);
+      if (!item) return;
+
+      item.status = newStatus;
+      if (newStatus === 'Concluido (100%)') {
+        item.pct = 100;
+      }
+
+      await saveActionToSupabase(item);
+      renderDashboard();
+      renderModalActions(currentOpenBlock);
+    }
+
+    async function updateActionField(id, field, value) {
+      const item = actionsData.find(i => i.id === id);
+      if (!item) return;
+
+      item[field] = value;
+      await saveActionToSupabase(item);
+      renderDashboard();
+    }
+
+    async function addDocToAction(id) {
+      const docName = prompt("Nombre del documento o archivo probatorio (ej: Oficio_SF_Forum_012.pdf):");
+      if (!docName) return;
+      const docUrl = prompt("URL de Google Drive del archivo (opcional):") || "";
+
+      const item = actionsData.find(i => i.id === id || i.clave_accion === id);
+      if (!item) return;
+
+      if (!Array.isArray(item.docs)) item.docs = [];
+      const nuevoDoc = { name: docName.trim(), url: docUrl.trim(), subcarpeta: "" };
+      item.docs.push(nuevoDoc);
+
+      if (supabaseClient) {
+        const clave = String(item.clave_accion || item.id).trim();
+        const { error: errEv } = await supabaseClient
+          .from(TABLE_EVIDENCIAS)
+          .insert([{
+            clave_accion: clave,
+            nombre_archivo: nuevoDoc.name,
+            drive_url: nuevoDoc.url,
+            subcarpeta: ""
+          }]);
+        if (errEv) console.error(`Error al insertar en ${TABLE_EVIDENCIAS}:`, errEv);
+      }
+
+      await saveActionToSupabase(item);
+      renderDashboard();
+      renderModalActions(currentOpenBlock);
+    }
+
+    async function removeDocFromAction(id, docIdx) {
+      const item = actionsData.find(i => i.id === id || i.clave_accion === id);
+      if (!item || !Array.isArray(item.docs)) return;
+
+      const docEliminado = item.docs[docIdx];
+      item.docs.splice(docIdx, 1);
+
+      if (supabaseClient && docEliminado) {
+        const clave = String(item.clave_accion || item.id).trim();
+        let queryDel = supabaseClient
+          .from(TABLE_EVIDENCIAS)
+          .delete()
+          .eq('clave_accion', clave);
+
+        if (docEliminado.id) {
+          queryDel = queryDel.eq('id', docEliminado.id);
+        } else if (docEliminado.name) {
+          queryDel = queryDel.eq('nombre_archivo', docEliminado.name);
+        }
+        const { error: errDel } = await queryDel;
+        if (errDel) console.error(`Error al eliminar en ${TABLE_EVIDENCIAS}:`, errDel);
+      }
+
+      await saveActionToSupabase(item);
+      renderDashboard();
+      renderModalActions(currentOpenBlock);
+    }
+
+    async function saveActionToSupabase(item) {
+      localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(actionsData));
+      if (!supabaseClient) return;
+
+      const clave = String(item.clave_accion || item.id || '').trim();
+      if (!clave) {
+        console.warn("No se puede guardar una acción sin clave_accion.");
+        return;
+      }
+
+      const hitoClave = String(item.clave_hito || clave.split('-A-')[0] || '').trim();
+      const docsArray = Array.isArray(item.docs) ? item.docs : [];
+      const ultimoDocConUrl = [...docsArray].reverse().find(d => d && d.url);
+      const raw = item._raw || {};
+
+      const payloadAccion = {
+        clave_accion: clave,
+        clave_hito: hitoClave,
+        consecutivo_num: Number(item.consecutivo_num ?? item.num ?? raw.consecutivo_num ?? 1),
+        panel: item.panel || raw.panel || 'A',
+        hito: item.hito || raw.hito || item.name,
+        accion_especifica: item.name,
+        instancia_responsable: item.audited_by || raw.instancia_responsable || 'Liquidador Fórum',
+        estatus: mapearEstatusAQuorumV2(item.status, item.pct),
+        avance_porcentaje: Number(item.pct || 0),
+        avance: Number(item.pct || 0),
+        fundamento_juridico: item.legal || '',
+        sugerencia_expediente_tecnico: item.task || '',
+        tercero_externo: item.law_term || '',
+        nota_auditoria: item.justification || '',
+        drive_url: ultimoDocConUrl ? ultimoDocConUrl.url : (raw.drive_url || '')
+      };
+
+      setSaveStatus("⏳ Guardando...");
+      try {
+        const { error } = await supabaseClient
+          .from(TABLE_ACCIONES)
+          .upsert([payloadAccion], { onConflict: 'clave_accion' });
+
+        if (error) throw error;
+
+        await supabaseClient.from(TABLE_AUDITORIA).insert([{
+          fecha_hora: new Date().toISOString(),
+          usuario: 'matriz_forum_4bloques',
+          accion: `[MATRIZ_FORUM] Actualización de ${clave}`,
+          detalles: { pct: item.pct, status: item.status, block_id: item.block_id }
+        }]);
+
+        setSaveStatus(`✓ Guardado (${new Date().toLocaleTimeString()})`);
+      } catch (e) {
+        console.error(`Error al actualizar ${TABLE_ACCIONES}:`, e?.message || e, e);
+        setSaveStatus("✕ Error al guardar en Supabase", true);
+      }
+    }
+
+    async function addNewCustomAction() {
+      const name = prompt("Nombre de la nueva Acción para Fórum:");
+      if (!name) return;
+
+      const panelPorBloque = { 1: 'E', 2: 'F', 3: 'C', 4: 'B' };
+      const panel = panelPorBloque[currentOpenBlock] || 'A';
+      const newNum = actionsData.length + 1;
+      const sufijo = Date.now().toString().slice(-4);
+      const claveHito = `FORUM_H_${sufijo}`;
+      const claveAccion = `${claveHito}-A-0001`;
+
+      const newAction = {
+        id: claveAccion,
+        clave_accion: claveAccion,
+        clave_hito: claveHito,
+        consecutivo_num: newNum,
+        panel,
+        hito: name,
+        block_id: currentOpenBlock,
+        num: newNum,
+        name,
+        legal: "Decreto 345 / Lineamientos de Liquidación Fórum Cultural Guanajuato",
+        task: "Acción registrada desde Matriz Fórum (4 Bloques).",
+        law_term: currentOpenBlock === 3 ? "Tercero Externo / Autoridad (Art. 6)" : "Plazo de liquidación",
+        status: currentOpenBlock === 3 ? "En Espera Tercero (Art. 6)" : "En Proceso",
+        pct: 0,
+        es_art6: currentOpenBlock === 3,
+        docs: [],
+        justification: "",
+        audited_by: "Liquidador Fórum"
+      };
+
+      actionsData.push(newAction);
+      await saveActionToSupabase(newAction);
+      renderDashboard();
+      renderModalActions(currentOpenBlock);
+    }
+
+    async function deleteAction(id) {
+      if (!confirm(`¿Deseas eliminar la acción ${id} de ${TABLE_ACCIONES} y sus evidencias?`)) return;
+
+      const item = actionsData.find(i => i.id === id || i.clave_accion === id);
+      const clave = String(item?.clave_accion || id).trim();
+
+      actionsData = actionsData.filter(i => i.id !== id && i.clave_accion !== id);
+      localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(actionsData));
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from(TABLE_EVIDENCIAS).delete().eq('clave_accion', clave);
+          const { error } = await supabaseClient.from(TABLE_ACCIONES).delete().eq('clave_accion', clave);
+          if (error) throw error;
+        } catch (e) {
+          console.error("Error al eliminar en Supabase:", e);
+        }
+      }
+
+      renderDashboard();
+      renderModalActions(currentOpenBlock);
+    }
+
+    function toggleConfigModal() {
+      document.getElementById('config-modal').classList.toggle('hidden');
+    }
+
+    function saveSupabaseConfig() {
+      const url = document.getElementById('cfg-url').value.trim();
+      const key = document.getElementById('cfg-key').value.trim();
+
+      localStorage.setItem('sb_matriz_url', url);
+      localStorage.setItem('sb_matriz_key', key);
+
+      initSupabase();
+      syncDataFromSupabase(true);
+      toggleConfigModal();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function openPendingModal() {
+      renderPendingModal();
+      const modal = document.getElementById('pending-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closePendingModal() {
+      const modal = document.getElementById('pending-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function renderPendingModal() {
+      const summaryEl = document.getElementById('pending-modal-summary');
+      const listEl = document.getElementById('pending-modal-list');
+
+      const blockNames = {
+        1: 'Bloque 1 • Patrimonio y Archivo',
+        2: 'Bloque 2 • Fiscal, Contable y ASEG',
+        3: 'Bloque 3 • Contencioso y Art. 6',
+        4: 'Bloque 4 • Gobernanza y TI'
+      };
+
+      if (summaryEl) {
+        let cardsHtml = '';
+        for (let b = 1; b <= 4; b++) {
+          const items = actionsData.filter(i => i.block_id === b);
+          const solved = items.filter(i => Number(i.pct || 0) === 100).length;
+          const avg = items.length > 0 ? Math.round(items.reduce((a, c) => a + Number(c.pct || 0), 0) / items.length) : 0;
+          cardsHtml += `
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+              <div class="text-[10px] font-bold uppercase text-amber-400">${blockNames[b]}</div>
+              <div class="text-sm font-black text-white mt-0.5">${avg}% <span class="text-xs font-normal text-amber-300">(Falta ${100 - avg}%)</span></div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${items.length - solved} de ${items.length} acciones por cerrar</div>
+            </div>
+          `;
+        }
+        summaryEl.innerHTML = cardsHtml;
+      }
+
+      if (listEl) {
+        const pendientes = actionsData
+          .filter(i => Number(i.pct || 0) < 100)
+          .sort((a, b) => Number(a.pct || 0) - Number(b.pct || 0));
+
+        if (pendientes.length === 0) {
+          listEl.innerHTML = `<div class="p-6 text-center text-emerald-400 font-bold">¡Todas las acciones del Fórum están al 100%!</div>`;
+          return;
+        }
+
+        listEl.innerHTML = pendientes.map(item => {
+          const faltanteTexto = item.task || item.law_term || 'Completar entregable y validación final';
+          return `
+            <div onclick="closePendingModal(); openBlockModal(${item.block_id}, '${escapeHtml(item.id)}')" class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/60 cursor-pointer transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div class="space-y-1 min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-mono text-[10px] font-bold">Bloque ${item.block_id}</span>
+                  <span class="font-mono text-[10px] text-slate-500">${escapeHtml(item.id)}</span>
+                </div>
+                <div class="font-bold text-slate-100">${escapeHtml(item.name)}</div>
+                <div class="text-[11px] text-amber-300">Falta: ${escapeHtml(faltanteTexto)}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-sm font-black ${getPctTextColor(item.pct)}">${item.pct}%</div>
+                <div class="text-[10px] text-slate-400">Falta ${100 - Number(item.pct || 0)}%</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+  </script>
+</body>
+</html>
