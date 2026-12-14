@@ -14358,7 +14358,7 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
                                 <div class="flex flex-col md:items-end gap-2 shrink-0">
                                     <span class="text-base sm:text-lg font-mono-code font-black text-slate-900">${fmtMXN(item.monto)}</span>
                                     <div class="flex items-center gap-1.5">
-                                        <button type="button" onclick="if(typeof abrirModalSubidaRapida==='function'){abrirModalSubidaRapida('${CLAVE_ACCION_BALANZA_FORUM}');}else{cargarAccionEnBuzonDirecto('${CLAVE_ACCION_BALANZA_FORUM}');}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] flex items-center gap-1 transition">
+                                    <button type="button" onclick="subirArchivoPorNumeralForum(${item.numeral})" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] flex items-center gap-1 transition">
                                             <i class="fa-solid fa-cloud-arrow-up"></i> Subir
                                         </button>
                                         <button type="button" onclick="crearSubcarpetaNumeralForum(${item.numeral})" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-[11px] flex items-center gap-1 transition">
@@ -14389,6 +14389,26 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
                             <div class="text-[11px] text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
                                 <strong>Pendiente / Observación:</strong> ${item.observacion}
                             </div>
+                            <div class="text-[11px] text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                                <strong>Pendiente / Observación:</strong> ${item.observacion}
+                            </div>
+                            ${(item.carpetas && item.carpetas.length > 0) ? `
+                                <div class="flex flex-wrap items-center gap-2 pt-1">
+                                    <span class="text-[10px] font-extrabold uppercase text-indigo-700">
+                                        <i class="fa-solid fa-folder-open mr-1"></i>Carpetas de esta cuenta:
+                                    </span>
+                                    ${item.carpetas.map(c => {
+                                        const nom = typeof c === 'string' ? c : c.nombre;
+                                        const url = (typeof c === 'object' && c.url) ? c.url : `https://drive.google.com/drive/folders/${GOOGLE_DRIVE_PARENTS['F']}`;
+                                        return `
+                                            <a href="${url}" target="_blank" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-bold transition">
+                                                <i class="fa-solid fa-folder text-amber-500"></i> ${nom}
+                                            </a>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
                         </div>
                     `).join('')}
                 </div>
@@ -14447,15 +14467,107 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
         await sincronizarBalanzaForumSupabase(false);
     };
 
+    // =========================================================================
+    // CREAR CARPETA REAL EN GOOGLE DRIVE + SINCRONIZAR EN ÁRBOL Y EN NUMERAL
+    // =========================================================================
     window.crearSubcarpetaNumeralForum = async function(numeral) {
         const item = partidasBalanzaForum.find(p => p.numeral === numeral);
         if (!item) return;
-        const nombreCarpeta = prompt(`Subcarpeta en Drive Panel F para Numeral #${numeral}:`, `${item.cuenta}_${item.concepto.slice(0, 20)}`);
-        if (!nombreCarpeta) return;
-        item.carpetas = item.carpetas || [];
-        item.carpetas.push(nombreCarpeta.trim());
-        await sincronizarBalanzaForumSupabase(false);
-        alert(`✅ Subcarpeta "${nombreCarpeta}" vinculada al Numeral #${numeral}.`);
+
+        const sugerido = `#${item.numeral} - ${item.cuenta} ${item.concepto}`.slice(0, 60);
+        const nombreCarpeta = prompt(`Crear subcarpeta real en Google Drive (Panel F) para el Numeral #${numeral}:`, sugerido);
+        if (!nombreCarpeta || !nombreCarpeta.trim()) return;
+        const nombreLimpio = nombreCarpeta.trim();
+
+        try {
+            let folderUrl = '';
+            // 1. Crear carpeta física en Google Drive mediante tu Apps Script
+            if (typeof APPS_SCRIPT_DRIVE_URL !== 'undefined' && APPS_SCRIPT_DRIVE_URL) {
+                const res = await fetch(APPS_SCRIPT_DRIVE_URL.trim(), {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        accion: 'crearCarpeta',
+                        folderName: `[${CLAVE_ACCION_BALANZA_FORUM}] ${nombreLimpio}`,
+                        panel: 'F'
+                    })
+                });
+                const data = await res.json();
+                if (data && (data.folderUrl || data.fileUrl || data.url)) {
+                    folderUrl = data.folderUrl || data.fileUrl || data.url;
+                }
+            }
+
+            // 2. Guardar la carpeta dentro del Numeral (balanza_comprobacion_forum)
+            item.carpetas = Array.isArray(item.carpetas) ? item.carpetas : [];
+            item.carpetas.push({
+                nombre: nombreLimpio,
+                url: folderUrl || `https://drive.google.com/drive/folders/${GOOGLE_DRIVE_PARENTS['F']}`,
+                fecha: new Date().toLocaleDateString('es-MX')
+            });
+            await sincronizarBalanzaForumSupabase(false);
+
+            // 3. Propagar también a accionesDataset y acciones_transicion_forum para que aparezca en "ÁRBOLES DE EXPEDIENTES Y SUBCARPETAS"
+            const accMadre = (typeof accionesDataset !== 'undefined')
+                ? accionesDataset.find(a => (a.clave_accion === CLAVE_ACCION_BALANZA_FORUM) || (a.id === CLAVE_ACCION_BALANZA_FORUM))
+                : null;
+
+            if (accMadre) {
+                accMadre.subcarpetas = Array.isArray(accMadre.subcarpetas) ? accMadre.subcarpetas : [];
+                if (!accMadre.subcarpetas.some(sc => (typeof sc === 'string' ? sc : sc.nombre) === nombreLimpio)) {
+                    accMadre.subcarpetas.push(nombreLimpio);
+                }
+                if (typeof guardarDataset === 'function') guardarDataset();
+                if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+                    await supabaseClient
+                        .from('acciones_transicion_forum')
+                        .update({ subcarpetas: accMadre.subcarpetas })
+                        .eq('clave_accion', CLAVE_ACCION_BALANZA_FORUM);
+                }
+            }
+
+            renderModuloBalanzaForum();
+            if (typeof renderBaseDatosGeneralJerarquica === 'function') {
+                renderBaseDatosGeneralJerarquica();
+            }
+            alert(`✅ Carpeta "${nombreLimpio}" creada y vinculada al Numeral #${numeral}.`);
+        } catch (err) {
+            console.error('Error al crear carpeta:', err);
+            alert('⚠️ Error al conectar con Drive: ' + err.message);
+        }
+    };
+
+    // =========================================================================
+    // SUBIR ARCHIVO DIRECTAMENTE DENTRO DE LA CARPETA DE CADA CUENTA / NUMERAL
+    // =========================================================================
+    window.subirArchivoPorNumeralForum = function(numeral) {
+        const item = partidasBalanzaForum.find(p => p.numeral === numeral);
+        if (!item) return;
+
+        // Preseleccionar la carpeta del numeral en el modal de subida rápida si existe
+        const carpetaPreferida = (item.carpetas && item.carpetas.length > 0)
+            ? (typeof item.carpetas[item.carpetas.length - 1] === 'string'
+                ? item.carpetas[item.carpetas.length - 1]
+                : item.carpetas[item.carpetas.length - 1].nombre)
+            : '';
+
+        if (typeof abrirModalSubidaRapida === 'function') {
+            abrirModalSubidaRapida(CLAVE_ACCION_BALANZA_FORUM);
+            setTimeout(() => {
+                const sel = document.getElementById('rapidoSubcarpetaSelect');
+                if (sel && carpetaPreferida) {
+                    const optExiste = Array.from(sel.options).some(o => o.value === carpetaPreferida);
+                    if (!optExiste) {
+                        const opt = document.createElement('option');
+                        opt.value = carpetaPreferida;
+                        opt.textContent = `📁 ${carpetaPreferida}`;
+                        sel.appendChild(opt);
+                    }
+                    sel.value = carpetaPreferida;
+                }
+            }, 80);
+        } else if (typeof cargarAccionEnBuzonDirecto === 'function') {
+            cargarAccionEnBuzonDirecto(CLAVE_ACCION_BALANZA_FORUM);
+        }
     };
 
     window.abrirModalAnalisisBalanzaForum = function() {
