@@ -15125,58 +15125,73 @@ window.eliminarCarpetaNumeralForum = async function(numeral, idxCarpeta) {
     });
 })();
 
-window.abrirModalSubidaRapida = function(claveAccion, carpetaPreseleccionada = '') {
-        const clave = claveAccion || CLAVE_ACCION_BALANZA_FORUM;
-        const acc = (typeof accionesDataset !== 'undefined')
-            ? accionesDataset.find(a => (a.clave_accion === clave) || (a.id === clave))
-            : null;
+window.abrirModalSubidaRapida = function(claveAccion, carpetaPreseleccionada = '', numeralActivo = null) {
+    const clave = claveAccion || 'CNT_F-H-0005-A-0002';
+    const acc = (typeof accionesDataset !== 'undefined')
+        ? accionesDataset.find(a => (a.clave_accion === clave) || (a.id === clave))
+        : null;
 
-        const inpClave = document.getElementById('rapidoClaveAccion');
-        const txtPanel = document.getElementById('rapidoTextoPanel');
-        const subClave = document.getElementById('rapidoSubtituloClave');
-        const txtTitulo = document.getElementById('rapidoTextoTitulo');
-        const selSub = document.getElementById('rapidoSubcarpetaSelect');
+    const inpClave = document.getElementById('rapidoClaveAccion');
+    const txtPanel = document.getElementById('rapidoTextoPanel');
+    const subClave = document.getElementById('rapidoSubtituloClave');
+    const txtTitulo = document.getElementById('rapidoTextoTitulo');
+    const selSub = document.getElementById('rapidoSubcarpetaSelect');
 
-        if (inpClave) inpClave.value = clave;
-        if (txtPanel) txtPanel.textContent = `Panel ${acc ? acc.panel : 'F'}`;
-        if (subClave) subClave.textContent = `Clave: ${clave}`;
-        if (txtTitulo) txtTitulo.textContent = acc ? (acc.accion || acc.hito) : 'Depuración contable de los libros de contabilidad del Fórum';
+    if (inpClave) inpClave.value = clave;
+    if (txtPanel) txtPanel.textContent = `Panel ${acc ? acc.panel : 'F'}`;
+    if (subClave) subClave.textContent = `Clave: ${clave}`;
+    if (txtTitulo) txtTitulo.textContent = acc ? (acc.accion || acc.hito) : 'Depuración contable de los libros de contabilidad del Fórum';
 
-        if (selSub) {
-            selSub.innerHTML = '<option value="">📁 Directorio Principal de la Acción (Raíz)</option>';
-            const listaCarpetas = [];
-            if (acc && Array.isArray(acc.subcarpetas)) {
-                acc.subcarpetas.forEach(s => listaCarpetas.push(typeof s === 'string' ? s : s.nombre));
+    let partidasRef = Array.isArray(window.partidasBalanzaForum) ? window.partidasBalanzaForum : [];
+    if (!partidasRef.length) {
+        try {
+            partidasRef = JSON.parse(localStorage.getItem('secul_balanza_forum_cnt_f_h_0005_a_0002_v1')) || [];
+        } catch (e) {
+            partidasRef = [];
+        }
+    }
+
+    if (selSub) {
+        selSub.innerHTML = '<option value="">📁 Directorio Principal de la Acción (Raíz)</option>';
+        const listaCarpetasCuenta = [];
+
+        if (numeralActivo !== null && numeralActivo !== undefined) {
+            const partidaActual = partidasRef.find(p => Number(p.numeral) === Number(numeralActivo));
+            if (partidaActual && Array.isArray(partidaActual.carpetas)) {
+                partidaActual.carpetas.forEach(c => {
+                    const n = typeof c === 'string' ? c : (c && c.nombre ? c.nombre : '');
+                    if (n && !listaCarpetasCuenta.includes(n)) listaCarpetasCuenta.push(n);
+                });
             }
-            partidasBalanzaForum.forEach(p => {
-                if (Array.isArray(p.carpetas)) {
-                    p.carpetas.forEach(c => {
-                        const n = typeof c === 'string' ? c : c.nombre;
-                        if (!listaCarpetas.includes(n)) listaCarpetas.push(n);
-                    });
-                }
-            });
-            listaCarpetas.forEach(nomCarpeta => {
-                const opt = document.createElement('option');
-                opt.value = nomCarpeta;
-                opt.textContent = `📁 ${nomCarpeta}`;
-                if (carpetaPreseleccionada && nomCarpeta === carpetaPreseleccionada) opt.selected = true;
-                selSub.appendChild(opt);
-            });
+        } else if (carpetaPreseleccionada) {
+            listaCarpetasCuenta.push(carpetaPreseleccionada);
         }
 
-        if (typeof openModal === 'function') {
-            openModal('modal-agregar-archivos-rapido');
-        } else {
-            const m = document.getElementById('modal-agregar-archivos-rapido');
-            if (m) {
-                m.classList.remove('hidden');
-                m.style.display = 'flex';
-            }
-        }
-    };
+        listaCarpetasCuenta.forEach(nomCarpeta => {
+            const opt = document.createElement('option');
+            opt.value = nomCarpeta;
+            opt.textContent = `📁 ${nomCarpeta}`;
+            if (carpetaPreseleccionada && nomCarpeta === carpetaPreseleccionada) opt.selected = true;
+            selSub.appendChild(opt);
+        });
 
-    window.subirArchivoPorNumeralForum = function(numeral) {
+        if (!carpetaPreseleccionada && listaCarpetasCuenta.length > 0) {
+            selSub.value = listaCarpetasCuenta[listaCarpetasCuenta.length - 1];
+        }
+    }
+
+    if (typeof openModal === 'function') {
+        openModal('modal-agregar-archivos-rapido');
+    } else {
+        const m = document.getElementById('modal-agregar-archivos-rapido');
+        if (m) {
+            m.classList.remove('hidden');
+            m.style.display = 'flex';
+        }
+    }
+};
+    
+   window.subirArchivoPorNumeralForum = function(numeral) {
     let partidasRef = Array.isArray(window.partidasBalanzaForum) ? window.partidasBalanzaForum : [];
     if (!partidasRef.length) {
         try {
@@ -15194,11 +15209,10 @@ window.abrirModalSubidaRapida = function(claveAccion, carpetaPreseleccionada = '
         : '';
 
     if (typeof window.abrirModalSubidaRapida === 'function') {
-        window.abrirModalSubidaRapida('CNT_F-H-0005-A-0002', carpetaPreferida);
+        window.abrirModalSubidaRapida('CNT_F-H-0005-A-0002', carpetaPreferida, numeral);
     } else if (typeof window.cargarAccionEnBuzonDirecto === 'function') {
         window.cargarAccionEnBuzonDirecto('CNT_F-H-0005-A-0002');
     }
-};
 </script>
     
 </body>
