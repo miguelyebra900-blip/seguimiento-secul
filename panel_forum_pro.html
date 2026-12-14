@@ -2662,7 +2662,7 @@
     <!-- ========================================================================= -->
     <script>
         // CONFIGURACIÓN DE ENDPOINT Y DICCIONARIO DE CARPETAS GOOGLE DRIVE (A-J)
-        const APPS_SCRIPT_DRIVE_URL = "https://script.google.com/macros/s/AKfycbwR-RxJScdxfAdXAPW6mQRX0CAof-it5SZVPSFvEQl8-kl1nh9cgkjBUlvcWFwfTk0h/exec";
+        const APPS_SCRIPT_DRIVE_URL = "https://script.google.com/macros/s/AKfycbzDv5l9SxXf7XEhVA26MVlV91_VZ2EK5cTmc2_F4_1NTq_87YISdt21iPq45Ic2-5dV/exec";
       
         const GOOGLE_DRIVE_PARENTS = {
     "GENERAL": "1oF1BBeijSLI3Ct2Pz7rt_1LesTjecXkR",
@@ -2810,38 +2810,40 @@ function activarKpiNeon(elemento, tipoKpi) {
         };
 
     // SUBIDA ASÍNCRONA A GOOGLE DRIVE CON NOMENCLATURA CANÓNICA
-        window.subirArchivoADrive = async function(file, panelLetra, nombrePersonalizado = null) {
-            if (!file) throw new Error("No se ha seleccionado ningún archivo.");
+       window.subirArchivoADrive = async function(file, panelLetra, nombrePersonalizado = null, subcarpeta = null) {
+    if (!file) throw new Error("No se ha seleccionado ningún archivo.");
 
-            const base64 = await new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result.split(',')[1]);
-                reader.onerror = error => reject(error);
-                reader.readAsDataURL(file);
-            });
+    const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = error => reject(error);
+        reader.readAsDataURL(file);
+    });
 
-            // Si viene un nombre con clave oficial se usa ese, sino el nombre original
-            const nombreArchivoFinal = nombrePersonalizado ? nombrePersonalizado : file.name;
+    const selSub = document.getElementById('rapidoSubcarpetaSelect');
+    const subcarpetaFinal = (subcarpeta !== null ? subcarpeta : (selSub ? selSub.value : '')).trim();
+    const nombreArchivoFinal = nombrePersonalizado ? nombrePersonalizado : file.name;
 
-            const payload = {
-                accion: 'subirArchivo',
-                fileName: nombreArchivoFinal,
-                mimeType: file.type || 'application/octet-stream',
-                fileData: 'data:' + (file.type || 'application/octet-stream') + ';base64,' + base64,
-                panel: (panelLetra || 'A').toUpperCase()
-            };
+    const payload = {
+        accion: 'subirArchivo',
+        fileName: nombreArchivoFinal,
+        mimeType: file.type || 'application/octet-stream',
+        fileData: 'data:' + (file.type || 'application/octet-stream') + ';base64,' + base64,
+        panel: (panelLetra || 'F').toUpperCase(),
+        subcarpeta: subcarpetaFinal
+    };
 
-            const res = await fetch(APPS_SCRIPT_DRIVE_URL, {
-                method: 'POST',
-                body: JSON.stringify(payload)
-            });
+    const res = await fetch(APPS_SCRIPT_DRIVE_URL.trim(), {
+        method: 'POST',
+        body: JSON.stringify(payload)
+    });
 
-            const data = await res.json();
-            if (data.status !== 'success') {
-                throw new Error(data.message || "Error al subir a Google Drive");
-            }
-            return data.fileUrl;
-        };
+    const data = await res.json();
+    if (data.status !== 'success') {
+        throw new Error(data.message || "Error al subir a Google Drive");
+    }
+    return data.fileUrl;
+};
     // 1. CONEXIÓN A SUPABASE Y ESTADO DE SESIÓN
 const SUPABASE_URL = "https://ubfjuydblmntbkbzutvl.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InViZmp1eWRibG1udGJrYnp1dHZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNTMyNDEsImV4cCI6MjEwMjgyOTI0MX0.uIuq0FuhnBhWgZpuMaaCQD__lls28MwjpRijA5K6bCY";
