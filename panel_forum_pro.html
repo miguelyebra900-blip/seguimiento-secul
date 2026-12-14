@@ -14111,6 +14111,7 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
     ];
 
     let partidasBalanzaForum = JSON.parse(localStorage.getItem(STORAGE_KEY_BALANZA)) || BALANZA_FORUM_INICIAL;
+    window.partidasBalanzaForum = partidasBalanzaForum;
     let diagForum = JSON.parse(localStorage.getItem(STORAGE_KEY_DIAG)) || DIAGNOSTICO_FORUM_INICIAL;
     let cuentasBancariasForum = JSON.parse(localStorage.getItem(STORAGE_KEY_BANCOS)) || BANCOS_FORUM_INICIAL;
     let filtroNatBalanza = 'TODAS';
@@ -14388,14 +14389,10 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
                                     <strong class="text-slate-800">${item.soporte}</strong>
                                 </div>
                             </div>
-
-                            <div class="text-[11px] text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                        <div class="text-[11px] text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
                                 <strong>Pendiente / Observación:</strong> ${item.observacion}
                             </div>
-                            <div class="text-[11px] text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
-                                <strong>Pendiente / Observación:</strong> ${item.observacion}
-                            </div>
-                         ${(item.carpetas && item.carpetas.length > 0) ? `
+                            ${(item.carpetas && item.carpetas.length > 0) ? `
                                 <div class="flex flex-wrap items-center gap-2 pt-1">
                                     <span class="text-[10px] font-extrabold uppercase text-indigo-700">
                                         <i class="fa-solid fa-folder-open mr-1"></i>Carpetas de esta cuenta:
@@ -14408,7 +14405,7 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
                                                 <a href="${url}" target="_blank" class="inline-flex items-center gap-1.5">
                                                     <i class="fa-solid fa-folder text-amber-500"></i> ${nom}
                                                 </a>
-                                                <button type="button" onclick="eliminarCarpetaNumeralForum(${item.numeral}, ${idxC})" class="ml-1 text-rose-600 hover:text-rose-800 font-black px-1 rounded" title="Eliminar carpeta">✕</button>
+                                                <button type="button" onclick="eliminarCarpetaNumeralForum(${item.numeral}, ${idxC})" class="ml-1 text-rose-600 hover:text-rose-800 font-black px-1 rounded" title="Eliminar carpeta">X</button>
                                             </span>
                                         `;
                                     }).join('')}
@@ -14578,36 +14575,25 @@ window.eliminarCarpetaNumeralForum = async function(numeral, idxCarpeta) {
     // =========================================================================
     // SUBIR ARCHIVO DIRECTAMENTE DENTRO DE LA CARPETA DE CADA CUENTA / NUMERAL
     // =========================================================================
-    window.subirArchivoPorNumeralForum = function(numeral) {
-        const item = partidasBalanzaForum.find(p => p.numeral === numeral);
-        if (!item) return;
-
-        // Preseleccionar la carpeta del numeral en el modal de subida rápida si existe
-        const carpetaPreferida = (item.carpetas && item.carpetas.length > 0)
-            ? (typeof item.carpetas[item.carpetas.length - 1] === 'string'
-                ? item.carpetas[item.carpetas.length - 1]
-                : item.carpetas[item.carpetas.length - 1].nombre)
-            : '';
-
-        if (typeof abrirModalSubidaRapida === 'function') {
-            abrirModalSubidaRapida(CLAVE_ACCION_BALANZA_FORUM);
-            setTimeout(() => {
-                const sel = document.getElementById('rapidoSubcarpetaSelect');
-                if (sel && carpetaPreferida) {
-                    const optExiste = Array.from(sel.options).some(o => o.value === carpetaPreferida);
-                    if (!optExiste) {
-                        const opt = document.createElement('option');
-                        opt.value = carpetaPreferida;
-                        opt.textContent = `📁 ${carpetaPreferida}`;
-                        sel.appendChild(opt);
-                    }
-                    sel.value = carpetaPreferida;
-                }
-            }, 80);
-        } else if (typeof cargarAccionEnBuzonDirecto === 'function') {
-            cargarAccionEnBuzonDirecto(CLAVE_ACCION_BALANZA_FORUM);
+   window.subirArchivoPorNumeralForum = function(numeral) {
+    let partidasRef = Array.isArray(window.partidasBalanzaForum) ? window.partidasBalanzaForum : [];
+    if (!partidasRef.length) {
+        try {
+            partidasRef = JSON.parse(localStorage.getItem('secul_balanza_forum_cnt_f_h_0005_a_0002_v1')) || [];
+        } catch (e) {
+            partidasRef = [];
         }
-    };
+    }
+
+    const item = partidasRef.find(p => Number(p.numeral) === Number(numeral));
+    const carpetaPreferida = (item && Array.isArray(item.carpetas) && item.carpetas.length > 0)
+        ? (typeof item.carpetas[item.carpetas.length - 1] === 'string'
+            ? item.carpetas[item.carpetas.length - 1]
+            : item.carpetas[item.carpetas.length - 1].nombre)
+        : '';
+
+    window.abrirModalSubidaRapida('CNT_F-H-0005-A-0002', carpetaPreferida);
+};
 
     window.abrirModalAnalisisBalanzaForum = function() {
         const totalGeneral = partidasBalanzaForum.reduce((acc, p) => acc + Number(p.monto || 0), 0);
