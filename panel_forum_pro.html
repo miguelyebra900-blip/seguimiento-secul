@@ -15130,6 +15130,67 @@ window.eliminarCarpetaNumeralForum = async function(numeral, idxCarpeta) {
         renderCuentasBancariasForum();
     });
 })();
+
+window.abrirModalSubidaRapida = function(claveAccion, carpetaPreseleccionada = '') {
+        const clave = claveAccion || CLAVE_ACCION_BALANZA_FORUM;
+        const acc = (typeof accionesDataset !== 'undefined')
+            ? accionesDataset.find(a => (a.clave_accion === clave) || (a.id === clave))
+            : null;
+
+        const inpClave = document.getElementById('rapidoClaveAccion');
+        const txtPanel = document.getElementById('rapidoTextoPanel');
+        const subClave = document.getElementById('rapidoSubtituloClave');
+        const txtTitulo = document.getElementById('rapidoTextoTitulo');
+        const selSub = document.getElementById('rapidoSubcarpetaSelect');
+
+        if (inpClave) inpClave.value = clave;
+        if (txtPanel) txtPanel.textContent = `Panel ${acc ? acc.panel : 'F'}`;
+        if (subClave) subClave.textContent = `Clave: ${clave}`;
+        if (txtTitulo) txtTitulo.textContent = acc ? (acc.accion || acc.hito) : 'Depuración contable de los libros de contabilidad del Fórum';
+
+        if (selSub) {
+            selSub.innerHTML = '<option value="">📁 Directorio Principal de la Acción (Raíz)</option>';
+            const listaCarpetas = [];
+            if (acc && Array.isArray(acc.subcarpetas)) {
+                acc.subcarpetas.forEach(s => listaCarpetas.push(typeof s === 'string' ? s : s.nombre));
+            }
+            partidasBalanzaForum.forEach(p => {
+                if (Array.isArray(p.carpetas)) {
+                    p.carpetas.forEach(c => {
+                        const n = typeof c === 'string' ? c : c.nombre;
+                        if (!listaCarpetas.includes(n)) listaCarpetas.push(n);
+                    });
+                }
+            });
+            listaCarpetas.forEach(nomCarpeta => {
+                const opt = document.createElement('option');
+                opt.value = nomCarpeta;
+                opt.textContent = `📁 ${nomCarpeta}`;
+                if (carpetaPreseleccionada && nomCarpeta === carpetaPreseleccionada) opt.selected = true;
+                selSub.appendChild(opt);
+            });
+        }
+
+        if (typeof openModal === 'function') {
+            openModal('modal-agregar-archivos-rapido');
+        } else {
+            const m = document.getElementById('modal-agregar-archivos-rapido');
+            if (m) {
+                m.classList.remove('hidden');
+                m.style.display = 'flex';
+            }
+        }
+    };
+
+    window.subirArchivoPorNumeralForum = function(numeral) {
+        const item = partidasBalanzaForum.find(p => p.numeral === numeral);
+        const carpetaPreferida = (item && Array.isArray(item.carpetas) && item.carpetas.length > 0)
+            ? (typeof item.carpetas[item.carpetas.length - 1] === 'string'
+                ? item.carpetas[item.carpetas.length - 1]
+                : item.carpetas[item.carpetas.length - 1].nombre)
+            : '';
+        window.abrirModalSubidaRapida(CLAVE_ACCION_BALANZA_FORUM, carpetaPreferida);
+    };    
 </script>
     
 </body>
