@@ -14572,33 +14572,6 @@ window.eliminarCarpetaNumeralForum = async function(numeral, idxCarpeta) {
         }
     };
     
-    // =========================================================================
-    // SUBIR ARCHIVO DIRECTAMENTE DENTRO DE LA CARPETA DE CADA CUENTA / NUMERAL
-    // =========================================================================
-  window.subirArchivoPorNumeralForum = function(numeral) {
-    let partidasRef = Array.isArray(window.partidasBalanzaForum) ? window.partidasBalanzaForum : [];
-    if (!partidasRef.length) {
-        try {
-            partidasRef = JSON.parse(localStorage.getItem('secul_balanza_forum_cnt_f_h_0005_a_0002_v1')) || [];
-        } catch (e) {
-            partidasRef = [];
-        }
-    }
-
-    const item = partidasRef.find(p => Number(p.numeral) === Number(numeral));
-    const carpetaPreferida = (item && Array.isArray(item.carpetas) && item.carpetas.length > 0)
-        ? (typeof item.carpetas[item.carpetas.length - 1] === 'string'
-            ? item.carpetas[item.carpetas.length - 1]
-            : item.carpetas[item.carpetas.length - 1].nombre)
-        : '';
-
-    if (typeof window.abrirModalSubidaRapida === 'function') {
-        window.abrirModalSubidaRapida('CNT_F-H-0005-A-0002', carpetaPreferida);
-    } else if (typeof window.cargarAccionEnBuzonDirecto === 'function') {
-        window.cargarAccionEnBuzonDirecto('CNT_F-H-0005-A-0002');
-    }
-};
-   
 
     window.abrirModalAnalisisBalanzaForum = function() {
         const totalGeneral = partidasBalanzaForum.reduce((acc, p) => acc + Number(p.monto || 0), 0);
@@ -15212,7 +15185,7 @@ window.abrirModalSubidaRapida = function(claveAccion, carpetaPreseleccionada = '
         window.abrirModalSubidaRapida('CNT_F-H-0005-A-0002', carpetaPreferida, numeral);
     } else if (typeof window.cargarAccionEnBuzonDirecto === 'function') {
         window.cargarAccionEnBuzonDirecto('CNT_F-H-0005-A-0002');
-    }
+    };
 </script>
     
 </body>
