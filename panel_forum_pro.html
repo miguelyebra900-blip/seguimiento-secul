@@ -13825,6 +13825,39 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
 
     window.abrirCentroAvisosPro = window.abrirModalBitacoraAvisos;
 })();
+
+window.eliminarCarpetaNumeralForum = async function(numeral, idxCarpeta) {
+        const item = partidasBalanzaForum.find(p => p.numeral === numeral);
+        if (!item || !Array.isArray(item.carpetas) || !item.carpetas[idxCarpeta]) return;
+
+        const carpetaObj = item.carpetas[idxCarpeta];
+        const nombreCarpeta = typeof carpetaObj === 'string' ? carpetaObj : carpetaObj.nombre;
+        if (!confirm(`¿Quitar la carpeta "${nombreCarpeta}" del Numeral #${numeral}?`)) return;
+
+        item.carpetas.splice(idxCarpeta, 1);
+        await sincronizarBalanzaForumSupabase(false);
+
+        const accMadre = (typeof accionesDataset !== 'undefined')
+            ? accionesDataset.find(a => (a.clave_accion === CLAVE_ACCION_BALANZA_FORUM) || (a.id === CLAVE_ACCION_BALANZA_FORUM))
+            : null;
+
+        if (accMadre && Array.isArray(accMadre.subcarpetas)) {
+            accMadre.subcarpetas = accMadre.subcarpetas.filter(sc => (typeof sc === 'string' ? sc : sc.nombre) !== nombreCarpeta);
+            if (typeof guardarDataset === 'function') guardarDataset();
+            if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+                await supabaseClient
+                    .from('acciones_transicion_forum')
+                    .update({ subcarpetas: accMadre.subcarpetas })
+                    .eq('clave_accion', CLAVE_ACCION_BALANZA_FORUM);
+            }
+        }
+
+        renderModuloBalanzaForum();
+        if (typeof renderBaseDatosGeneralJerarquica === 'function') {
+            renderBaseDatosGeneralJerarquica();
+        }
+    };
+    
 </script>
 </script>
 
@@ -14392,18 +14425,21 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
                             <div class="text-[11px] text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
                                 <strong>Pendiente / Observación:</strong> ${item.observacion}
                             </div>
-                            ${(item.carpetas && item.carpetas.length > 0) ? `
+                         ${(item.carpetas && item.carpetas.length > 0) ? `
                                 <div class="flex flex-wrap items-center gap-2 pt-1">
                                     <span class="text-[10px] font-extrabold uppercase text-indigo-700">
                                         <i class="fa-solid fa-folder-open mr-1"></i>Carpetas de esta cuenta:
                                     </span>
-                                    ${item.carpetas.map(c => {
+                                    ${item.carpetas.map((c, idxC) => {
                                         const nom = typeof c === 'string' ? c : c.nombre;
                                         const url = (typeof c === 'object' && c.url) ? c.url : `https://drive.google.com/drive/folders/${GOOGLE_DRIVE_PARENTS['F']}`;
                                         return `
-                                            <a href="${url}" target="_blank" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-bold transition">
-                                                <i class="fa-solid fa-folder text-amber-500"></i> ${nom}
-                                            </a>
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-bold transition">
+                                                <a href="${url}" target="_blank" class="inline-flex items-center gap-1.5">
+                                                    <i class="fa-solid fa-folder text-amber-500"></i> ${nom}
+                                                </a>
+                                                <button type="button" onclick="eliminarCarpetaNumeralForum(${item.numeral}, ${idxC})" class="ml-1 text-rose-600 hover:text-rose-800 font-black px-1 rounded" title="Eliminar carpeta">✕</button>
+                                            </span>
                                         `;
                                     }).join('')}
                                 </div>
