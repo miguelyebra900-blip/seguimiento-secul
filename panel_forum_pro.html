@@ -13825,38 +13825,6 @@ window.resolverSolicitudVinculacion = async function(idSol, nuevoEstatus) {
 
     window.abrirCentroAvisosPro = window.abrirModalBitacoraAvisos;
 })();
-
-window.eliminarCarpetaNumeralForum = async function(numeral, idxCarpeta) {
-        const item = partidasBalanzaForum.find(p => p.numeral === numeral);
-        if (!item || !Array.isArray(item.carpetas) || !item.carpetas[idxCarpeta]) return;
-
-        const carpetaObj = item.carpetas[idxCarpeta];
-        const nombreCarpeta = typeof carpetaObj === 'string' ? carpetaObj : carpetaObj.nombre;
-        if (!confirm(`¿Quitar la carpeta "${nombreCarpeta}" del Numeral #${numeral}?`)) return;
-
-        item.carpetas.splice(idxCarpeta, 1);
-        await sincronizarBalanzaForumSupabase(false);
-
-        const accMadre = (typeof accionesDataset !== 'undefined')
-            ? accionesDataset.find(a => (a.clave_accion === CLAVE_ACCION_BALANZA_FORUM) || (a.id === CLAVE_ACCION_BALANZA_FORUM))
-            : null;
-
-        if (accMadre && Array.isArray(accMadre.subcarpetas)) {
-            accMadre.subcarpetas = accMadre.subcarpetas.filter(sc => (typeof sc === 'string' ? sc : sc.nombre) !== nombreCarpeta);
-            if (typeof guardarDataset === 'function') guardarDataset();
-            if (typeof supabaseClient !== 'undefined' && supabaseClient) {
-                await supabaseClient
-                    .from('acciones_transicion_forum')
-                    .update({ subcarpetas: accMadre.subcarpetas })
-                    .eq('clave_accion', CLAVE_ACCION_BALANZA_FORUM);
-            }
-        }
-
-        renderModuloBalanzaForum();
-        if (typeof renderBaseDatosGeneralJerarquica === 'function') {
-            renderBaseDatosGeneralJerarquica();
-        }
-    };
     
 </script>
 </script>
@@ -14572,6 +14540,39 @@ window.eliminarCarpetaNumeralForum = async function(numeral, idxCarpeta) {
         }
     };
 
+
+window.eliminarCarpetaNumeralForum = async function(numeral, idxCarpeta) {
+        const item = partidasBalanzaForum.find(p => Number(p.numeral) === Number(numeral));
+        if (!item || !Array.isArray(item.carpetas) || !item.carpetas[idxCarpeta]) return;
+
+        const carpetaObj = item.carpetas[idxCarpeta];
+        const nombreCarpeta = typeof carpetaObj === 'string' ? carpetaObj : carpetaObj.nombre;
+        if (!confirm(`¿Quitar la carpeta "${nombreCarpeta}" del Numeral #${numeral}?`)) return;
+
+        item.carpetas.splice(idxCarpeta, 1);
+        await sincronizarBalanzaForumSupabase(false);
+
+        const accMadre = (typeof accionesDataset !== 'undefined')
+            ? accionesDataset.find(a => (a.clave_accion === CLAVE_ACCION_BALANZA_FORUM) || (a.id === CLAVE_ACCION_BALANZA_FORUM))
+            : null;
+
+        if (accMadre && Array.isArray(accMadre.subcarpetas)) {
+            accMadre.subcarpetas = accMadre.subcarpetas.filter(sc => (typeof sc === 'string' ? sc : sc.nombre) !== nombreCarpeta);
+            if (typeof guardarDataset === 'function') guardarDataset();
+            if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+                await supabaseClient
+                    .from('acciones_transicion_forum')
+                    .update({ subcarpetas: accMadre.subcarpetas })
+                    .eq('clave_accion', CLAVE_ACCION_BALANZA_FORUM);
+            }
+        }
+
+        renderModuloBalanzaForum();
+        if (typeof renderBaseDatosGeneralJerarquica === 'function') {
+            renderBaseDatosGeneralJerarquica();
+        }
+    };
+    
     // =========================================================================
     // SUBIR ARCHIVO DIRECTAMENTE DENTRO DE LA CARPETA DE CADA CUENTA / NUMERAL
     // =========================================================================
