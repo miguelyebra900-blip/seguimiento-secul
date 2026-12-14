@@ -15177,14 +15177,28 @@ window.abrirModalSubidaRapida = function(claveAccion, carpetaPreseleccionada = '
     };
 
     window.subirArchivoPorNumeralForum = function(numeral) {
-        const item = partidasBalanzaForum.find(p => p.numeral === numeral);
-        const carpetaPreferida = (item && Array.isArray(item.carpetas) && item.carpetas.length > 0)
-            ? (typeof item.carpetas[item.carpetas.length - 1] === 'string'
-                ? item.carpetas[item.carpetas.length - 1]
-                : item.carpetas[item.carpetas.length - 1].nombre)
-            : '';
-        window.abrirModalSubidaRapida(CLAVE_ACCION_BALANZA_FORUM, carpetaPreferida);
-    };    
+    let partidasRef = Array.isArray(window.partidasBalanzaForum) ? window.partidasBalanzaForum : [];
+    if (!partidasRef.length) {
+        try {
+            partidasRef = JSON.parse(localStorage.getItem('secul_balanza_forum_cnt_f_h_0005_a_0002_v1')) || [];
+        } catch (e) {
+            partidasRef = [];
+        }
+    }
+
+    const item = partidasRef.find(p => Number(p.numeral) === Number(numeral));
+    const carpetaPreferida = (item && Array.isArray(item.carpetas) && item.carpetas.length > 0)
+        ? (typeof item.carpetas[item.carpetas.length - 1] === 'string'
+            ? item.carpetas[item.carpetas.length - 1]
+            : item.carpetas[item.carpetas.length - 1].nombre)
+        : '';
+
+    if (typeof window.abrirModalSubidaRapida === 'function') {
+        window.abrirModalSubidaRapida('CNT_F-H-0005-A-0002', carpetaPreferida);
+    } else if (typeof window.cargarAccionEnBuzonDirecto === 'function') {
+        window.cargarAccionEnBuzonDirecto('CNT_F-H-0005-A-0002');
+    }
+};
 </script>
     
 </body>
